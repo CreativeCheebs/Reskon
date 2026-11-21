@@ -211,14 +211,6 @@ export function TaskTable({
       render: (_, t) => formatAge(t.created_age_h),
       sorter: (a, b) => a.created_age_h - b.created_age_h,
     });
-  if (show.started_age)
-    cols.push({
-      key: "started",
-      title: "Started",
-      width: 80,
-      render: (_, t) => formatAge(t.started_age_h),
-      sorter: (a, b) => num(a.started_age_h, b.started_age_h),
-    });
   for (const key of show.custom) {
     const field = boot.custom_fields.find((f) => f.entity === "task" && f.key === key);
     if (!field) continue;

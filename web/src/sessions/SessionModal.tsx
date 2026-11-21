@@ -85,7 +85,7 @@ export function SessionModal({
   return (
     <Modal
       open
-      width={560}
+      width={920}
       centered
       title={editing ? "Edit session" : "Log time"}
       okText="Save"

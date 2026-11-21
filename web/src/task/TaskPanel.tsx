@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteTaskAsking } from "./deleteTask";
-import { Alert, DatePicker, Descriptions, Divider, Drawer, Input, InputNumber, Select, Space, Spin, Typography } from "antd";
+import { Alert, DatePicker, Descriptions, Divider, Input, InputNumber, Modal, Select, Space, Spin, Typography } from "antd";
 import { message } from "../theme/feedback";
 import dayjs from "dayjs";
 import { api, ApiError, patchWithRetry } from "../api";
@@ -189,29 +189,31 @@ export function TaskPanel({ taskId, initial, onClose, onChanged, onDeleted, open
   const opt = <T extends { id: number; name: string }>(rows: T[]) => rows.map((r) => ({ value: r.id, label: r.name }));
 
   return (
-    <Drawer
+    <Modal
       rootClassName="jb-task-panel"
       open
-      width={task?.type === "epic" ? 860 : 520}
-      onClose={onClose}
+      centered
+      width={task?.type === "epic" ? 1100 : 980}
+      onCancel={onClose}
+      footer={null}
       title={
         task ? (
-          <span style={{ color: palette.muted, fontWeight: 500, display: "inline-flex", gap: 6, alignItems: "center" }}>
-            <TypeIcon type={task.type} /> {task.key}
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", paddingRight: 24 }}>
+            <span style={{ color: palette.muted, fontWeight: 500, display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <TypeIcon type={task.type} /> {task.key}
+            </span>
+            <span style={{ flex: 1 }} />
+            <Space size={8}>
+              <NextButton task={task} disabled={ro} onPick={setNext} />
+              <SnoozeButton task={task} onChanged={apply} />
+              <WriteButton danger size="small" onClick={remove}>
+                Delete
+              </WriteButton>
+            </Space>
+          </div>
         ) : null
       }
-      extra={
-        task && (
-          <Space size={8}>
-            <NextButton task={task} disabled={ro} onPick={setNext} />
-            <SnoozeButton task={task} onChanged={apply} />
-            <WriteButton danger size="small" onClick={remove}>
-              Delete
-            </WriteButton>
-          </Space>
-        )
-      }
+      styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto", overflowX: "hidden", padding: "4px 2px 4px 0" } }}
     >
       {!task ? (
         <Spin />
@@ -247,7 +249,7 @@ export function TaskPanel({ taskId, initial, onClose, onChanged, onDeleted, open
               onOpenTask={openChild}
             />
           )}
-          <Descriptions title="Details" column={1} size="small" colon={false} labelStyle={{ color: palette.muted, width: 90 }}>
+          <Descriptions title="Details" column={{ xs: 1, sm: 2 }} size="small" colon={false} labelStyle={{ color: palette.muted, width: 90 }}>
             <Descriptions.Item label="Type">
               <Select
                 size="small"
@@ -425,7 +427,7 @@ export function TaskPanel({ taskId, initial, onClose, onChanged, onDeleted, open
               <Divider plain orientation="left" style={{ margin: "4px 0" }}>
                 Dates
               </Divider>
-              <Descriptions column={1} size="small" colon={false} labelStyle={{ color: palette.muted, width: 110 }}>
+              <Descriptions column={{ xs: 1, sm: 2 }} size="small" colon={false} labelStyle={{ color: palette.muted, width: 110 }}>
                 <Descriptions.Item label="Created">{formatDateTime(task.created_at)}</Descriptions.Item>
                 <Descriptions.Item label="Created age">{formatAge(task.created_age_h)}</Descriptions.Item>
                 <Descriptions.Item label="First started">{formatDateTime(task.first_started_at)}</Descriptions.Item>
@@ -466,6 +468,6 @@ export function TaskPanel({ taskId, initial, onClose, onChanged, onDeleted, open
           onDeleted={() => (childChanged.current = true)}
         />
       )}
-    </Drawer>
+    </Modal>
   );
 }

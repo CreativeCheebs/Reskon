@@ -39,4 +39,8 @@ describe("groupAvailable", () => {
     const g = groupAvailable([task(1, 1, { title: "Reply to supplier" }), task(2, 1)], statuses, beh, new Set(), "supp");
     expect(g[0].tasks.map((t) => t.id)).toEqual([1]);
   });
+  it("leaves out snoozed tasks", () => {
+    const g = groupAvailable([task(1, 1, { snoozed: true }), task(2, 1, { snoozed: false })], statuses, beh, new Set());
+    expect(g[0].tasks.map((t) => t.id)).toEqual([2]);
+  });
 });

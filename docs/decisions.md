@@ -94,6 +94,9 @@ Descriptions are matched by words, scored on their own, and ranked just below th
 ### Unfinished parts are hidden, not deleted (owner, 2026-11-04)
 The Stuck view, the Stuck work widget and Drift aren't designed yet. They are hidden (and Drift can't be added as a new widget), but their code and saved settings stay for the next phase. The owner's rule: when told to "remove" something unfinished, hide it, or mark it clearly as not finished.
 
+### No "started age" on cards and tables; task panel and log form are centred cards (owner, 2026-11-21)
+The "started … ago" line duplicated what the card already shows, so it is gone from board cards and table columns (and from card settings; old views that had it on simply show nothing extra). The server still works it out and the task panel's Dates section still lists it. The task panel also changed shape: it was a narrow strip sliding in from the right, which made a long page with lots of scrolling. It is now a centred card about twice as wide, with the Details and Dates fields in two columns, so it reads across instead of down. The Log time form got the same treatment (wider, title and description side by side). Views saved with "started age" on keep the setting harmlessly; it just shows nothing.
+
 ---
 
 ## Sessions, day screen, states
@@ -652,3 +655,4 @@ The owner chose: the number shown plain after the title (style A, not boxed or r
 - **Day Planner web: Available tasks reads the whole task list.** `GET /api/tasks` has no status filter (only saved views filter on the server), so the planner reads all tasks once when the day opens or changes, and again only after a change to the tasks themselves (a move back to a status, a new task, a live reload), then groups by status in the screen. A server-side filter would help only a very large task list; not built.
 
 - **Day Planner web: all groups open independently, each scrolls (owner request, 2026-11-19).** The Available tasks panel is the same height as the plan. It has no heading or hint line, only the search box and the status groups. Every group folds and unfolds on its own (saved per browser) and opening one never closes another. All tasks are shown in compact rows; each open group scrolls on its own and the open groups share the panel's height (a small group takes only what it needs, a big one shrinks and scrolls, each keeps room for at least about two rows). This replaces the earlier "+N more" trimming, which measured the screen. If very many groups are open, the whole area scrolls. Folded groups still accept a task dragged back from the plan.
+- **Day Planner web: snoozed tasks are left out (owner request, 2026-11-21).** A snoozed task is hidden until it wakes, so offering it for today would undo the snooze. The Available tasks groups and the "Add to plan > Existing task" list both leave snoozed tasks out, the same as boards and tables do. A task already on the plan stays, even if snoozed afterwards.

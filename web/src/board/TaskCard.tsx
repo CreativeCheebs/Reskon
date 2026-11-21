@@ -133,8 +133,6 @@ export function TaskCard({
   if (show.estimate && task.estimate_h !== null && !bar) details.push(<span key="est" title="Estimate">{formatHours(task.estimate_h)} est.</span>);
   if (show.logged && task.logged_h > 0 && !bar) details.push(<span key="logged" title="Logged">⏱ {formatHours(task.logged_h)}</span>);
   if (show.created_age) details.push(<span key="cage" title="Created age">created {formatAge(task.created_age_h)}</span>);
-  if (show.started_age && task.started_age_h !== null)
-    details.push(<span key="sage" title="Started age">started {formatAge(task.started_age_h)}</span>);
   if (show.start_date && task.start_date) details.push(<span key="start" title="Start date">start {shortDate(task.start_date)}</span>);
   if (show.end_date && task.end_date) details.push(<span key="end" title="End date">end {shortDate(task.end_date)}</span>);
   for (const key of show.custom) {

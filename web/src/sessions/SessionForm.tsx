@@ -321,31 +321,33 @@ export function SessionFields({
             />
           </Form.Item>
         </div>
-        <Form.Item label="Title" htmlFor="session-title" style={tight} extra={`Shown in the sessions list. Leave empty to use the ${T.task}'s title, or the description.`}>
-          <Input
-            id="session-title"
-            size="middle"
-            value={draft.title}
-            onChange={(e) => set({ title: e.target.value })}
-            placeholder="optional"
-            maxLength={120}
-          />
-        </Form.Item>
-        <Form.Item
-          label="Description"
-          htmlFor="session-description"
-          style={tight}
-          extra={draft.task_id && draft.label_suggested ? `Filled in from the ${T.task}; type to describe this piece of work.` : "A few words on what you did."}
-        >
-          <Input
-            id="session-description"
-            size="middle"
-            value={draft.label}
-            onChange={(e) => set({ label: e.target.value, label_suggested: false })}
-            placeholder={draft.kind === "event" ? "e.g. Dinner with family" : "e.g. Wired up the login form"}
-            maxLength={300}
-          />
-        </Form.Item>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "0 12px" }}>
+          <Form.Item label="Title" htmlFor="session-title" style={tight} extra={`Shown in the sessions list. Leave empty to use the ${T.task}'s title, or the description.`}>
+            <Input
+              id="session-title"
+              size="middle"
+              value={draft.title}
+              onChange={(e) => set({ title: e.target.value })}
+              placeholder="optional"
+              maxLength={120}
+            />
+          </Form.Item>
+          <Form.Item
+            label="Description"
+            htmlFor="session-description"
+            style={tight}
+            extra={draft.task_id && draft.label_suggested ? `Filled in from the ${T.task}; type to describe this piece of work.` : "A few words on what you did."}
+          >
+            <Input
+              id="session-description"
+              size="middle"
+              value={draft.label}
+              onChange={(e) => set({ label: e.target.value, label_suggested: false })}
+              placeholder={draft.kind === "event" ? "e.g. Dinner with family" : "e.g. Wired up the login form"}
+              maxLength={300}
+            />
+          </Form.Item>
+        </div>
         {/* An event is not work on a task, so it doesn't offer one; one
             already saved against a task still shows its task. */}
         {(draft.kind === "task" || draft.task_id) && (

@@ -119,7 +119,6 @@ export interface CardShow {
   area: boolean;
   status: boolean;
   created_age: boolean;
-  started_age: boolean;
   time_in_status: boolean;
   difficulty: boolean;
   priority: boolean;
