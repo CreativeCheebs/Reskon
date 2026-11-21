@@ -344,7 +344,7 @@ export function SessionFields({
               value={draft.label}
               onChange={(e) => set({ label: e.target.value, label_suggested: false })}
               placeholder={draft.kind === "event" ? "e.g. Dinner with family" : "e.g. Wired up the login form"}
-              maxLength={300}
+              maxLength={2000}
             />
           </Form.Item>
         </div>
