@@ -41,6 +41,12 @@ The LLM values can also be set per person in **Settings › Quick capture**, whi
 
 Sign-in uses a session cookie (HttpOnly, SameSite=Lax, 30 days, renewed while used; Secure when served over HTTPS or behind a proxy sending `X-Forwarded-Proto: https`). Passwords are bcrypt-hashed; five wrong passwords lock that username for 15 minutes. If it will face the internet, put it behind HTTPS (e.g. Caddy or nginx).
 
+### Capture provider and model list
+
+The web Quick capture settings offer Fireworks AI as a named provider. Selecting it uses `https://api.fireworks.ai/inference/v1`; custom OpenAI-compatible addresses remain available for existing connections. The server loads the provider's current chat model list; the browser never calls Fireworks directly or receives a saved API key. A model in the list may still need access or a deployment, so use Save and test before relying on it.
+
+Per-person choices use the existing settings table: `llm_provider`, `llm_model`, `llm_endpoint`, `llm_api_key` and `llm_reasoning_effort`. No migration is needed. An empty reasoning choice inherits `JITTERBUG_LLM_REASONING_EFFORT`; `default` explicitly leaves reasoning to the provider. Other choices send the named reasoning level. Higher reasoning can exceed capture's five-second limit; the manual form still works then.
+
 ### Container
 
 ```sh

@@ -25,12 +25,16 @@ func checkBoolSetting(key string, value json.RawMessage) error {
 //
 //	dashboard_toolbar: where the dashboard's toolbar sits, "top" (the
 //	default when missing) or "left".
-var enumSettings = map[string][]string{"dashboard_toolbar": {"top", "left"}}
+var enumSettings = map[string][]string{
+	"dashboard_toolbar":    {"top", "left"},
+	"llm_provider":         {"", "custom", "fireworks"},
+	"llm_reasoning_effort": {"", "default", "none", "low", "medium", "high", "xhigh", "max", "adaptive"},
+}
 
 // checkEnumSetting accepts only a JSON string that is one of the words.
 func checkEnumSetting(key string, value json.RawMessage) error {
-	var v string
-	if json.Unmarshal(value, &v) != nil || !contains(enumSettings[key], v) {
+	var v *string
+	if json.Unmarshal(value, &v) != nil || v == nil || !contains(enumSettings[key], *v) {
 		return invalid("%s must be one of %s", key, strings.Join(enumSettings[key], ", "))
 	}
 	return nil

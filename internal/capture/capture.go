@@ -73,10 +73,11 @@ type Lookups struct {
 // Config is the provider configuration, read fresh on every call so a
 // settings change takes effect without a restart.
 type Config struct {
+	Provider string // fireworks or custom; empty keeps legacy endpoint behaviour
 	Endpoint string // OpenAI-compatible base URL, e.g. http://ollama:11434/v1
 	Model    string
 	APIKey   string
-	// ReasoningEffort ("low", "medium", "high") is sent only when set, for
+	// ReasoningEffort is sent only when set, for
 	// reasoning models that would otherwise think past the timeout.
 	ReasoningEffort string
 }

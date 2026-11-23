@@ -37,7 +37,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { section: "reflection", title: "Weeks start on", description: "Choose which day of the week charts and weekly totals start on." },
   // Connections
   { section: "apps", title: "Apps", description: "Connect other apps you run, such as a habit tracker, so their widgets can show on your dashboards." },
-  { section: "capture", title: "Quick capture", description: "Connect a language model (an OpenAI-compatible address, model name and key) that fills in the quick-add form for you." },
+  { section: "capture", title: "Quick capture", description: "Pick an AI provider (Fireworks AI), a model and its reasoning level, then save and test the quick-add form; custom OpenAI-compatible addresses are also supported." },
   { section: "search", title: "Duplicate search", description: "Warns about similar tasks while you type a title; download a small local model to match by meaning." },
   // You
   { section: "screens", title: "Screens", description: "Turn the Day screen (morning plan and evening readout) on or off in the sidebar and on the phone." },

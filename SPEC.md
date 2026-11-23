@@ -337,6 +337,9 @@ Choosing a task also fills in its level, unless you set one yourself. You can al
 - The line and the AI's answer are kept on the saved session or task (in `custom._capture`), so a wrong answer can be checked later.
 - The model is any OpenAI-compatible service, set per person in Settings › Quick capture (endpoint, model, key). The server's `JITTERBUG_LLM_*` settings are used when a person hasn't set their own. **The server's key only goes with the server's own endpoint:** a person who types a different endpoint must also give their own key, so no one can send the server's key to an address of their choosing. The server does not follow redirects from the endpoint, and when it fails the message shows only the status number, not what the endpoint answered. The key is never sent back to the screen.
 
+- **Provider, model and reasoning (web).** Settings › Quick capture offers Fireworks AI and a searchable list of its chat models, with a refresh button. The list uses your API key, or the server's key when it belongs to the same Fireworks address; a newly typed key can load the list before it is saved. The key stays hidden. A model missing from the list stays selected with a warning, so opening Settings never changes your choice. Listing a model does not prove it can run: **Save and test** checks capture using the choices you just saved, without making a task or session.
+- **Reasoning** offers the levels known to be supported by the selected model and **Model default**, which leaves the choice to Fireworks. A model with no known adjustable reasoning offers only Model default. Changing the model clears the old reasoning choice. An existing choice whose support cannot be checked stays visible and is kept until you change it. These choices belong to your account and take effect without restarting the server; the phone also reads the saved provider and reasoning choices. An existing custom OpenAI-compatible connection can still be edited. Until you save your own choices, the server's defaults keep applying.
+
 ### 7.2 The inbox
 
 - **Ctrl/⌘+I** anywhere (or the phone's Inbox tab) adds a bare line to the inbox.
@@ -680,6 +683,8 @@ JSON over HTTP. Every `/api` call except health and sign-in needs the session co
 | `POST /api/tasks/:id/round-kind` | `{kind}`: show the whole series as rounds (#) or versions (v). |
 | `GET POST /api/sessions`, `PATCH DELETE /api/sessions/:id`, `POST /api/sessions/bulk` | Sessions. |
 | `POST /api/capture` | Reads a line. **Never saves anything.** |
+| `GET /api/capture/config` | The effective provider, model and reasoning choices, their source, and whether a key is set. Never returns the key. |
+| `POST /api/capture/models` | Lists Fireworks chat models and their known reasoning choices. Can use a key supplied just for this request; saves nothing. |
 | `GET /api/capture/suggest?q=` | Up to 8 suggestions for the capture box: `{text, kind: task / session / history, task_id?}`. Read only. |
 | `/api/inbox` | Inbox lines, triage, discard. |
 | `GET PATCH /api/day/:date` | The day's plan, readout and totals. GET also carries `items` (the planner's lines, 8.3), `plan_totals` (`planned_min`, `logged_min`, `unestimated`, `reserved_min`, `unplanned_logged_min`, `available_min`, `available_from` (`day`, `weekday` or null), `free_min` (null without an available time, may be negative), `over` (`free_min` below zero)) and `timers`. PATCH also takes `available_min` (0 to 1440, or null for the weekday's). |

@@ -32,3 +32,19 @@ func TestCaptureConfigServerKeyStaysWithServerEndpoint(t *testing.T) {
 		}
 	}
 }
+
+func TestCaptureProviderAndReasoningSettings(t *testing.T) {
+	env := lookup(map[string]string{"JITTERBUG_LLM_ENDPOINT": "http://local/v1", "JITTERBUG_LLM_API_KEY": "server-key", "JITTERBUG_LLM_REASONING_EFFORT": "low"})
+	got := mergeCaptureConfig(lookup(map[string]string{"llm_provider": "fireworks", "llm_model": "chosen", "llm_reasoning_effort": "high"}), env)
+	if got.Provider != "fireworks" || got.Endpoint != "https://api.fireworks.ai/inference/v1" || got.Model != "chosen" || got.ReasoningEffort != "high" || got.APIKey != "" {
+		t.Fatalf("wrong merged config: %+v", got)
+	}
+	got = mergeCaptureConfig(lookup(map[string]string{"llm_reasoning_effort": "default"}), env)
+	if got.ReasoningEffort != "" {
+		t.Fatal("provider default must omit reasoning effort")
+	}
+	got = mergeCaptureConfig(lookup(nil), env)
+	if got.ReasoningEffort != "low" || got.Provider != "custom" {
+		t.Fatal("legacy defaults lost")
+	}
+}

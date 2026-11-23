@@ -194,16 +194,28 @@ func mergeCaptureConfig(setting, env func(string) string) capture.Config {
 		return env(envName)
 	}
 	endpoint := pick("llm_endpoint", "JITTERBUG_LLM_ENDPOINT")
+	provider := setting("llm_provider")
+	if provider == "fireworks" {
+		endpoint = capture.FireworksEndpoint
+	}
+	if provider == "" {
+		provider = capture.ProviderForEndpoint(endpoint)
+	}
 	key := setting("llm_api_key")
 	if key == "" && sameEndpoint(endpoint, env("JITTERBUG_LLM_ENDPOINT")) {
 		key = env("JITTERBUG_LLM_API_KEY")
 	}
+	reasoning := pick("llm_reasoning_effort", "JITTERBUG_LLM_REASONING_EFFORT")
+	if reasoning == "default" {
+		reasoning = ""
+	}
 	return capture.Config{
+		Provider: provider,
 		Endpoint: endpoint,
 		Model:    pick("llm_model", "JITTERBUG_LLM_MODEL"),
 		APIKey:   key,
 
-		ReasoningEffort: env("JITTERBUG_LLM_REASONING_EFFORT"),
+		ReasoningEffort: reasoning,
 	}
 }
 

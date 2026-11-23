@@ -146,8 +146,9 @@ export const groupsFor = (T: Terms): { label: string; sections: Section[] }[] =>
         label: "Quick capture",
         intro: (
           <>
-            Any OpenAI-compatible endpoint works, local or hosted (for Ollama: <code>http://host:11434/v1</code>). Leave it blank to
-            use the manual form. If the model is down or takes more than 5 seconds, capture falls back to the manual form.
+            Pick Fireworks AI, choose a model and set its reasoning level when supported. Save and test checks the choice
+            without creating anything. Custom OpenAI-compatible servers are also supported. If the model is down or takes
+            more than 5 seconds, capture falls back to the manual form.
           </>
         ),
         render: () => <CaptureSettings />,

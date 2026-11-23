@@ -11,6 +11,7 @@ import (
 func (s *Server) captureRoutes() {
 	s.mux.HandleFunc("POST /api/capture", s.capture)
 	s.mux.HandleFunc("GET /api/capture/config", s.captureConfig)
+	s.mux.HandleFunc("POST /api/capture/models", s.captureModels)
 	s.mux.HandleFunc("GET /api/capture/suggest", s.captureSuggest)
 }
 
@@ -31,22 +32,25 @@ func (s *Server) captureConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	d := dbOf(ctx)
 	source := func(key, effective string) string {
-		if effective == "" {
-			return ""
-		}
 		var v string
 		if ok, err := d.Setting(ctx, key, &v); ok && err == nil && v != "" {
 			return "settings"
 		}
+		if effective == "" {
+			return ""
+		}
 		return "environment"
 	}
 	respond(w, map[string]any{
-		"endpoint":        cfg.Endpoint,
-		"endpoint_source": source("llm_endpoint", cfg.Endpoint),
-		"model":           cfg.Model,
-		"model_source":    source("llm_model", cfg.Model),
-		"api_key_set":     cfg.APIKey != "",
-		"api_key_source":  source("llm_api_key", cfg.APIKey),
+		"provider":                cfg.Provider,
+		"reasoning_effort":        cfg.ReasoningEffort,
+		"reasoning_effort_source": source("llm_reasoning_effort", cfg.ReasoningEffort),
+		"endpoint":                cfg.Endpoint,
+		"endpoint_source":         source("llm_endpoint", cfg.Endpoint),
+		"model":                   cfg.Model,
+		"model_source":            source("llm_model", cfg.Model),
+		"api_key_set":             cfg.APIKey != "",
+		"api_key_source":          source("llm_api_key", cfg.APIKey),
 	}, nil)
 }
 

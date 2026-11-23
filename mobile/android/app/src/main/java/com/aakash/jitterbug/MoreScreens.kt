@@ -328,6 +328,8 @@ fun CaptureSettingsScreen() {
                 attempt("Not saved") {
                     Api.put("/settings/llm_endpoint", endpoint.trim())
                     Api.put("/settings/llm_model", model.trim())
+                    Api.put("/settings/llm_provider", if (endpoint.trim().trimEnd('/') == "https://api.fireworks.ai/inference/v1") "fireworks" else "custom")
+                    if (model.trim() != eff?.optString("model")) Api.put("/settings/llm_reasoning_effort", "default")
                     if (key.isNotEmpty()) Api.put("/settings/llm_api_key", key)
                     key = ""
                     App.changed()

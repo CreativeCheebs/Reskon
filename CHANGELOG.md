@@ -2,6 +2,12 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.8.0 (23 Nov 2026)
+
+- Added: web Quick capture settings have a Fireworks AI provider and searchable model picker.
+- Added: choose the selected model's supported reasoning level, or let the provider choose.
+- Changed: the phone's capture reads the provider and reasoning choices saved on your account.
+
 ## 0.7.7 (20 Nov 2026)
 
 - Added: a session can have a title. The Sessions list shows it instead of the description, and Copy as Markdown uses it too.

@@ -627,6 +627,14 @@ The owner chose: the number shown plain after the title (style A, not boxed or r
 - **The API defaults are cautious; the screens set the owner's defaults.** Without an `epic` choice the call makes no new epic (and a task in an epic keeps the next one in it); the web and phone send `new` when *Make an epic for both* is ticked.
 - **Everything is one transaction.** Task creation was split so a task can be made inside a larger save; continuing never leaves an epic without its tasks.
 
+### Capture gets a provider, model and reasoning picker (owner requested, 2026-11-23)
+
+Fireworks AI is the first named provider. Its model list is fetched through the server, using the saved key or a key typed for this request. This avoids putting a saved secret into the browser and lets a person load models before saving a new key. The Fireworks address is fixed for this provider; a custom OpenAI-compatible connection remains available so existing local models keep working.
+
+A catalogue entry is not a promise that inference works. Fireworks returned a model in its catalogue while refusing to run it with a 404, so the screen keeps a separate Save and test action. A missing model is kept with a warning instead of silently replacing the person's selection.
+
+Fireworks' catalogue does not describe each model's adjustable reasoning levels. The server therefore uses the provider's documented levels for known models and offers Provider default for an unknown model. New models can still be selected immediately. We do not guess reasoning support from a model's name. Reasoning choices are stored per person in the existing settings table; `default` means omit the option, while an unset setting keeps the old server default. The phone reads these choices, even though its settings screen still has plain connection boxes.
+
 ## Open questions
 
 - **A planner event's name on its session.** Logging time against an event line puts the line's name in the session's description. Now that sessions have a title, should it go in the title instead? Left as it was (2026-11-20).

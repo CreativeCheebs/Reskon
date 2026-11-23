@@ -28,6 +28,8 @@ import (
 type Server struct {
 	Auth    *auth.Store
 	Capture *capture.Parser
+	// CaptureClient is used for provider model discovery; nil uses the default.
+	CaptureClient *http.Client
 	// Semantic is the shared embedding model for duplicate search; nil
 	// means word matching only.
 	Semantic *embed.Service

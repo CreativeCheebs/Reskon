@@ -229,5 +229,20 @@ func captureConfig(ctx context.Context) capture.Config {
 		}
 		return ""
 	}
-	return capture.Config{Endpoint: get("llm_endpoint"), Model: get("llm_model"), APIKey: get("llm_api_key")}
+	endpoint := get("llm_endpoint")
+	provider := get("llm_provider")
+	if provider == "fireworks" {
+		endpoint = capture.FireworksEndpoint
+	}
+	if provider == "" {
+		provider = capture.ProviderForEndpoint(endpoint)
+	}
+	reasoning := get("llm_reasoning_effort")
+	if reasoning == "default" {
+		reasoning = ""
+	}
+	return capture.Config{
+		Provider: provider, Endpoint: endpoint, Model: get("llm_model"),
+		APIKey: get("llm_api_key"), ReasoningEffort: reasoning,
+	}
 }
