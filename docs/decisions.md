@@ -635,6 +635,10 @@ A catalogue entry is not a promise that inference works. Fireworks returned a mo
 
 Fireworks' catalogue does not describe each model's adjustable reasoning levels. The server therefore uses the provider's documented levels for known models and offers Provider default for an unknown model. New models can still be selected immediately. We do not guess reasoning support from a model's name. Reasoning choices are stored per person in the existing settings table; `default` means omit the option, while an unset setting keeps the old server default. The phone reads these choices, even though its settings screen still has plain connection boxes.
 
+### Compact quick-capture session details (owner requested, 2026-11-23)
+
+The web quick-capture confirmation puts Area alongside Energy type and Level, wrapping when there is not enough room. The separate Note box is removed from this popup because Description already covers it. The original query goes into Description and the AI's short name goes into Title for a session without a linked task, so its list name stays short. A linked task keeps the normal task-title fallback. The full original query stays in Description, including long pasted text, and also remains in the capture record for checking the AI's answer later. Ordinary session logging and editing keep their notes, and existing notes are not changed.
+
 ## Open questions
 
 - **A planner event's name on its session.** Logging time against an event line puts the line's name in the session's description. Now that sessions have a title, should it go in the title instead? Left as it was (2026-11-20).

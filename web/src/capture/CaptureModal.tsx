@@ -124,7 +124,8 @@ export function CaptureModal({ onClose, takeEarlyKeys, initialText, onSaved }: P
       task: { title: p.title ?? raw, area_id: areaId, energy_type_id: energyId, difficulty: p.difficulty, priority_id: defaultPriorityId(boot.settings, boot.priorities), tags: p.tags ?? [], snooze_until: null },
       session: emptySession({
         task_id: p.matched_task_id ?? null,
-        label: p.matched_task_id ? "" : p.title ?? raw,
+        title: p.matched_task_id || p.fallback ? "" : Array.from(p.title ?? "").slice(0, 120).join(""),
+        label: raw,
         area_id: parsedArea,
         // Events never get a task from capture.
         kind: p.kind === "event" ? "event" : "task",
@@ -134,9 +135,6 @@ export function CaptureModal({ onClose, takeEarlyKeys, initialText, onSaved }: P
         ...(several ? { share: parts[0].share, more: parts.slice(1) } : {}),
         subtypes: subtypeIds,
         tags: p.tags ?? [],
-        // The title is shortened by the model, so the line as typed is kept
-        // as the note.
-        note: raw && !p.fallback && p.title && p.title !== raw ? raw : "",
       }),
     };
   };
@@ -156,7 +154,7 @@ export function CaptureModal({ onClose, takeEarlyKeys, initialText, onSaved }: P
     const list = (p.entries?.length ? p.entries : [p]).map((e) => toEntry(e, text.trim()));
     const picked = pickedTask.current;
     if (picked && picked.text === text.trim() && list.length === 1 && !list[0].session.task_id && list[0].session.kind === "task") {
-      list[0].session = { ...list[0].session, task_id: picked.id, label: "" };
+      list[0].session = { ...list[0].session, task_id: picked.id, title: "" };
     }
     setEntries(list);
   };
@@ -165,7 +163,7 @@ export function CaptureModal({ onClose, takeEarlyKeys, initialText, onSaved }: P
   const remove = (id: number) => setEntries((es) => es.filter((e) => e.id !== id));
   const addEntry = () => {
     const e = toEntry({ ...emptyParse(), intent: "session", title: "" }, "");
-    e.session = { ...e.session, note: text.trim() };
+    e.session = { ...e.session, label: text.trim() };
     setEntries((es) => [...es, e]);
   };
 
@@ -328,7 +326,7 @@ export function CaptureModal({ onClose, takeEarlyKeys, initialText, onSaved }: P
                 {!e.intent && <Typography.Text type="secondary">Is this {T.task} to do, or a session that happened?</Typography.Text>}
                 {e.intent === "task" && <TaskFields draft={e.task} onChange={(task) => update(e.id, { task })} />}
                 {e.intent === "session" && (
-                  <SessionFields draft={e.session} onChange={(session) => update(e.id, { session })} tasks={tasks} onTaskCreated={(t) => setTasks((all) => [...all, t])} disabled={!online} />
+                  <SessionFields draft={e.session} onChange={(session) => update(e.id, { session })} tasks={tasks} onTaskCreated={(t) => setTasks((all) => [...all, t])} disabled={!online} quickCapture />
                 )}
               </div>
             ))}

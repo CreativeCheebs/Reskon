@@ -171,12 +171,15 @@ export function SessionFields({
   autoFocus,
   onKeyDown,
   onTaskCreated,
+  quickCapture = false,
 }: {
   draft: SessionDraft;
   onChange: (d: SessionDraft) => void;
   tasks: TaskBrief[];
   /** Called with a task made from the picker's "Create new task", so the owner of `tasks` can add it. */
   onTaskCreated?: (t: TaskBrief) => void;
+  /** Compact capture details; its description replaces the separate note. */
+  quickCapture?: boolean;
   disabled?: boolean;
   /** Put the cursor in Duration (the manual log form). */
   autoFocus?: boolean;
@@ -338,14 +341,21 @@ export function SessionFields({
             style={tight}
             extra={draft.task_id && draft.label_suggested ? `Filled in from the ${T.task}; type to describe this piece of work.` : "A few words on what you did."}
           >
-            <Input
+            {quickCapture ? <Input.TextArea
+              id="session-description"
+              size="middle"
+              autoSize={{ minRows: 2, maxRows: 4 }}
+              value={draft.label}
+              onChange={(e) => set({ label: e.target.value, label_suggested: false })}
+              placeholder={draft.kind === "event" ? "e.g. Dinner with family" : "e.g. Wired up the login form"}
+            /> : <Input
               id="session-description"
               size="middle"
               value={draft.label}
               onChange={(e) => set({ label: e.target.value, label_suggested: false })}
               placeholder={draft.kind === "event" ? "e.g. Dinner with family" : "e.g. Wired up the login form"}
               maxLength={2000}
-            />
+            />}
           </Form.Item>
         </div>
         {/* An event is not work on a task, so it doesn't offer one; one
@@ -390,8 +400,8 @@ export function SessionFields({
           <Typography.Text type="secondary" style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 8 }}>
             Details
           </Typography.Text>
-          <div style={pair}>
-            <Form.Item label="Area" htmlFor="session-area" style={tight}>
+          <div style={quickCapture && !draft.more.length ? { display: "flex", flexWrap: "wrap", columnGap: 12, alignItems: "flex-start" } : pair}>
+            <Form.Item label="Area" htmlFor="session-area" style={quickCapture && !draft.more.length ? { ...tight, flex: "1 1 120px", minWidth: 120 } : tight}>
               <Select
                 id="session-area"
                 allowClear
@@ -401,14 +411,19 @@ export function SessionFields({
                 options={boot.areas.map((a) => ({ value: a.id, label: a.name }))}
               />
             </Form.Item>
+            {quickCapture && !draft.more.length && (
+              <div style={{ flex: "2 1 330px", minWidth: 0 }}>
+                <EnergyFields draft={draft} onChange={onChange} disabled={disabled} onFirstType={() => setTouchedEnergy(true)} onFirstIntensity={() => setTouchedDifficulty(true)} />
+              </div>
+            )}
           </div>
-          <EnergyFields
+          {(!quickCapture || !!draft.more.length) && <EnergyFields
             draft={draft}
             onChange={onChange}
             disabled={disabled}
             onFirstType={() => setTouchedEnergy(true)}
             onFirstIntensity={() => setTouchedDifficulty(true)}
-          />
+          />}
           <Form.Item
             label="Tags"
             htmlFor="session-tags"
@@ -428,7 +443,7 @@ export function SessionFields({
           <CustomFieldsEditor entity="session" value={draft.custom} onChange={(k, v) => set({ custom: { ...draft.custom, [k]: v } })} disabled={disabled} />
         </div>
 
-        {noteOpen ? (
+        {!quickCapture && (noteOpen ? (
           <Form.Item
             label="Note"
             htmlFor="session-note"
@@ -452,8 +467,8 @@ export function SessionFields({
           >
             <RightOutlined style={{ fontSize: 10 }} /> Add a note
           </Typography.Link>
-        )}
-        {noteOpen && !draft.note && (
+        ))}
+        {!quickCapture && noteOpen && !draft.note && (
           <Typography.Link style={{ fontSize: 12 }} onClick={() => setNoteOpen(false)} aria-expanded>
             <DownOutlined style={{ fontSize: 10 }} /> Hide note
           </Typography.Link>

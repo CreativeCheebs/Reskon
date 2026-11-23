@@ -2,6 +2,11 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.8.1 (23 Nov 2026)
+
+- Changed: quick-capture session details put Area, Energy type and Level on one row, wrapping on narrow screens.
+- Changed: quick-capture sessions keep the original line in Description and no longer have a separate Note box.
+
 ## 0.8.0 (23 Nov 2026)
 
 - Added: web Quick capture settings have a Fireworks AI provider and searchable model picker.
