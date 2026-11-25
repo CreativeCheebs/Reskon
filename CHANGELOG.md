@@ -2,6 +2,10 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.9.1 (26 Nov 2026)
+
+- Added: a beta Compact appearance with five styles, three spacing choices and adjustable text size; Classic remains the default.
+
 ## 0.9.0 (25 Nov 2026)
 
 - Added: connect AI apps to Reskon through its built-in MCP server.

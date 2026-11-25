@@ -116,6 +116,7 @@ function Column({
   // Looks like a column of the real board (board/Column.tsx), only smaller.
   return (
     <div
+      className="jb-board-column"
       role="group"
       aria-label={`${status.name}, ${T.countTasks(count)}`}
       style={{
@@ -131,16 +132,16 @@ function Column({
         minHeight: 0,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px 6px 12px", minHeight: 32, boxSizing: "border-box" }}>
+      <div className="jb-board-column-heading" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px 6px 12px", minHeight: 32, boxSizing: "border-box" }}>
         <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flex: "none" }} />
-        <span style={{ fontWeight: 600, fontSize: 13, color: palette.fg, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={status.name}>
+        <span className="jb-board-column-name" style={{ fontWeight: 600, fontSize: 13, color: palette.fg, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={status.name}>
           {status.name}
         </span>
-        <span aria-hidden="true" style={{ minWidth: 20, height: 18, padding: "0 6px", boxSizing: "border-box", borderRadius: 9, fontSize: 11, fontWeight: 600, lineHeight: "18px", textAlign: "center", background: pillBg, color: readable(color, pillBg) }}>
+        <span aria-hidden="true" className="jb-number" style={{ minWidth: 20, height: 18, padding: "0 6px", boxSizing: "border-box", borderRadius: 9, fontSize: 11, fontWeight: 600, lineHeight: "18px", textAlign: "center", background: pillBg, color: readable(color, pillBg) }}>
           {count}
         </span>
       </div>
-      <div className="no-drag" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "2px 8px 8px", display: "flex", flexDirection: "column", gap: 8 }}>
+      <div className="no-drag jb-board-column-body jb-board-rows" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "2px 8px 8px", display: "flex", flexDirection: "column", gap: 8 }}>
         {shown.map((t) => (
           <WidgetCard key={t.id} task={t} onOpen={onOpen} editing={editing} refetch={refetch} />
         ))}

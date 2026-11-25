@@ -9,6 +9,9 @@ Why Reskon works the way it does. What the app does is in [`SPEC.md`](../SPEC.md
 ### Reskon web appearance (2026-11-15)
 The owner chose the mockup combining a crisp dark workspace with warmer colours. The default web theme uses charcoal, ivory and periwinkle; the other built-in and uploaded themes stay available. The board keeps its compact title and existing controls. The second pass carries over the mockup's roomier controls, rectangular labels, card spacing and separated progress area. Status colours remain in the header dots, while column outlines stay quiet. Existing card visibility and density settings still apply. The finishing pass bundles DM Sans under its open font licence rather than asking an outside font service on every visit. Related controls stay visible in framed groups; widget failures offer a retry, and form sections and keyboard focus use consistent styling.
 
+### Compact web appearance (2026-11-26)
+Compact is an optional beta appearance, separate from Classic and its built-in or uploaded themes. Its style, spacing and text size are saved in the account's `appearance` setting; Classic remains the default, including for existing accounts. Switching appearance preserves dashboards, features and saved layouts. Compact only adds a bottom separator to task cards; it does not change the app's layouts or stored data. This is web-only and needs no database schema change.
+
 ### One program, one SQLite file per person
 Reskon is one Go program with the web app built into it, and SQLite for data. There is nothing else to install or keep running, and a backup is copying files. Each person gets their own database file, so one person's data can't leak into another's screens even if a query forgets a filter, and one person's data can be backed up or handed over as one file. A `user_id` column on every table was rejected: one missed filter would leak data.
 

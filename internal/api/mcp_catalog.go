@@ -12,7 +12,7 @@ type mcpTool struct {
 
 // Deliberately enumerated: never expose arbitrary settings, provider
 // addresses or saved secrets, including keys added by a future version.
-var mcpPreferenceKeys = []string{"time_zone", "week_start", "theme", "terms", "task_dates", "task_completeness", "default_priority", "snooze", "planner_available", "phone_card_actions", "show_day_screen", "dashboard_toolbar", "subtype_weights", "drift_energy_types", "custom_themes", "card_actions", "epic_columns", "drift_low_hours"}
+var mcpPreferenceKeys = []string{"time_zone", "week_start", "theme", "appearance", "terms", "task_dates", "task_completeness", "default_priority", "snooze", "planner_available", "phone_card_actions", "show_day_screen", "dashboard_toolbar", "subtype_weights", "drift_energy_types", "custom_themes", "card_actions", "epic_columns", "drift_low_hours"}
 
 func (d mcpTool) readOnly() bool { return d.method == http.MethodGet || d.name == "parse_capture" }
 

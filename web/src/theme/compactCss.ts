@@ -1,0 +1,216 @@
+import { blend, palette } from "./palette";
+
+// Compact surfaces use the same markup and controls as Classic.
+export function compactCss(): string {
+  const root = 'html[data-ui="compact"]';
+  const rowHover = blend(palette.hover, palette.panel, 0.75);
+  return `
+    ${root} {
+      --jb-secondary-size: max(11px, calc(var(--jb-font-size) - 2px));
+      --jb-small-gap: max(3px, calc(var(--jb-gap) / 2));
+    }
+    ${root} :is(.jb-number, .jb-nav-count, .jb-snooze-num) {
+      font-family: var(--jb-numeric-font);
+      font-variant-numeric: tabular-nums;
+    }
+    ${root} .jb-content {
+      padding: calc(var(--jb-spacing) * 1.5) !important;
+    }
+    ${root} .jb-content h1 {
+      font-family: var(--jb-font);
+    }
+    ${root} .jb-page-title {
+      font-size: calc(var(--jb-font-size) + 3px);
+      line-height: 1.35;
+      font-weight: 600;
+    }
+    ${root} .jb-page-head {
+      gap: var(--jb-small-gap) var(--jb-spacing);
+      margin-bottom: var(--jb-spacing);
+    }
+    ${root} :is(.jb-toolbar, .jb-dashboard-toolbar) {
+      padding: var(--jb-small-gap) var(--jb-spacing);
+      border-radius: var(--jb-radius);
+    }
+    ${root} .jb-toolbar-row, ${root} .jb-dashboard-toolbar {
+      gap: var(--jb-small-gap) calc(var(--jb-spacing) * 1.5) !important;
+    }
+    ${root} .jb-toolbar-group {
+      gap: var(--jb-small-gap);
+    }
+    ${root} .jb-toolbar-group + .jb-toolbar-group::before {
+      left: calc(var(--jb-spacing) * -0.75);
+    }
+    ${root} .ant-segmented.ant-segmented,
+    ${root} .ant-segmented :is(.ant-segmented-item, .ant-segmented-thumb),
+    ${root} .ant-alert {
+      border-radius: var(--jb-radius);
+    }
+    ${root} .ant-segmented.ant-segmented .ant-segmented-item-label {
+      min-height: calc(var(--jb-control-height) - 6px);
+      line-height: calc(var(--jb-control-height) - 6px);
+      padding-inline: var(--jb-spacing);
+    }
+    ${root} .ant-form-vertical .ant-form-item-label > label {
+      font-weight: 400;
+    }
+    ${root} .jb-settings-panel, ${root} .jb-task-panel .ant-descriptions {
+      padding: var(--jb-spacing);
+      border-radius: var(--jb-radius);
+    }
+
+    ${root} .jb-sider-top, ${root} .jb-sider-foot {
+      padding-block: var(--jb-spacing);
+      min-height: 0;
+    }
+    ${root} .jb-sider-name {
+      font-family: var(--jb-font);
+      font-size: calc(var(--jb-font-size) + 2px);
+    }
+    ${root} .jb-brand-mark {
+      border-radius: var(--jb-radius);
+    }
+    ${root} .jb-sider .ant-menu-item-group-title {
+      padding-block: var(--jb-spacing) var(--jb-small-gap) !important;
+    }
+    ${root} .jb-sider .ant-menu-item {
+      margin-block: 2px;
+      border-radius: var(--jb-radius);
+    }
+    ${root} .jb-nav-heading, ${root} .jb-sider-foot {
+      font-size: var(--jb-secondary-size);
+    }
+    ${root} .jb-sider .jb-nav-divider {
+      margin-block: var(--jb-small-gap) 0 !important;
+    }
+
+    ${root} .jb-board-column {
+      border-radius: var(--jb-radius) !important;
+      border-top-width: 1px !important;
+    }
+    ${root} .jb-board-column-heading {
+      padding: var(--jb-small-gap) var(--jb-spacing) !important;
+    }
+    ${root} .jb-board-column-name {
+      font-size: var(--jb-font-size) !important;
+    }
+    ${root} .jb-board-column-body {
+      padding: 0 var(--jb-small-gap) var(--jb-small-gap) !important;
+    }
+    ${root} .jb-board-rows {
+      gap: 0 !important;
+    }
+    ${root} .jb-card {
+      --jb-card-padding: var(--jb-small-gap);
+      --jb-card-separator: ${palette.border};
+      min-height: var(--jb-row);
+      box-sizing: border-box;
+      justify-content: center;
+      gap: var(--jb-card-padding) !important;
+      padding: var(--jb-card-padding) var(--jb-spacing) !important;
+      border-width: 0 0 1px !important;
+      border-bottom-color: var(--jb-card-separator) !important;
+      border-radius: 0 !important;
+      background: transparent;
+      box-shadow: none !important;
+    }
+    ${root} .jb-card[data-card-density="compact"] {
+      --jb-card-padding: max(2px, calc(var(--jb-small-gap) - 2px));
+    }
+    ${root} .jb-card[data-attention="stalled"] {
+      --jb-card-separator: ${palette.danger};
+    }
+    ${root} .jb-card[data-attention="overdue"] {
+      --jb-card-separator: ${palette.warn};
+    }
+    ${root} .jb-card-heading {
+      gap: var(--jb-small-gap) !important;
+    }
+    ${root} .jb-card-title {
+      font-size: var(--jb-font-size) !important;
+      line-height: max(19px, 1.35em) !important;
+    }
+    ${root} .jb-card-meta > span {
+      max-width: 100%;
+      border-radius: var(--jb-radius) !important;
+      font-size: var(--jb-secondary-size) !important;
+      line-height: 1.45 !important;
+      height: auto !important;
+      padding-block: 2px !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+    ${root} .jb-card-details {
+      gap: 2px var(--jb-spacing) !important;
+      font-size: var(--jb-secondary-size) !important;
+      line-height: 1.45 !important;
+    }
+    ${root} .jb-card-details > span {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    ${root} :is(.jb-sortable, .jb-card-wrap) {
+      border-radius: 0;
+    }
+    ${root} .jb-card.jb-clickable:hover,
+    ${root} .jb-card.jb-card-pinned,
+    ${root} .jb-card-wrap:hover .jb-card.jb-clickable {
+      background: ${rowHover};
+      border-bottom-color: var(--jb-card-separator) !important;
+    }
+    ${root} .jb-sortable:focus-visible {
+      outline: 2px solid ${palette.accent};
+      outline-offset: -2px;
+      box-shadow: none;
+    }
+    ${root} .jb-sortable:focus-visible .jb-card {
+      border-bottom-color: var(--jb-card-separator) !important;
+    }
+    ${root} :is(.jb-card-rail, .jb-rail-btn, .jb-menu-panel),
+    ${root} .jb-menu .ant-dropdown-menu {
+      border-radius: var(--jb-radius);
+    }
+
+    ${root} .jb-widget {
+      padding: var(--jb-spacing) !important;
+      border-radius: var(--jb-radius) !important;
+      font-size: var(--jb-font-size) !important;
+    }
+    ${root} .jb-widget-short {
+      padding-block: var(--jb-small-gap) !important;
+    }
+    ${root} .jb-widget-heading {
+      margin-bottom: var(--jb-small-gap) !important;
+      min-height: 0 !important;
+    }
+    ${root} .jb-widget-title {
+      font-size: var(--jb-font-size) !important;
+    }
+    @media (max-width: 767px) {
+      ${root} .jb-content {
+        padding-top: 46px !important;
+      }
+    }
+    @media (pointer: coarse) {
+      ${root} .jb-sortable[role="button"],
+      ${root} .jb-sortable[role="button"] > .jb-card,
+      ${root} .jb-rail-btn {
+        min-height: 44px;
+      }
+      ${root} .jb-rail-btn {
+        min-width: 44px;
+      }
+      ${root} .jb-card:has(.jb-card-rail),
+      ${root} .jb-card-wrap:has(> .jb-card-rail) .jb-card {
+        min-height: 53px;
+      }
+    }
+    @media (hover: none) {
+      ${root} .jb-card:has(.jb-card-rail),
+      ${root} .jb-card-wrap:has(> .jb-card-rail) .jb-card {
+        padding-inline-end: max(var(--jb-spacing), 54px) !important;
+      }
+    }
+  `;
+}

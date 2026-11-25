@@ -130,11 +130,11 @@ export function TaskCard({
   // The pace rides in the chip row rather than as a line under the bar.
   const pace = bar && show.pace ? paceChip(task) : null;
   if (pace) chips.push(pace);
-  if (show.estimate && task.estimate_h !== null && !bar) details.push(<span key="est" title="Estimate">{formatHours(task.estimate_h)} est.</span>);
-  if (show.logged && task.logged_h > 0 && !bar) details.push(<span key="logged" title="Logged">⏱ {formatHours(task.logged_h)}</span>);
-  if (show.created_age) details.push(<span key="cage" title="Created age">created {formatAge(task.created_age_h)}</span>);
-  if (show.start_date && task.start_date) details.push(<span key="start" title="Start date">start {shortDate(task.start_date)}</span>);
-  if (show.end_date && task.end_date) details.push(<span key="end" title="End date">end {shortDate(task.end_date)}</span>);
+  if (show.estimate && task.estimate_h !== null && !bar) details.push(<span key="est" title="Estimate"><span className="jb-number">{formatHours(task.estimate_h)}</span> est.</span>);
+  if (show.logged && task.logged_h > 0 && !bar) details.push(<span key="logged" title="Logged">⏱ <span className="jb-number">{formatHours(task.logged_h)}</span></span>);
+  if (show.created_age) details.push(<span key="cage" title="Created age">created <span className="jb-number">{formatAge(task.created_age_h)}</span></span>);
+  if (show.start_date && task.start_date) details.push(<span key="start" title="Start date">start <span className="jb-number">{shortDate(task.start_date)}</span></span>);
+  if (show.end_date && task.end_date) details.push(<span key="end" title="End date">end <span className="jb-number">{shortDate(task.end_date)}</span></span>);
   for (const key of show.custom) {
     const field = boot.custom_fields.find((f) => f.entity === "task" && f.key === key);
     const v = task.custom[key];
@@ -156,6 +156,8 @@ export function TaskCard({
       role="presentation"
       onClick={onOpen}
       className={classes}
+      data-card-density={config.density}
+      data-attention={task.stalled ? "stalled" : overdue ? "overdue" : undefined}
       style={{
         position: "relative",
         border: `1px solid ${palette.border}`,
@@ -169,18 +171,18 @@ export function TaskCard({
         gap: compact ? 9 : 12,
       }}
     >
-      <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+      <div className="jb-card-heading" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
         <span style={{ flex: "none", display: "flex", height: 19, alignItems: "center" }}>
           <TypeIcon type={task.type} />
         </span>
-        <span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: "19px", fontWeight: 600, color: palette.fg, overflowWrap: "anywhere" }}>
+        <span className="jb-card-title" style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: "19px", fontWeight: 600, color: palette.fg, overflowWrap: "anywhere" }}>
           <TaskTitle task={task} />
         </span>
       </div>
-      {labels.length > 0 && <div style={row}>{labels}</div>}
-      {chips.length > 0 && <div style={row}>{chips}</div>}
+      {labels.length > 0 && <div className="jb-card-meta" style={row}>{labels}</div>}
+      {chips.length > 0 && <div className="jb-card-meta" style={row}>{chips}</div>}
       {details.length > 0 && (
-        <div style={{ ...row, gap: "4px 12px", fontSize: 12, lineHeight: "17px", color: palette.subtle, whiteSpace: "nowrap" }}>{details}</div>
+        <div className="jb-card-details" style={{ ...row, gap: "4px 12px", fontSize: 12, lineHeight: "17px", color: palette.subtle, whiteSpace: "nowrap" }}>{details}</div>
       )}
       {bar && <div><TimeBar task={task} pace={false} /></div>}
       {rail}

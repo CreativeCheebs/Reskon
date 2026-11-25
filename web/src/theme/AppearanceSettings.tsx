@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Alert, Button, Popconfirm, Space, Tooltip, Upload } from "antd";
+import { Alert, Button, Popconfirm, Segmented, Space, Tooltip, Upload } from "antd";
 import { CheckOutlined, DownloadOutlined, UploadOutlined } from "@ant-design/icons";
-import { api } from "../api";
+import type { AppearancePreferences } from "./appearance";
+import { compactThemes, densities, styleNames } from "./compactStyles";
 import { useApp } from "../store";
 import { WriteButton } from "../offline";
 import { autosave, confirm, message } from "./feedback";
@@ -16,18 +17,34 @@ import { useTerms } from "../terms";
 // themes are kept in setting "custom_themes".
 
 export function AppearanceSettings() {
-  const { boot, online } = useApp();
-  const { theme: shown, choice: active, setTheme } = useTheme();
+  const { boot, online, saveSetting } = useApp();
+  const { theme: shown, choice: active, setTheme, appearance, setAppearance } = useTheme();
+  const [savingAppearance, setSavingAppearance] = useState(false);
   const [custom, setCustom] = useState<Theme[]>(() =>
     Array.isArray(boot.settings.custom_themes)
       ? (boot.settings.custom_themes as unknown[]).flatMap((t) => parseTheme(JSON.stringify(t)).theme ?? [])
       : [],
   );
 
+  const changeAppearance = async (patch: Partial<AppearancePreferences>) => {
+    if (!online || savingAppearance) return;
+    const next = { ...appearance, ...patch };
+    setAppearance(next);
+    setSavingAppearance(true);
+    try {
+      await autosave(saveSetting("appearance", next));
+    } catch (e) {
+      message.error(`Appearance applied here but not saved to your account: ${(e as Error).message}`);
+    } finally {
+      setSavingAppearance(false);
+    }
+  };
+
   const choose = async (t: Theme) => {
+    if (!online) return;
     setTheme(t);
     try {
-      await autosave(api.put("/settings/theme", t.builtin ? { id: t.id } : { name: t.name, colors: t.colors }));
+      await autosave(saveSetting("theme", t.builtin ? { id: t.id } : { name: t.name, colors: t.colors }));
     } catch (e) {
       message.error(`Theme applied here but not saved to your account: ${(e as Error).message}`);
     }
@@ -35,7 +52,7 @@ export function AppearanceSettings() {
 
   const saveCustom = async (list: Theme[]) => {
     setCustom(list);
-    await api.put("/settings/custom_themes", list.map((t) => ({ name: t.name, colors: t.colors })));
+    await saveSetting("custom_themes", list.map((t) => ({ name: t.name, colors: t.colors })));
   };
 
   const upload = async (file: File) => {
@@ -90,33 +107,58 @@ export function AppearanceSettings() {
 
   return (
     <div style={{ maxWidth: 980 }}>
-      <Space style={{ marginBottom: 12 }} wrap>
-        <Upload accept=".json,application/json" showUploadList={false} beforeUpload={(f) => (upload(f), false)} disabled={!online}>
-          <WriteButton icon={<UploadOutlined />}>Upload theme</WriteButton>
-        </Upload>
-        <Button icon={<DownloadOutlined />} onClick={() => download(shown)}>
-          Download template (current theme)
-        </Button>
-      </Space>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
-        {[...BUILTIN_THEMES, ...custom].map((t) => (
-          <ThemeCard
-            key={t.id}
-            theme={t}
-            active={t.id === active.id && (!!t.builtin || JSON.stringify(t.colors) === JSON.stringify(active.colors))}
-            onChoose={() => choose(t)}
-            onDownload={() => download(t)}
-            onRemove={t.builtin ? undefined : () => remove(t)}
-          />
-        ))}
+      <div style={{ marginBottom: 16 }}>
+        Interface{" "}
+        <Segmented<AppearancePreferences["mode"]> aria-label="Interface" disabled={!online || savingAppearance}
+          options={[{ label: "Classic", value: "classic" }, { label: "Compact beta", value: "compact" }]}
+          value={appearance.mode} onChange={mode => void changeAppearance({ mode })} />
       </div>
-      <Alert
-        style={{ marginTop: 16 }}
-        type="info"
-        showIcon
-        message="Making your own"
-        description="Download any theme above, edit the colours in the JSON file (each one is explained inside), and upload it. Uploads are checked: every colour must be #rrggbb, and you are warned if text would be hard to read."
-      />
+      {appearance.mode === "compact" ? <>
+        <Space wrap style={{ marginBottom: 16 }}>
+          <div>Density{" "}
+            <Segmented<AppearancePreferences["density"]> aria-label="Density" disabled={!online || savingAppearance}
+              options={(["comfortable", "compact", "dense"] as const).map(value => ({ value, label: densities[value].label }))}
+              value={appearance.density} onChange={density => void changeAppearance({ density })} />
+          </div>
+          <div>Text size{" "}
+            <Segmented<AppearancePreferences["fontSize"]> aria-label="Text size" disabled={!online || savingAppearance}
+              options={[13, 14, 15, 16]} value={appearance.fontSize} onChange={fontSize => void changeAppearance({ fontSize })} />
+          </div>
+        </Space>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))", gap: 12 }}>
+          {styleNames.map(style => <ThemeCard key={style} theme={compactThemes[style]} active={appearance.style === style}
+            disabled={!online || savingAppearance} onChoose={() => void changeAppearance({ style })} />)}
+        </div>
+      </> : <>
+        <Space style={{ marginBottom: 12 }} wrap>
+          <Upload accept=".json,application/json" showUploadList={false} beforeUpload={(f) => (upload(f), false)} disabled={!online}>
+            <WriteButton icon={<UploadOutlined />}>Upload theme</WriteButton>
+          </Upload>
+          <Button icon={<DownloadOutlined />} onClick={() => download(shown)}>
+            Download template (current theme)
+          </Button>
+        </Space>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
+          {[...BUILTIN_THEMES, ...custom].map((t) => (
+            <ThemeCard
+              key={t.id}
+              theme={t}
+              active={t.id === active.id && (!!t.builtin || JSON.stringify(t.colors) === JSON.stringify(active.colors))}
+              disabled={!online}
+              onChoose={() => choose(t)}
+              onDownload={() => download(t)}
+              onRemove={t.builtin ? undefined : () => remove(t)}
+            />
+          ))}
+        </div>
+        <Alert
+          style={{ marginTop: 16 }}
+          type="info"
+          showIcon
+          message="Making your own"
+          description="Download any theme above, edit the colours in the JSON file (each one is explained inside), and upload it. Uploads are checked: every colour must be #rrggbb, and you are warned if text would be hard to read."
+        />
+      </>}
     </div>
   );
 }
@@ -125,13 +167,15 @@ function ThemeCard({
   theme,
   active,
   onChoose,
+  disabled,
   onDownload,
   onRemove,
 }: {
   theme: Theme;
   active: boolean;
   onChoose: () => void;
-  onDownload: () => void;
+  disabled: boolean;
+  onDownload?: () => void;
   onRemove?: () => void;
 }) {
   const c = theme.colors;
@@ -156,7 +200,7 @@ function ThemeCard({
       }}
       // Mouse click only: the name below is the keyboard way to choose this theme.
       role="presentation"
-      onClick={onChoose}
+      onClick={disabled ? undefined : onChoose}
     >
       {/* Preview drawn in the theme's own colours. */}
       <div style={{ background: c.bg, padding: 10, display: "flex", gap: 8 }}>
@@ -189,11 +233,12 @@ function ThemeCard({
         <div
           style={{ flex: 1, minWidth: 0 }}
           role="button"
-          tabIndex={0}
+          tabIndex={disabled ? -1 : 0}
+          aria-disabled={disabled}
           aria-pressed={active}
           aria-label={`Use the ${theme.name} theme`}
           onKeyDown={(e) => {
-            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+            if (!disabled && e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
               e.preventDefault();
               onChoose();
             }
@@ -212,7 +257,7 @@ function ThemeCard({
             <span style={{ color: palette.warn, fontSize: 11 }}>⚠ contrast</span>
           </Tooltip>
         )}
-        <Tooltip title="Download as an editable template">
+        {onDownload && <Tooltip title="Download as an editable template">
           <Button
             size="small"
             type="text"
@@ -223,15 +268,15 @@ function ThemeCard({
             }}
             aria-label={`Download ${theme.name}`}
           />
-        </Tooltip>
+        </Tooltip>}
         {onRemove && (
           <Popconfirm title="Remove this theme?" onConfirm={(e) => (e?.stopPropagation(), onRemove())} onCancel={(e) => e?.stopPropagation()}>
-            <Button size="small" type="text" danger onClick={(e) => e.stopPropagation()}>
+            <Button size="small" type="text" disabled={disabled} danger onClick={(e) => e.stopPropagation()}>
               Remove
             </Button>
           </Popconfirm>
         )}
-        {!active && <Button size="small">Use</Button>}
+        {!active && <Button disabled={disabled} size="small">Use</Button>}
       </div>
     </div>
   );

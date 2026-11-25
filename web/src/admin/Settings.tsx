@@ -186,7 +186,7 @@ export const groupsFor = (T: Terms): { label: string; sections: Section[] }[] =>
       {
         key: "appearance",
         label: "Appearance",
-        intro: "Built-in themes use the exact colours from their published design tokens. Your choice is saved to your account and follows you to other devices.",
+        intro: "Choose Classic or Compact beta. Each keeps its own colours. Your appearance is saved to your account and follows you to other browsers.",
         render: () => <AppearanceSettings />,
         bare: true,
       },

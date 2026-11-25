@@ -45,15 +45,15 @@ export function PieViz({ res, options }: { res: MetricResult; options?: WidgetOp
           <div key={s.key} style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, background: s.fill, flex: "none", alignSelf: "center" }} />
             <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.label}</span>
-            <span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatShare(s.share)}</span>
-            <span style={{ color: palette.muted, fontVariantNumeric: "tabular-nums", minWidth: 38, textAlign: "right" }}>
+            <span className="jb-number" style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatShare(s.share)}</span>
+            <span className="jb-number" style={{ color: palette.muted, fontVariantNumeric: "tabular-nums", minWidth: 38, textAlign: "right" }}>
               {formatValue(s.value, res.unit, res.metric)}
             </span>
           </div>
         ))}
         <div style={{ display: "flex", gap: 6, borderTop: `1px solid ${palette.border}`, paddingTop: 3, marginTop: 1, color: palette.muted }}>
           <span style={{ flex: 1 }}>Total</span>
-          <span style={{ fontVariantNumeric: "tabular-nums" }}>{formatValue(res.total, res.unit, res.metric)}</span>
+          <span className="jb-number" style={{ fontVariantNumeric: "tabular-nums" }}>{formatValue(res.total, res.unit, res.metric)}</span>
         </div>
       </div>
     </div>

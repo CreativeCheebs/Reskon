@@ -38,7 +38,7 @@ export function SmallMultiplesViz({ res, narrow, options }: { res: MetricResult;
           <div key={s.key} style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, background: colors[i], flex: "none" }} />
             <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.label}</span>
-            <span style={{ fontSize: 18, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatValue(s.total, res.unit, res.metric)}</span>
+            <span className="jb-number" style={{ fontSize: 18, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatValue(s.total, res.unit, res.metric)}</span>
           </div>
         ))}
       </div>
@@ -56,7 +56,7 @@ export function SmallMultiplesViz({ res, narrow, options }: { res: MetricResult;
             <span style={{ flex: 1, minWidth: 0, fontWeight: 600, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {s.label}
             </span>
-            <span style={{ color: palette.muted, fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
+            <span className="jb-number" style={{ color: palette.muted, fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
               {res.reduce === "sum" ? "total " : ""}
               {formatValue(s.total, res.unit, res.metric)}
             </span>

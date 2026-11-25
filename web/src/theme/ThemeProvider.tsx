@@ -1,9 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ConfigProvider } from "antd";
 import { local } from "../offline";
 import { makeAntTheme } from "./antTheme";
 import { applyPalette, isDarkPalette, palette } from "./palette";
 import { BUILTIN_THEMES, parseTheme, resolveTheme, SYSTEM_THEME, type Theme } from "./themes";
+import { normalizeAppearance, type AppearancePreferences } from "./appearance";
+import { compactThemes, densities, styles } from "./compactStyles";
+import { compactCss } from "./compactCss";
 import { interactionCss } from "./interactionStyles";
 
 // Holds the active theme. Switching replaces the palette, rebuilds the Ant
@@ -16,6 +19,8 @@ const LOCAL_KEY = "jitterbug.theme";
 interface ThemeState {
   /** What is on screen now. When the choice is System, this is Dark or Light. */
   theme: Theme;
+  appearance: AppearancePreferences;
+  setAppearance: (value: AppearancePreferences) => void;
   /** What the person picked (may be System). */
   choice: Theme;
   setTheme: (t: Theme) => void;
@@ -53,7 +58,25 @@ document.head.appendChild(style);
 
 /** Page-level styles that live outside Ant: body, scrollbars, and the
  *  hover and focus states of cards, toolbar and sidebar. */
-function applyGlobalStyles() {
+function applyGlobalStyles(prefs: AppearancePreferences) {
+  const root = document.documentElement;
+  const compact = prefs.mode === "compact";
+  const stylePreset = styles[prefs.style];
+  const density = densities[prefs.density];
+  root.dataset.ui = prefs.mode;
+  root.dataset.density = prefs.density;
+  const properties = {
+    "--jb-font-size": prefs.fontSize + "px", "--jb-spacing": density.padding + "px",
+    "--jb-radius": stylePreset.radius + "px", "--jb-gap": density.gap + "px",
+    "--jb-row": density.row + "px", "--jb-control-height": density.height + "px",
+    "--jb-font": stylePreset.font, "--jb-numeric-font": stylePreset.numericFont,
+  };
+  for (const [key, value] of Object.entries(properties)) {
+    if (compact) root.style.setProperty(key, value);
+    else root.style.removeProperty(key);
+  }
+  document.body.style.fontFamily = compact ? stylePreset.font : "DM Sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  document.body.style.fontSize = compact ? prefs.fontSize + "px" : "";
   document.body.style.background = palette.bg;
   document.body.style.color = palette.fg;
   style.textContent = `
@@ -65,7 +88,7 @@ function applyGlobalStyles() {
     ::-webkit-scrollbar-thumb { background: ${palette.borderStrong}; border-radius: 6px; border: 2px solid ${palette.bg}; }
     ::-webkit-scrollbar-thumb:hover { background: ${palette.muted}; }
     ::-webkit-scrollbar-corner { background: transparent; }
-  ` + interactionCss();
+  ` + interactionCss() + (compact ? compactCss() : "");
 }
 
 /** `children` is a render function, called on every theme change, so the
@@ -75,15 +98,23 @@ function applyGlobalStyles() {
 export function ThemeProvider({ children }: { children: () => ReactNode }) {
   const [choice, setChoice] = useState<Theme>(initialTheme);
   const [dark, setDark] = useState(systemPrefersDark);
-  const theme = resolveTheme(choice, dark);
+  const [appearance, updateAppearance] = useState(() => {
+    try { return normalizeAppearance(JSON.parse(local.get("jitterbug.appearance") ?? "null")); }
+    catch { return normalizeAppearance(null); }
+  });
+  const setAppearance = useCallback((value: AppearancePreferences) => {
+    const prefs = normalizeAppearance(value);
+    local.set("jitterbug.appearance", JSON.stringify(prefs));
+    updateAppearance(prefs);
+  }, []);
+  const theme = appearance.mode === "compact" ? compactThemes[appearance.style] : resolveTheme(choice, dark);
   // The palette is set while rendering, before any child reads it. (Doing it
   // again for the same theme is harmless.)
-  const applied = useRef<Theme | null>(null);
-  if (applied.current !== theme) {
-    applied.current = theme;
+  const antTheme = useMemo(() => {
     applyPalette(theme.colors);
-    applyGlobalStyles();
-  }
+    applyGlobalStyles(appearance);
+    return makeAntTheme(appearance);
+  }, [appearance, theme]);
 
   const setTheme = useCallback((t: Theme) => {
     local.set(LOCAL_KEY, JSON.stringify(t));
@@ -100,10 +131,8 @@ export function ThemeProvider({ children }: { children: () => ReactNode }) {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const antTheme = useMemo(makeAntTheme, [theme]);
-
   return (
-    <Ctx.Provider value={{ theme, choice, setTheme }}>
+    <Ctx.Provider value={{ theme, choice, setTheme, appearance, setAppearance }}>
       <ConfigProvider theme={antTheme}>{children()}</ConfigProvider>
     </Ctx.Provider>
   );

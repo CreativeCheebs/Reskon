@@ -29,7 +29,7 @@ export function NumberViz({ res }: { res: MetricResult }) {
 function Figure({ value, label, big }: { value: string; label?: string; big?: boolean }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontSize: big ? 34 : 22, fontWeight: 600, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{value}</div>
+      <div className="jb-number" style={{ fontSize: big ? 34 : 22, fontWeight: 600, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{value}</div>
       {label && <div style={{ color: palette.muted, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</div>}
     </div>
   );

@@ -103,6 +103,7 @@ export function Column(props: Props) {
 
   return (
     <div
+      className="jb-board-column"
       style={{
         width: `var(--col-w, ${COL_MIN}px)`,
         flex: "none",
@@ -117,9 +118,10 @@ export function Column(props: Props) {
         maxHeight: inLane ? undefined : "100%",
       }}
     >
-      <div style={{ padding: "8px 8px 8px 14px", display: "flex", alignItems: "center", gap: 8, minHeight: 38, boxSizing: "border-box" }}>
+      <div className="jb-board-column-heading" style={{ padding: "8px 8px 8px 14px", display: "flex", alignItems: "center", gap: 8, minHeight: 38, boxSizing: "border-box" }}>
         {dot}
         <span
+          className="jb-board-column-name"
           style={{
             fontWeight: 600,
             fontSize: 13,
@@ -135,6 +137,7 @@ export function Column(props: Props) {
         </span>
         <span
           aria-label={T.countTasks(taskIds.length)}
+          className="jb-number"
           style={{
             minWidth: 20,
             height: 18,
@@ -172,12 +175,12 @@ export function Column(props: Props) {
           </Button>
         </Tooltip>
       </div>
-      <div ref={setNodeRef} style={{ flex: 1, overflowY: inLane ? undefined : "auto", padding: "4px 10px 10px", minHeight: 40 }}>
+      <div className="jb-board-column-body" ref={setNodeRef} style={{ flex: 1, overflowY: inLane ? undefined : "auto", padding: "4px 10px 10px", minHeight: 40 }}>
         {taskIds.length === 0 && (
           <EmptyColumn done={behaviour === "done"} isOver={isOver} />
         )}
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="jb-board-rows" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {taskIds.map((id) => {
               const t = byId.get(id);
               return t ? (

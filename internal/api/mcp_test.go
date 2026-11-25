@@ -248,10 +248,15 @@ func TestMCPPreferencesNeverDiscloseSecrets(t *testing.T) {
 	alice.do("PUT", "/api/settings/llm_api_key", "secret-should-not-leak", nil)
 	alice.do("PUT", "/api/settings/future_secret", "future-secret-should-not-leak", nil)
 	mcpCall(t, alice, token, "update_preference", m{"key": "time_zone", "value": "Asia/Kolkata"}, nil)
+	mcpCall(t, alice, token, "update_preference", m{"key": "appearance", "value": m{"mode": "compact", "style": "terminal", "density": "compact", "fontSize": 14}}, nil)
 	var preferences map[string]any
 	mcpCall(t, alice, token, "get_preferences", m{}, &preferences)
 	if preferences["time_zone"] != "Asia/Kolkata" {
 		t.Fatalf("preferences %+v", preferences)
+	}
+	appearance, ok := preferences["appearance"].(map[string]any)
+	if !ok || appearance["mode"] != "compact" || appearance["style"] != "terminal" {
+		t.Fatalf("appearance preference not returned: %+v", preferences["appearance"])
 	}
 	for key := range preferences {
 		if strings.Contains(key, "secret") || strings.HasPrefix(key, "llm_") {
