@@ -10,7 +10,7 @@ The owner is an embedded developer who manages this project: they decide what th
 - **Report like an engineering team to its manager:** what is done, what works (and how you checked it), what is not done, what needs their decision. Short, plain words, no code, file names or tool jargon unless they ask. One line per change is better than a paragraph.
 - **Do the engineering yourself.** Do not hand them technical choices; pick the sensible one, note it in `docs/decisions.md`, and mention it only if it changes what they will see or do. Ask only when the answer changes what the app does, or when an action is hard to undo (live server, rewriting history, deleting data).
 - **Be honest about status:** say plainly what was tested and what was not. "Done" means tested, reviewed, committed, and (for phone changes) a signed release built.
-- **Their standing wishes:** test every change, have review agents check it, commit after each step; the live server needs a backup first and only when they ask; the test server and test phone are disposable (data loss there is fine); phone changes also get a signed release APK (`mobile/release.ps1`); commits are all by `CreativeCheebs`.
+- **Their standing wishes:** test every change, have review agents check it, deploy and commit after each completed step. The owner has given standing approval to update and restart the live Docker container after completed, tested changes (2026-11-25); take a backup first. The test server and test phone are disposable (data loss there is fine); phone changes also get a signed release APK (`mobile/release.ps1`); commits are all by `CreativeCheebs`.
 - Their login for the test server is in `tools/perf-test-login.txt` (not in git).
 - **Which model does the work:** hand smaller, easier tasks to Sonnet subagents; complex ones (design across many parts, hard bugs, risky data changes) are done by Opus; very small, mechanical ones (a version bump, a one-line fix, running a script and reporting) go to Haiku. The main session plans, checks and reports.
 - **Change log:** every version bump adds an entry to `CHANGELOG.md`: a list of one-liners, one per change, plain words, newest version first.
@@ -59,9 +59,26 @@ What is fine here: `go vet`, `go test`, `tsc`, `vite build`, the Gradle/Android 
 Anything that needs the server running, the container started, or the app opened on an empty or existing database goes to the Linux server (192.168.0.8) with the tool in `tools/` (local only, not in git; read `tools/README.md`):
 
 - `python tools/ship/deploy_test.py` sends a build to the **test** server (`~/JitterBug-perf`, port 8097) and checks it. Any AI may run it.
-- `python tools/ship/deploy_live.py --live` is the **real** server (port 8080). Only when the owner asks.
+- `python tools/ship/deploy_live.py --live` updates the **real Docker** server (port 8080). The owner has approved this after completed, tested changes; follow the procedure below.
 
 Think of `tools/ship` as a remote control for that Linux machine. So "starts from an empty and an existing database" is checked there, not here. `docker build` and the container run also belong on that machine; if the Linux server can't do it yet, ask the owner instead of using Docker on this PC.
+
+### Docker creation and updates: required handoff for every agent
+
+The live service is Docker container `reskon` on `192.168.0.8:8080`, managed from `/home/aakash/JitterBug`. The old standalone live process is stopped. **Never start it again during a normal deployment.** The test service on port 8097 is still a separate standalone process.
+
+Files to use:
+
+- `Dockerfile` builds the complete app from source. `Dockerfile.runtime` packages an already-built Linux binary.
+- `compose.yaml` creates and runs the container. The original host folder `/home/aakash/JitterBug/data` is mounted at `/data`, and `backups` at `/backups`. Keep these mounts and the data owner's user/group numbers (currently `1000:1000`). Never replace the live database with an empty Docker volume or delete these folders.
+- `deploy/restart.sh` is the checked-in update script. The local ship tool uploads it as `/home/aakash/JitterBug/restart.sh`, together with the binary, Compose file and runtime Dockerfile. `tools/` contains local-only transport scripts and credentials; read `tools/README.md`, and never commit its secrets.
+- [`.claude/agents/deployment-operator.md`](.claude/agents/deployment-operator.md) is the deployment checklist for the next agent. The full container setup and recovery notes are in `docs/developer.md`.
+
+After each completed change, run the appropriate checks and independent review, then deploy to the test server with `python tools/ship/deploy_test.py`. Once that passes, run `python tools/ship/deploy_live.py --live`. This builds the frontend and Linux binary, uploads the deployment files, rebuilds the runtime image on Linux, backs up through the existing container, recreates the container with the same mounts and waits for health. A failed start restores the previous image; never silently start a bare process instead. Do not call a plain `docker restart` an update: it keeps running the old image.
+
+The owner has already approved this routine live update; do not ask again for each finished step. This does not authorize unrelated live-data deletion, database restoration or history rewriting. Check live health and the expected version, Docker's healthy state, both mounts, and that the old standalone live process remains stopped. Record what changed in `CHANGELOG.md`, update behaviour docs when needed, and commit as `CreativeCheebs`. Deployment-only and documentation-only work can keep the existing app version; a version bump still needs its own dated change-log entry and tag.
+
+For a new Linux installation, create the data and backup folders under the intended service directory, build `reskon:local` with `Dockerfile`, and start it with `docker compose up -d`. Follow `docs/developer.md` for user/group and environment settings. **Do not repeat first-install steps on the existing live data.** Do not rerun the one-time migration to perform an ordinary update.
 
 ## Rules that are easy to break
 

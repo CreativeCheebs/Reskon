@@ -8,6 +8,9 @@ What changed in each version of Reskon, newest first: one line per change, in pl
 - Added: create a separate access token for each app in Settings and revoke it when needed.
 - Added: MCP tools for tasks, sessions, tags, areas, planning, timers, inbox, states, views and dashboards.
 - Fixed: updated the Go build tools to include the latest HTTP server security fix.
+- Changed: the live server now runs in Docker with its existing database and backup folders mounted from the server.
+- Added: automatic container restarts, health checks, backups before updates and recovery to the previous image if an update fails.
+- Added: a saved Docker update script and agent checklist for rebuilding and restarting after tested changes.
 
 ## 0.8.1 (23 Nov 2026)
 
