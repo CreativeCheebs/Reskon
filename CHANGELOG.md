@@ -2,6 +2,13 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.9.0 (25 Nov 2026)
+
+- Added: connect AI apps to Reskon through its built-in MCP server.
+- Added: create a separate access token for each app in Settings and revoke it when needed.
+- Added: MCP tools for tasks, sessions, tags, areas, planning, timers, inbox, states, views and dashboards.
+- Fixed: updated the Go build tools to include the latest HTTP server security fix.
+
 ## 0.8.1 (23 Nov 2026)
 
 - Changed: quick-capture session details put Area, Energy type and Level on one row, wrapping on narrow screens.

@@ -116,6 +116,12 @@ Install the Reskon APK on your Android phone: ask whoever runs your server for i
 
 Quick capture works without AI: you fill in the form yourself. To have a model fill it in for you, go to **Settings › Quick capture** and enter an AI service that speaks the common "OpenAI-style" language (most do, including Ollama running on your own machine): its address, a model name and, if it needs one, a key. If the model is slow or down, capture simply falls back to the plain form.
 
+### 5. Connect an AI app (optional)
+
+Go to **Settings → MCP server**, create a token named after the app, and copy it when it appears. In the other app, use the MCP address shown in Settings and the token as a Bearer token. Choose Streamable HTTP if asked. The app can work with your tasks, sessions, tags, areas, plans and other app data. You can revoke its token at any time. Your Reskon password stays in Reskon.
+
+The other app needs to support a remote MCP connection with a Bearer token or custom Authorization header. Browser-based OAuth sign-in is not provided. Use an address the app can reach, with HTTPS outside your trusted network.
+
 ## Everyday tips
 
 | To… | Do this |

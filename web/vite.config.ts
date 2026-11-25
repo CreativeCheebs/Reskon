@@ -12,12 +12,15 @@ const keepGitkeep = {
   },
 };
 
-// In dev, /api is proxied to the Go server (JITTERBUG_ADDR, default :8080).
+// In dev, the API and MCP are proxied to the Go server (default :8080).
 export default defineConfig({
   plugins: [react(), keepGitkeep],
   server: {
     // ws: the live-update connection (/api/live) is a WebSocket.
-    proxy: { "/api": { target: "http://localhost:8080", ws: true } },
+    proxy: {
+      "/api": { target: "http://localhost:8080", ws: true },
+      "/mcp": { target: "http://localhost:8080" },
+    },
   },
   build: {
     outDir: "dist",

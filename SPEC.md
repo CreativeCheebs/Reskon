@@ -503,7 +503,7 @@ Every setting is kept in your account on the server, so it follows you to other 
 | --- | --- |
 | Workflow | Areas (name, key prefix, colour, default energy type), statuses, priorities, default priority, task dates, snooze, complete details, card actions, custom fields |
 | Time and points | Energy types (name, colour, points per hour), subtypes, subtype rank weights, reflection (week start) |
-| Connections | Apps (connected apps, see 12.4), quick capture model, duplicate search model, sync server (phone) |
+| Connections | MCP server (access tokens for AI apps, see 12.5), Apps (connected apps, see 12.4), quick capture model, duplicate search model, sync server (phone) |
 | Data | Download database (phone) |
 | You | Screens (the Day screen switch and the Dashboard toolbar position), Names (what tasks and epics are called), About (the version), Appearance (themes: **System** (the default), Light, Dark, Jira, Jira high contrast, GitHub Dark, GitHub Dark Dimmed; **System** shows Light or Dark to match your computer's light or dark setting and switches by itself when that setting changes, for example at sunset, with no refresh; Light and Dark stay as chosen; your choice is saved on your account (setting `theme`, `{"id": "system"}`), so it follows you to another browser, and a person who already chose a theme keeps it; Dark (the old Default, same id) uses warm charcoal surfaces and periwinkle accents, and Light is warm paper with the same periwinkle; tooltips are dark boxes with light text in every theme, light ones included; a connected app's page (12.4) is sent the new colours at once, with `mode` "light" or "dark"; web controls have roomier targets, cards separate progress from labels, and board columns use quiet outlines with coloured status dots; download one as a file, edit it, upload it; in any theme, grey secondary text is lightened just enough to be readable, at least 4.5:1 on every surface), account |
 | Admin | People |
@@ -556,6 +556,30 @@ Other apps you run can show on your dashboards: a habit tracker now, a food log 
 - **An app says "my data changed".** Tick a habit inside the app's page widget, and the app's data widgets beside it (Habits › Today, Done per day…) fetch again within a second, in this tab and in your other open tabs, with no Refresh. A change made elsewhere (on the app's own site) updates them too, if the app supports it: when you connect the app, Reskon gives it a key and the address to call (Reskon's address as your browser reached it). The app's page widgets are never reloaded by this, so what you are doing inside them is left alone. Reskon still sends the app nothing else: no ticks, edits or events. **Check again** and **Sign in again** hand the app a fresh key each time (the old one keeps working until the app has taken the new one), so either cures an app that lost its key. If the app could not take the key, it stays connected and Settings › Apps warns "Reskon won't hear about changes made elsewhere", with why. It also warns when the address handed over may not work (Reskon seems to be behind a proxy that was not declared, or the browser was on HTTPS but the address is plain HTTP). Removing the app stops its key working. How an app does this: `docs/plugins.md` section 7.
 
 ---
+
+### 12.5 MCP server
+
+An AI app can use Reskon through **MCP**, a shared way for apps to discover tools and use them. It connects to `/mcp` at the same server address as the web app, using Streamable HTTP. There is no second program or port to run.
+
+In **Settings → MCP server**, create a token named after the app, for example “My desktop assistant”. Copy it when it is shown: Reskon shows the full token only once. Give the other app the MCP address and the token as a Bearer token. Your ordinary Reskon password is not needed. Create a separate token for each app so you can revoke one without stopping the others. Revoking takes effect on the next request. Disabling a person's account also stops their tokens working. Tokens do not grant access to another person's data, even if their owner is an admin.
+
+Connected apps can read and change your data, including deleting it, with the same checks as the screens. Their tools cover:
+
+| Feature | What an app can do |
+| --- | --- |
+| Tasks, epics and subtasks | Find, read, create, edit and delete; move, snooze and wake; read move history; manage dependencies, continuations and rounds. |
+| Sessions | Find and log time, edit or delete it, and change several sessions together. Points are still worked out by Reskon. |
+| Tags and lists | Read and manage tags, areas, statuses, status categories, priorities, energy types, subtypes and custom field definitions. |
+| Views | Read and manage saved views; ask for their filtered tasks. |
+| Day and timers | Read plans and totals, plan tasks and events, carry unfinished lines forward, and start, pause, resume, stop or discard timers. |
+| Inbox and capture | Add, read, triage and discard inbox lines; parse a capture line without saving it, and get suggestions. |
+| States | Read and manage buffs and debuffs and read their shapes. |
+| Dashboards and journal | Read and manage dashboards and widgets, arrange widgets, read the journal, and ask for metrics and cycle time. |
+| Images and preferences | Upload and read your images; read and change supported personal preferences such as appearance, planning and scoring. Model connection settings and secrets are excluded. |
+
+MCP does not manage sign-ins, passwords, people, access tokens, connected-app credentials, model downloads or the phone's sync machinery. Manage these in Settings. A token cannot sign in to the ordinary web API. The tool list supplied to the connected app describes each tool and its inputs; task edits still need the task's last-changed value, and conflicts return the current task.
+
+Use an app that supports a remote MCP address with a Bearer token or a custom Authorization header. Apps which only support browser-based OAuth sign-in cannot connect using this token setup. Use HTTPS for access over an untrusted network, and an address the other app can reach.
 
 ## 13. The Android app and sync
 
@@ -613,7 +637,7 @@ Phones only ever sync through a server, never with each other.
 
 ### 15.1 Files
 
-- `<data>/auth.db`: accounts and sign-in sessions, and (table `app_hook`, migration 002) the keys connected apps use to say "my data changed": a hash of each key (never the key), whose it is and which app. One per person per app. It is here, not in the apps file, because the app's call carries no sign-in, so the key alone must say whose app it is.
+- `<data>/auth.db`: accounts and sign-in sessions, and (table `app_hook`, migration 002) the keys connected apps use to say "my data changed": a hash of each key (never the key), whose it is and which app. One per person per app. It is here, not in the apps file, because the app's call carries no sign-in, so the key alone must say whose app it is. Migration 003 adds `mcp_token`: each MCP token's owner, name, fingerprint, creation date and last-used date. The token itself is never stored. These tokens stay on this server and are not synced to phones.
 - `<data>/users/<name>-<id>.db`: one database per person, all with the same tables.
 - `<data>/users/<name>-<id>.apps.db`: that person's connected apps and their sign-ins (12.4), and the cache of what their apps answered (table `app_cache`, migration 002 of the apps file: app, widget, what was asked, the checked answer, its size, when the app made it and when it was last read), made when first needed. Migration 003 adds to each app whether it took its "my data changed" key (`changes`: empty, `ok` or `failed`, and `changes_detail`, why). Kept apart so a sign-in never syncs to a phone or reaches the browser. The file gives freed space back to the disk as it goes (SQLite's incremental auto-vacuum, switched on once when the file is opened). A backup copies the apps and their sign-ins but not the cache, which is rebuilt by fetching again.
 - `<data>/models/`: the duplicate search model, shared by everyone, if downloaded.
@@ -668,6 +692,8 @@ JSON over HTTP. Every `/api` call except health and sign-in needs the session co
 | Path | What it does |
 | --- | --- |
 | `GET /api/health` | Is the server there. |
+| `/mcp` | MCP Streamable HTTP endpoint. Requires an MCP Bearer token, independently of browser cookies. |
+| `GET POST /api/mcp/tokens`, `DELETE /api/mcp/tokens/:id` | List, create and revoke your MCP tokens. Browser sign-in required; creation returns the full token once. |
 | `/api/auth/status`, `setup`, `login`, `logout`, `password` | Signing in. `/api/users` for admins. |
 | `GET /api/bootstrap` | Everything the screens need at start: areas, statuses, priorities, energy types, subtypes, views, custom fields, settings. |
 | `GET /api/tasks?view=:id` | A view's tasks (filter runs on the server). Also `?brief=1` (short list for pickers), `?type=epic`, `?epic=:id`, `?parent=:id`, `&q=` (search). |

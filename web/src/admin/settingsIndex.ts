@@ -36,6 +36,8 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { section: "reflection", title: "Reflection", description: "Which day the week starts on, which every chart grouped by week follows." },
   { section: "reflection", title: "Weeks start on", description: "Choose which day of the week charts and weekly totals start on." },
   // Connections
+  { section: "mcp", title: "MCP server", description: "Connect an external assistant over Streamable HTTP to read, change and delete your app data with a named Bearer token; account administration, passwords and OAuth sign-in are excluded." },
+  { section: "mcp", title: "Access tokens", description: "Create a private named token shown only once; see when it was last used and revoke it." },
   { section: "apps", title: "Apps", description: "Connect other apps you run, such as a habit tracker, so their widgets can show on your dashboards." },
   { section: "capture", title: "Quick capture", description: "Pick an AI provider (Fireworks AI), a model and its reasoning level, then save and test the quick-add form; custom OpenAI-compatible addresses are also supported." },
   { section: "search", title: "Duplicate search", description: "Warns about similar tasks while you type a title; download a small local model to match by meaning." },

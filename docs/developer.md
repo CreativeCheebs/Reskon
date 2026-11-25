@@ -4,7 +4,7 @@ How to build, run, configure, version and back up Reskon. What the app does is i
 
 ## Build
 
-Needs Go 1.27+ and Node 22+. No cgo, no C toolchain.
+Needs Go 1.27.4+ and Node 22+. No cgo, no C toolchain. The Go patch version includes an HTTP server security fix; Go can download the required toolchain automatically.
 
 ```sh
 make build        # npm ci + vite build into web/dist, then go build -> ./jitterbug
@@ -62,6 +62,25 @@ Everything lives in the `/data` volume (`auth.db`, `users/`). An older `/data/ji
 ./jitterbug                 # API on :8080
 cd web && npm run dev       # Vite on :5173, proxies /api to :8080
 ```
+
+## Connect an MCP client
+
+Open **Settings → MCP server**, create a token for the client and copy it immediately. Use the server's normal address with `/mcp` at the end. For example:
+
+```json
+{
+  "mcpServers": {
+    "reskon": {
+      "url": "https://reskon.example.com/mcp",
+      "headers": { "Authorization": "Bearer <your-token>" }
+    }
+  }
+}
+```
+
+The exact configuration format depends on the client. Choose Streamable HTTP, and a Bearer token or custom Authorization header. No extra listener or command is needed. Clients requiring OAuth sign-in are not supported by this personal-token connection. Use HTTPS outside a trusted network. A proxy must forward `/mcp` and the Authorization header to Reskon. Set `JITTERBUG_BEHIND_PROXY=1` when using a trusted reverse proxy; this also permits the proxy to preserve the public server name while forwarding to a loopback address. Direct loopback connections only accept a local host name, to protect against a website pointing its name at your computer.
+
+Tokens are separate from browser sessions and apply only to `/mcp`. Their list, creation and revocation endpoints (`/api/mcp/tokens`) require browser sign-in. Tokens give read and write access to the owner's app data, including deletion; account administration and credentials are not exposed. Revoke an unused token in Settings. Backups include the hashed token records in `auth.db`; restoring an old backup also restores the token records as they were then.
 
 ## Build the phone app
 

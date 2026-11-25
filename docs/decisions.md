@@ -147,6 +147,16 @@ Setup works only while there are no accounts, so a stranger can't take over a ru
 
 JWTs were rejected because they can't be revoked without a table anyway.
 
+### MCP uses separate tokens for each app (owner request, 2026-11-25)
+
+The MCP server runs inside the existing server at `/mcp`, using the official Go MCP SDK and Streamable HTTP. Tools call the existing application handlers, so task conflicts, move history, points, validation and live updates keep the same rules as the screens.
+
+Use opaque random Bearer tokens rather than account passwords or JWTs. A person names a token for each app, sees it once, and can revoke it immediately. Only its SHA-256 fingerprint is saved in `auth.db` (additive migration 003); the full token is never saved or synced. Each request checks that the token still exists and the account is enabled, then opens only that person's database. Browser cookies manage tokens; MCP tokens cannot create more tokens or call account administration.
+
+This is a simple personal-token connection for clients that accept a Bearer token or custom header. It is not an OAuth authorization service, and clients that require OAuth browser sign-in need a future addition. The [MCP authorization specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) describes that wider OAuth flow; we do not claim to provide it. Separate revocable tokens meet this self-hosted app's requested connection method without giving external apps the owner's password.
+
+The tool catalogue covers application data. Account administration, credentials, model installation and phone sync are kept outside the catalogue. These are server or connection management rather than task-board actions. The catalogue has named tools with described inputs rather than a tool that can call arbitrary URLs.
+
 ### An old single-user database is adopted
 If an old `jitterbug.db` exists when the admin is created, it becomes the admin's data, untouched. Upgrading never loses or rewrites data.
 

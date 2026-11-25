@@ -83,6 +83,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// A tab opened from an app's page (its links may open new tabs) gets no
 	// handle on Reskon's tab, so it cannot send it elsewhere.
 	h.Set("Cross-Origin-Opener-Policy", "same-origin")
+	if r.URL.Path == "/mcp" {
+		var ok bool
+		r, ok = s.authenticateMCP(w, r)
+		if ok {
+			s.mux.ServeHTTP(w, r)
+		}
+		return
+	}
 	if !sameOrigin(r) {
 		writeError(w, http.StatusForbidden, "forbidden", "cross-origin request refused")
 		return
@@ -122,6 +130,7 @@ func (s *Server) routes() {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": version.Version, "updated": version.Updated})
 	})
 	s.authRoutes()
+	s.mcpRoutes()
 	m.HandleFunc("GET /api/bootstrap", s.bootstrap)
 	m.HandleFunc("PUT /api/settings/{key}", s.putSetting)
 	s.tagRoutes()

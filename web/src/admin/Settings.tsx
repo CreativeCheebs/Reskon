@@ -20,6 +20,7 @@ import { NamesSettings } from "./NamesSettings";
 import { TagsSettings } from "./TagsSettings";
 import { AboutSettings } from "./AboutSettings";
 import { AppsSettings } from "./AppsSettings";
+import { McpSettings } from "./McpSettings";
 import { searchSettings } from "./settingsIndex";
 
 // Settings: sections grouped in a menu on the left, or in a picker above
@@ -130,6 +131,12 @@ export const groupsFor = (T: Terms): { label: string; sections: Section[] }[] =>
   {
     label: "Connections",
     sections: [
+      {
+        key: "mcp",
+        label: "MCP server",
+        intro: "Connect an external assistant to your Reskon data using the MCP address and a named access token. Each token is shown only once and can be revoked here.",
+        render: () => <McpSettings />,
+      },
       {
         key: "apps",
         label: "Apps",
