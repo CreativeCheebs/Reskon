@@ -7,7 +7,14 @@ jitterbug.db*
 *.db-shm
 .env
 .env.*
+upload_token
 data
+backups
+*.log
+.container-deploy.lock
+docker-migration-result.json
+jitterbug.prev*
+jitterbug-perf
 **/*.db
 **/*.zip
 .claude

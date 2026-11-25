@@ -15,6 +15,12 @@ Reskon is one Go program with the web app built into it, and SQLite for data. Th
 ### Pure Go, no C compiler
 `modernc.org/sqlite` is SQLite rewritten in Go. It builds anywhere, including for the phone, without a C toolchain. Don't swap it for `mattn/go-sqlite3`.
 
+### The live server runs in Docker with a host data folder (owner request, 2026-11-25)
+
+The live container mounts the existing data folder instead of creating a fresh Docker storage volume. It runs with the folder owner's user and group numbers, so no database ownership change is needed. Backups have their own host folder mount, and the container keeps the host's time zone. The old standalone process is stopped; Docker restarts the container after a reboot.
+
+The existing deployment tool can keep uploading a tested Linux binary. The live restart script packages it into a small image using `Dockerfile.runtime`, backs up, replaces the container and checks it. If it fails, the previous image is restarted using the same data; restoring an old database automatically could throw away writes accepted during the switch. The one-time move is checked first against a separate backup copy, and a stopped-data copy is kept as an extra recovery option.
+
 ### The server does every calculation
 Ages, points, progress, totals and so on are worked out in one place (the Go code) and sent to the screens. If the web page, the phone and the server each did their own maths, they would slowly disagree.
 

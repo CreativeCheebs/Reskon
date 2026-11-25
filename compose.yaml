@@ -1,0 +1,48 @@
+name: reskon
+
+services:
+  reskon:
+    image: reskon:local
+    container_name: reskon
+    user: "${RESKON_UID:-1000}:${RESKON_GID:-1000}"
+    restart: unless-stopped
+    ports:
+      - "${RESKON_BIND:-0.0.0.0}:${RESKON_PORT:-8080}:8080"
+    environment:
+      - JITTERBUG_DATA=/data
+      - JITTERBUG_DB=/data/jitterbug.db
+      - JITTERBUG_ADDR=:8080
+      - JITTERBUG_LLM_ENDPOINT
+      - JITTERBUG_LLM_MODEL
+      - JITTERBUG_LLM_API_KEY
+      - JITTERBUG_LLM_REASONING_EFFORT
+      - JITTERBUG_SETUP_TOKEN
+      - JITTERBUG_BEHIND_PROXY
+      - JITTERBUG_SECURE_COOKIE
+      - TZ
+    volumes:
+      - type: bind
+        source: ./data
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /etc/localtime
+        target: /etc/localtime
+        read_only: true
+      - type: bind
+        source: ./backups
+        target: /backups
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

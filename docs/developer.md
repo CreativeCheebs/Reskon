@@ -56,6 +56,12 @@ docker run -d --name jitterbug -p 8080:8080 -v jitterbug-data:/data -e TZ=Europe
 
 Everything lives in the `/data` volume (`auth.db`, `users/`). An older `/data/jitterbug.db` is adopted by the first admin. Set `TZ` so "today" matches your local day.
 
+For an existing Linux installation, use the included `compose.yaml` to mount folders from the host. It uses `./data` as `/data` and `./backups` as `/backups`; these folders must already exist. This keeps accounts, tasks, sessions, connected-app sign-ins and downloaded models in their original folder, even when a container is replaced. The container runs as user and group 1000 by default. Set `RESKON_UID` and `RESKON_GID` to the existing data owner's numbers if different; do not change the data's ownership just to match the image. The host's time zone is mounted read-only.
+
+Build an image named `reskon:local` with `docker build -t reskon:local .`, then start it with `docker compose up -d`. Load any existing shell-style `.env` settings into the environment first (`set -a; . ./.env; set +a`) and use `docker compose --env-file /dev/null up -d` to preserve their values exactly. The container restarts automatically unless you stop it. The health check tests the server every ten seconds. The default address remains port 8080; `RESKON_BIND` and `RESKON_PORT` can change the host binding. Back up with `docker exec reskon jitterbug backup /backups/<new-name>`; make the new host backup directory private before using it.
+
+The owner's live installation uses `/home/aakash/JitterBug/compose.yaml`, with `/home/aakash/JitterBug/data` mounted at `/data`. Its old standalone process is stopped. The local deployment tool still uploads the built Linux binary and calls `restart.sh`; that script now packages the uploaded binary using `Dockerfile.runtime`, backs up through the running container, recreates only Reskon and waits for its health check. A failed start restores the previous image with the same data mount. Image builds use a temporary folder containing only the binary and runtime Dockerfile, so database files and credentials never enter the build context. The original start script and a complete stopped-data copy are kept beside the migration backup. These changes do not configure HTTPS; a reverse proxy can still provide it.
+
 ### Development
 
 ```sh
