@@ -15,6 +15,12 @@ The server keeps only the secret's hash in bounded memory, tied to the issuing b
 ### Reskon web appearance (2026-11-15)
 The owner chose the mockup combining a crisp dark workspace with warmer colours. The default web theme uses charcoal, ivory and periwinkle; the other built-in and uploaded themes stay available. The board keeps its compact title and existing controls. The second pass carries over the mockup's roomier controls, rectangular labels, card spacing and separated progress area. Status colours remain in the header dots, while column outlines stay quiet. Existing card visibility and density settings still apply. The finishing pass bundles DM Sans under its open font licence rather than asking an outside font service on every visit. Related controls stay visible in framed groups; widget failures offer a retry, and form sections and keyboard focus use consistent styling.
 
+### Compact phone appearance (owner request, 2026-11-26)
+
+The owner asked for the web's new look on Android too, as a switch that keeps the current design. The phone's Settings → Appearance offers Classic (the default, pixel-identical to before) or Compact with the same five styles, three spacing steps and 13–16 text sizes as the web. Colours, corners, spacing and text change on every screen; the phone does not copy web-only treatments such as joined board rows.
+
+The choice is kept on the phone alone, not synced with the account, so the app still starts offline and the two devices can differ. Spacing scales every measure through the display density and text size scales on top of it, so the two settings stay independent exactly as on the web. Classic is guarded branch by branch in the shared components, so it cannot drift: every Compact branch has a Classic literal beside it.
+
 ### Compact web appearance (2026-11-26)
 
 The owner later approved the Terminal hybrid mock (`mockups/reskon/compact-terminal.html`). Terminal keeps its monospace font, cyan palette and square structure, but shares thin edges between adjacent tasks instead of adding heavy underlines or gaps. Counts, limits and metadata are plain, and tag fields keep one outer outline. The shared-line treatment is the implementation; the mock's tonal switch was a comparison, not a new saved setting. Classic keeps its existing layout. The other Compact styles keep their existing card layout; the earlier shared display fix makes their divider neutral and keeps warning colour on a separate left edge. Moving Overdue and Stalled to save more height is explicitly deferred.

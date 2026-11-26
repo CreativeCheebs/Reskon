@@ -1,0 +1,46 @@
+package com.aakash.jitterbug
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class AppearanceTest {
+    @Test fun classicStaysTheDefault() {
+        assertFalse(Appearance.compact)
+        assertEquals(AppStyle.TERMINAL, Appearance.style)
+        assertEquals(AppDensity.COMFORTABLE, Appearance.density)
+        assertEquals(15, Appearance.fontSize)
+        assertEquals("Classic", Appearance.summary())
+    }
+
+    @Test fun everyStyleResolvesAndOnlyDaylightIsLight() {
+        assertEquals(AppStyle.values().size, 6)
+        AppStyle.values().forEach { style ->
+            assertEquals(style, AppStyle.fromName(style.name))
+            assertEquals(style.dark, style != AppStyle.DAYLIGHT)
+            assertTrue(style.card >= 0)
+            assertTrue(style.small >= 0)
+        }
+        assertTrue(AppStyle.TERMINAL.mono)
+        assertFalse(AppStyle.values().filter { it != AppStyle.TERMINAL }.any { it.mono })
+        assertEquals(AppStyle.TERMINAL, AppStyle.fromName("unknown"))
+        assertEquals(AppStyle.TERMINAL, AppStyle.fromName(null))
+    }
+
+    @Test fun spacingShrinksInOrder() {
+        val scales = AppDensity.values().map { it.scale }
+        assertEquals(scales, scales.sortedDescending())
+        assertEquals(1f, AppDensity.COMFORTABLE.scale)
+        assertEquals(AppDensity.COMFORTABLE, AppDensity.fromName(null))
+        assertEquals(AppDensity.COMFORTABLE, AppDensity.fromName("unknown"))
+    }
+
+    @Test fun textSizesMatchTheWebChoices() {
+        assertEquals(listOf(13, 14, 15, 16), AppText.options)
+        assertEquals(1f, AppText.scale(15))
+        assertTrue(AppText.scale(13) < AppText.scale(14))
+        assertTrue(AppText.scale(14) < AppText.scale(15))
+        assertTrue(AppText.scale(15) < AppText.scale(16))
+        assertEquals(15, AppText.valid(99))
+        assertEquals(13, AppText.valid(13))
+    }
+}

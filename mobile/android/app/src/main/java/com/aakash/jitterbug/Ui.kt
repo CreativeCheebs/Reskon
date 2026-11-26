@@ -30,7 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,10 +46,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -56,33 +61,53 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** The web app's palette (web/src/theme/palette.ts). */
+/**
+ * Every colour in the app. Classic is the look the app always had
+ * (the web app's palette); Compact reads the chosen style, so changing
+ * the appearance redraws every screen without touching call sites.
+ */
 object Palette {
-    val bg = Color(0xFF1D2125)
-    val panel = Color(0xFF22272B)
-    val raised = Color(0xFF282E33)
-    val chip = Color(0xFF2C333A)
-    val dim = Color(0xFF161A1D)
-    val column = Color(0xFF1A1E22)
-    val border = Color(0xFF38414A)
-    val strong = Color(0xFF4B5560)
-    val fg = Color(0xFFDCE2E8)
-    val muted = Color(0xFF9FADBC)
-    val subtle = Color(0xFF8C9BAB)
-    val accent = Color(0xFF579DFF)
-    val accentFg = Color(0xFF85B8FF)
-    val selected = Color(0xFF1C2B41)
-    val onAccent = Color(0xFF161A1D)
-    val red = Color(0xFFF87168)
-    val yellow = Color(0xFFF5CD47)
-    val green = Color(0xFF4BCE97)
-    val purple = Color(0xFF9F8FEF)
+    private val style: AppStyle get() = if (Appearance.compact) Appearance.style else AppStyle.CLASSIC
+    val bg: Color get() = Color(style.bg)
+    val panel: Color get() = Color(style.panel)
+    val raised: Color get() = Color(style.raised)
+    val chip: Color get() = Color(style.chip)
+    val dim: Color get() = Color(style.dim)
+    val column: Color get() = Color(if (Appearance.compact) style.dim else 0xFF1A1E22)
+    val border: Color get() = Color(style.border)
+    val strong: Color get() = Color(style.strong)
+    val fg: Color get() = Color(style.fg)
+    val muted: Color get() = Color(style.muted)
+    val subtle: Color get() = Color(if (Appearance.compact) style.muted else 0xFF8C9BAB)
+    val accent: Color get() = Color(style.accent)
+    val accentFg: Color get() = Color(style.accentFg)
+    val selected: Color get() = Color(style.selected)
+    val onAccent: Color get() = Color(style.onAccent)
+    val red: Color get() = Color(style.red)
+    val yellow: Color get() = Color(style.yellow)
+    val green: Color get() = Color(style.green)
+    val purple: Color get() = Color(style.purple)
 
     /** Level 1-5, as on the web: pale to deep blue, never red (a restful level 5 is not a warning). */
     val intensity = listOf(Color(0xFFC7D1DE), Color(0xFFA3BDE6), Color(0xFF7DAEF0), Color(0xFF579DFF), Color(0xFF3B82F6))
 }
 
-private val JbColors = darkColorScheme(
+private fun jbColors(dark: Boolean) = if (dark) darkColorScheme(
+    primary = Palette.accent, onPrimary = Palette.onAccent,
+    primaryContainer = Palette.selected, onPrimaryContainer = Palette.accentFg,
+    secondary = Palette.muted, onSecondary = Palette.onAccent,
+    secondaryContainer = Palette.selected, onSecondaryContainer = Palette.accentFg,
+    tertiary = Palette.purple,
+    background = Palette.bg, onBackground = Palette.fg,
+    surface = Palette.bg, onSurface = Palette.fg,
+    surfaceVariant = Palette.chip, onSurfaceVariant = Palette.muted,
+    surfaceContainerLowest = Palette.dim, surfaceContainerLow = Palette.panel, surfaceContainer = Palette.panel,
+    surfaceContainerHigh = Palette.raised, surfaceContainerHighest = Palette.chip,
+    surfaceTint = Color.Transparent,
+    outline = Palette.strong, outlineVariant = Palette.border,
+    error = Palette.red, onError = Palette.onAccent,
+    scrim = Color(0x99000000),
+) else lightColorScheme(
     primary = Palette.accent, onPrimary = Palette.onAccent,
     primaryContainer = Palette.selected, onPrimaryContainer = Palette.accentFg,
     secondary = Palette.muted, onSecondary = Palette.onAccent,
@@ -99,15 +124,34 @@ private val JbColors = darkColorScheme(
     scrim = Color(0x99000000),
 )
 
+/**
+ * The whole app sits inside this. It also applies the Compact spacing and
+ * text size: spacing scales every measure, text scales on top of that, so
+ * the two settings stay independent like on the web.
+ */
 @Composable
-fun JbTheme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = JbColors,
-    shapes = Shapes(
-        extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp),
-        large = RoundedCornerShape(16.dp), extraLarge = RoundedCornerShape(28.dp),
-    ),
-    content = content,
-)
+fun JbTheme(content: @Composable () -> Unit) {
+    val dark = !Appearance.compact || Appearance.style.dark
+    val corner = Appearance.cardRadius()
+    val small = Appearance.smallRadius()
+    val base = LocalDensity.current
+    val s = if (Appearance.compact) Appearance.density.scale else 1f
+    val t = if (Appearance.compact) Appearance.textScale() else 1f
+    CompositionLocalProvider(LocalDensity provides Density(base.density * s, base.fontScale * t / s)) {
+        MaterialTheme(
+            colorScheme = jbColors(dark),
+            shapes = if (Appearance.compact) Shapes(
+                extraSmall = RoundedCornerShape(small), small = RoundedCornerShape(small),
+                medium = RoundedCornerShape(corner), large = RoundedCornerShape(corner),
+                extraLarge = RoundedCornerShape(corner),
+            ) else Shapes(
+                extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp),
+                large = RoundedCornerShape(16.dp), extraLarge = RoundedCornerShape(28.dp),
+            ),
+            content = content,
+        )
+    }
+}
 
 @Composable
 fun T(
@@ -116,7 +160,7 @@ fun T(
 ) = Text(
     if (upper) text.uppercase() else text, modifier, color = color,
     style = TextStyle(
-        fontSize = size, fontWeight = weight, fontFeatureSettings = "tnum",
+        fontSize = size, fontWeight = weight, fontFeatureSettings = "tnum", fontFamily = Appearance.font(),
         letterSpacing = if (upper) 0.8.sp else TextUnit.Unspecified,
         textDecoration = if (strike) TextDecoration.LineThrough else null,
     ),
@@ -183,8 +227,8 @@ fun Dot(c: Color, d: Int = 8) = Box(Modifier.size(d.dp).clip(CircleShape).backgr
 
 /** A panel: #22272B with a 1px border, as every mockup card. */
 @Composable
-fun Card(modifier: Modifier = Modifier, radius: Dp = 16.dp, pad: Dp = 0.dp, bordered: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(radius)
+fun Card(modifier: Modifier = Modifier, radius: Dp? = null, pad: Dp = 0.dp, bordered: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(radius ?: Appearance.cardRadius())
     Column(modifier.fillMaxWidth().clip(shape).background(Palette.panel).then(if (bordered) Modifier.border(1.dp, Palette.border, shape) else Modifier).padding(pad), content = content)
 }
 
@@ -215,7 +259,7 @@ fun Pill(
     onClick: (() -> Unit)? = null,
 ) {
     val tight = dense || filled
-    val shape = RoundedCornerShape(if (rect) 8.dp else (height / 2).dp)
+    val shape = RoundedCornerShape(if (rect) { if (Appearance.compact) Appearance.smallRadius() else 8.dp } else (height / 2).dp)
     Row(
         Modifier.heightIn(min = height.dp).clip(shape)
             .background(if (on) Palette.selected else if (filled) Palette.chip else Color.Transparent)
@@ -237,9 +281,9 @@ fun Pill(
 
 /** Small filled tag, e.g. "Engineering 70% · 3". */
 @Composable
-fun Tag(text: String, dot: Color? = null, bg: Color = Palette.chip, fg: Color = Palette.fg, round: Int = 6) {
+fun Tag(text: String, dot: Color? = null, bg: Color = Palette.chip, fg: Color = Palette.fg, round: Int? = null) {
     Row(
-        Modifier.heightIn(min = 22.dp).clip(RoundedCornerShape(round.dp)).background(bg).padding(horizontal = 8.dp),
+        Modifier.heightIn(min = 22.dp).clip(RoundedCornerShape(round?.dp ?: Appearance.smallRadius())).background(bg).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         dot?.let { Dot(it, 7) }
@@ -276,7 +320,8 @@ fun TopBar(title: String, onBack: (() -> Unit)? = null, sub: String? = null, act
 @Composable
 fun Fab(label: String?, modifier: Modifier = Modifier, onClick: () -> Unit) {
     // A plain "+" is a 56 dp square with 16 dp corners (the mockup); one with a label is a wider pill.
-    val shape = RoundedCornerShape(if (label != null) 18.dp else 16.dp)
+    // Compact styles use their own corner for both.
+    val shape = RoundedCornerShape(if (Appearance.compact) Appearance.cardRadius() else if (label != null) 18.dp else 16.dp)
     Row(
         modifier.height(56.dp).then(if (label == null) Modifier.width(56.dp) else Modifier).shadow(if (label == null) 6.dp else 8.dp, shape).clip(shape)
             .background(Palette.accent).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label ?: "New" }
@@ -300,15 +345,16 @@ fun BottomAction(label: String, enabled: Boolean = true, secondary: String? = nu
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            val button = if (Appearance.compact) Appearance.cardRadius() else 26.dp
             secondary?.let {
                 Box(
-                    Modifier.weight(1f).heightIn(min = h).clip(RoundedCornerShape(26.dp)).border(1.dp, Palette.strong, RoundedCornerShape(26.dp))
+                    Modifier.weight(1f).heightIn(min = h).clip(RoundedCornerShape(button)).border(1.dp, Palette.strong, RoundedCornerShape(button))
                         .clickable(role = Role.Button, onClick = onSecondary),
                     contentAlignment = Alignment.Center,
                 ) { T(it, Palette.fg, ts, FontWeight.SemiBold) }
             }
             Box(
-                Modifier.weight(if (secondary != null) 2f else 1f).heightIn(min = h).clip(RoundedCornerShape(26.dp))
+                Modifier.weight(if (secondary != null) 2f else 1f).heightIn(min = h).clip(RoundedCornerShape(button))
                     .background(if (enabled) Palette.accent else Palette.chip).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
                 contentAlignment = Alignment.Center,
             ) { T(label, if (enabled) Palette.onAccent else Palette.subtle, ts, FontWeight.SemiBold) }
@@ -328,7 +374,7 @@ fun FieldBox(
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(if (Appearance.compact) Appearance.cardRadius() else 14.dp)
     Column(
         modifier.heightIn(min = height.dp).clip(shape).background(bg).border(1.dp, borderColor, shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(horizontal = 14.dp),

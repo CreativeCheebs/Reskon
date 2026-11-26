@@ -132,7 +132,7 @@ The other app needs to support a remote MCP connection with a Bearer token or cu
 | Move a task | Drag its card, or open it and change **Status** |
 | Log time | **Log time** on the Sessions screen, or **Log** on a Day plan line |
 | Hide a task until later | Open it and press **Snooze** |
-| Change the look (web) | **Settings › Appearance**: System, Light, Dark, Jira, GitHub Dark and more. You can download a theme, edit its colours and upload it back. The phone is always dark |
+| Change the look | **Settings › Appearance**: System, Light, Dark, Jira, GitHub Dark and more. You can download a theme, edit its colours and upload it back. On the phone, **Settings › Appearance** offers Classic or the same five Compact styles with spacing and text sizes; the phone's choice stays on the phone |
 | Change your password | **Settings › Account**. Forgot it? Ask the admin to reset it |
 | Call tasks something else | **Settings › Names**, for example *todo* or *story* |
 | Bring tasks over from Jira | See [docs/developer.md](docs/developer.md#import-from-jira) |

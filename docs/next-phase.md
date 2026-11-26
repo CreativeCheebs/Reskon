@@ -1,5 +1,11 @@
 # Next phase: what is still open
 
+## Compact appearance on Android — shipped in 0.9.4 (26 Nov 2026)
+
+Version 0.9.4 brings the web's Compact look to the phone: Settings → Appearance with Classic (still the default) or Compact with the same five styles, spacing and text sizes. Colours, corners, spacing and text change on every screen; the choice stays on the phone. Web-only treatments such as joined board rows are not copied.
+
+**Status:** version 0.9.4 is live and healthy. Checks: 119 Android unit tests, Android lint (only pre-existing warnings plus one new hint, fixed), Go vet/tests, web typecheck/lint/318 tests. The signed Reskon-0.9.4.apk is published to the owner's F-Droid repo (the name already existed as an unlisted file from an earlier attempt; it was replaced with the fresh signed build, which the repo now lists). The test deployment restarted on existing data; the live Docker update backed up, preserved the data/backups mounts and `unless-stopped`, and left the old standalone process stopped. The phone side still needs a real tryout on the test phone: Settings → Appearance → Compact, each style, spacing and text size.
+
 ## QR phone sign-in — shipped in 0.9.3 (26 Nov 2026)
 
 Version 0.9.3 adds Settings → Phone sign-in on the web and a camera scanner on Android's server sign-in screens. The contract is a two-minute, one-use code, explicit server/account confirmation, independent phone sign-in, and unchanged two-way sync of existing local data. Password sign-in stays available. The code is stored only as a hash in bounded server memory, tied to the issuing browser session and password version; no schema migration is needed. Cancel uses the exact code so stale browser cleanup cannot cancel a newer one.

@@ -2,6 +2,10 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.9.4 (26 Nov 2026)
+
+- Android Settings gains Appearance: Classic (the look the app always had, still the default) or Compact with the same five styles, spacing and text sizes as the web. The choice stays on the phone.
+
 ## 0.9.3 (26 Nov 2026)
 
 - Added Phone sign-in in web settings: show a short-lived QR code to connect the Android app without typing a password.

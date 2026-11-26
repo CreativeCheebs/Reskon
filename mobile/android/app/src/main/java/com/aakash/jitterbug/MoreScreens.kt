@@ -144,7 +144,7 @@ fun SettingsScreen() {
             Card { ListRow("Download database", "A copy of everything, as one SQLite file") { App.go("data") } }
             SectionTitle("You")
             Card {
-                ListRow("Appearance", "Dark, as the web app", chevron = false) {}
+                ListRow("Appearance", Appearance.summary()) { App.go("appearance") }
                 Line(); ListRow("About", "Reskon ${appVersion(ctx)}", chevron = false) {}
                 serverVersion?.let { Line(); ListRow("Server", it.label, chevron = false) {} }
             }
