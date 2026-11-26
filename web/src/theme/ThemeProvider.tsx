@@ -7,6 +7,7 @@ import { BUILTIN_THEMES, parseTheme, resolveTheme, SYSTEM_THEME, type Theme } fr
 import { normalizeAppearance, type AppearancePreferences } from "./appearance";
 import { compactThemes, densities, styles } from "./compactStyles";
 import { compactCss } from "./compactCss";
+import { terminalCss } from "./terminalCss";
 import { interactionCss } from "./interactionStyles";
 
 // Holds the active theme. Switching replaces the palette, rebuilds the Ant
@@ -88,7 +89,7 @@ function applyGlobalStyles(prefs: AppearancePreferences) {
     ::-webkit-scrollbar-thumb { background: ${palette.borderStrong}; border-radius: 6px; border: 2px solid ${palette.bg}; }
     ::-webkit-scrollbar-thumb:hover { background: ${palette.muted}; }
     ::-webkit-scrollbar-corner { background: transparent; }
-  ` + interactionCss() + (compact ? compactCss() : "");
+  ` + interactionCss() + (compact ? compactCss() + (prefs.style === "terminal" ? terminalCss() : "") : "");
 }
 
 /** `children` is a render function, called on every theme change, so the

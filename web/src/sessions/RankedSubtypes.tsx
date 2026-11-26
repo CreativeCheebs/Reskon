@@ -45,7 +45,7 @@ export function RankedSubtypes({
     );
 
   return (
-    <div>
+    <div className="jb-ranked-subtypes">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={value} strategy={verticalListSortingStrategy}>
           {value.map((id, i) => (
@@ -82,6 +82,7 @@ function Row({ id, label, weight, disabled, onRemove }: { id: number; label: str
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id, disabled });
   return (
     <div
+      className="jb-ranked-subtype"
       ref={setNodeRef}
       style={{
         transform: CSS.Transform.toString(transform),

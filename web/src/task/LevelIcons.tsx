@@ -87,7 +87,7 @@ export function priorityColor(p: Priority, all: Priority[]): string {
 
 /** Jira-style: double chevron, chevron, equals, chevron down, double
  *  chevron down, in the priority's colour. */
-export function PriorityIcon({ priority, all, size = 14, tip = true }: { priority: Priority; all: Priority[]; size?: number; tip?: boolean }) {
+export function PriorityIcon({ priority, all, size = 14, tip = true, decorative = false }: { priority: Priority; all: Priority[]; size?: number; tip?: boolean; decorative?: boolean }) {
   const level = priorityLevel(priority, all);
   const color = priorityColor(priority, all);
   const chevron = (y: number, up: boolean) => (up ? `M3.5 ${y + 3}L8 ${y - 1.5}L12.5 ${y + 3}` : `M3.5 ${y - 3}L8 ${y + 1.5}L12.5 ${y - 3}`);
@@ -96,7 +96,7 @@ export function PriorityIcon({ priority, all, size = 14, tip = true }: { priorit
   else if (Math.abs(level) === 1) d = chevron(level > 0 ? 7 : 9, level > 0);
   else d = level > 0 ? chevron(5, true) + chevron(10, true) : chevron(6, false) + chevron(11, false);
   const icon = (
-    <svg width={size} height={size} viewBox="0 0 16 16" role="img" aria-label={`Priority ${priority.name}`} style={{ flex: "none", display: "block" }}>
+    <svg width={size} height={size} viewBox="0 0 16 16" {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": `Priority ${priority.name}` })} style={{ flex: "none", display: "block" }}>
       <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -108,6 +108,18 @@ export function PriorityIcon({ priority, all, size = 14, tip = true }: { priorit
   );
 }
 
+/** A clock face for "time in this status", drawn like the priority and
+ *  level symbols so the chip matches them in size and style. It is always
+ *  beside words ("3d", "Stalled 3d"), so a screen reader skips it. */
+export function TimeIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden={true} style={{ flex: "none", display: "block" }}>
+      <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M8 4.8V8L10.4 9.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /** Select options for a priority picker: symbol and name. */
 export function priorityOptions(all: Priority[]) {
   return [...all]
@@ -116,7 +128,7 @@ export function priorityOptions(all: Priority[]) {
       value: p.id,
       label: (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <PriorityIcon priority={p} all={all} tip={false} /> {p.name}
+          <PriorityIcon priority={p} all={all} tip={false} decorative /> {p.name}
         </span>
       ),
     }));

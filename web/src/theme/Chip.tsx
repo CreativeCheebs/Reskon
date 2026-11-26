@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Tooltip } from "antd";
 import { blend, palette, readable } from "./palette";
 
@@ -25,9 +25,11 @@ export function Chip({
   const fg = base ? readable(base, bg) : palette.muted;
   const chip = (
     <span
+      className="jb-chip"
       role={label ? "img" : undefined}
       aria-label={label}
       style={{
+        "--jb-plain-color": base ? readable(base, palette.panel) : palette.muted,
         display: "inline-flex",
         alignItems: "center",
         gap: 4,
@@ -41,7 +43,7 @@ export function Chip({
         background: bg,
         whiteSpace: "nowrap",
         fontVariantNumeric: "tabular-nums",
-      }}
+      } as CSSProperties}
     >
       {icon}
       {children}

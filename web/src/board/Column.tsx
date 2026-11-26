@@ -64,7 +64,7 @@ export function Column(props: Props) {
   const T = useTerms();
   const surface = useSurfaceOpacity();
   const color = status.color && /^#[0-9a-fA-F]{6}$/.test(status.color) ? status.color : palette.muted;
-  const dot = <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flex: "none" }} />;
+  const dot = <span className="jb-column-status" style={{ width: 8, height: 8, borderRadius: 4, background: color, flex: "none" }} />;
   const behaviour = behaviourOf(status.id);
   const canAdd = behaviour !== "done" && behaviour !== "cancelled";
   // The header's "+ Add" opens the New task pop-up for this column.
@@ -137,7 +137,7 @@ export function Column(props: Props) {
         </span>
         <span
           aria-label={T.countTasks(taskIds.length)}
-          className="jb-number"
+          className="jb-number jb-column-count"
           style={{
             minWidth: 20,
             height: 18,

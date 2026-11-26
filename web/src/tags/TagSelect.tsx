@@ -34,6 +34,7 @@ export function TagSelect({
   const fixedKeys = new Set(fixed.map((f) => f.toLowerCase()));
   return (
     <Select
+      className="jb-tag-select"
       id={id}
       autoFocus={autoFocus}
       aria-label={ariaLabel}

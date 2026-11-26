@@ -389,6 +389,7 @@ export function SessionFields({
         )}
 
         <div
+          className="jb-session-details"
           style={{
             marginTop: 4,
             padding: "10px 12px 2px",

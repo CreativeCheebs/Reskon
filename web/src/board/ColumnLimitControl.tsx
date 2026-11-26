@@ -129,6 +129,8 @@ export function ColumnLimitControl({
             style={{ padding: "0 4px" }}
           >
             <span
+              className="jb-column-limit"
+              data-tone={over && limit.hard ? "danger" : over || full ? "warn" : "neutral"}
               style={{
                 fontSize: 11,
                 lineHeight: "16px",

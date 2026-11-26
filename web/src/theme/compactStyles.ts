@@ -6,7 +6,7 @@ const sans = '"Segoe UI", system-ui, sans-serif';
 export const styles = {
   terminal: {
     label: 'Terminal', description: 'Monospace · graphite with cyan',
-    dark: true, font: mono, numericFont: mono, radius: 2, accent: '#91d5dc',
+    dark: true, font: mono, numericFont: mono, radius: 0, accent: '#91d5dc',
     cyan: '#91d5dc', amber: '#ffc378', background: '#141719', panel: '#1b1f22',
     border: '#394247', text: '#e1e7e9', muted: '#a6b4bb', warning: '#ffc386',
     hover: '#252d31', track: '#293236',

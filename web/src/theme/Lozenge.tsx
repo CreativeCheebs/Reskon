@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { blend, palette, readable } from "./palette";
 
 // A Jira-style label: the colour as text on a faint tint of itself. The text
@@ -22,7 +22,9 @@ export function Lozenge({
   const c = readable(base, bg);
   return (
     <span
+      className="jb-lozenge"
       style={{
+        "--jb-plain-color": readable(base, on),
         display: "inline-block",
         padding: "0 8px",
         borderRadius: 5,
@@ -34,7 +36,7 @@ export function Lozenge({
         color: c,
         background: bg,
         whiteSpace: "nowrap",
-      }}
+      } as CSSProperties}
     >
       {children}
     </span>

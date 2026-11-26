@@ -147,7 +147,7 @@ export function TaskTable({
         if (iconsOnly) return <PriorityIcon priority={p} all={boot.priorities} />;
         return (
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <PriorityIcon priority={p} all={boot.priorities} tip={false} /> {p.name}
+            <PriorityIcon priority={p} all={boot.priorities} tip={false} decorative /> {p.name}
           </span>
         );
       },
@@ -271,6 +271,7 @@ export function TaskTable({
 
   const table = (data: Task[], sticky: boolean) => (
     <Table<Task>
+      className="jb-task-table"
       size="small"
       rowKey="id"
       dataSource={data}

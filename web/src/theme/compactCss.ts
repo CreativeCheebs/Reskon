@@ -108,7 +108,9 @@ export function compactCss(): string {
       justify-content: center;
       gap: var(--jb-card-padding) !important;
       padding: var(--jb-card-padding) var(--jb-spacing) !important;
-      border-width: 0 0 1px !important;
+      /* The row divider is an underline like the mock's, as thick as the
+         attention edge (3px) so it reads as a division, not a hairline. */
+      border-width: 0 0 3px !important;
       border-bottom-color: var(--jb-card-separator) !important;
       border-radius: 0 !important;
       background: transparent;
@@ -117,11 +119,15 @@ export function compactCss(): string {
     ${root} .jb-card[data-card-density="compact"] {
       --jb-card-padding: max(2px, calc(var(--jb-small-gap) - 2px));
     }
+    /* Attention is a left edge, never the divider: the divider stays the
+       neutral border colour so an overdue row is marked without an awkward
+       coloured underline. The chip text ("Overdue", "Stalled") still says it
+       in words, so colour is never the only signal. */
     ${root} .jb-card[data-attention="stalled"] {
-      --jb-card-separator: ${palette.danger};
+      box-shadow: inset 3px 0 0 ${palette.danger} !important;
     }
     ${root} .jb-card[data-attention="overdue"] {
-      --jb-card-separator: ${palette.warn};
+      box-shadow: inset 3px 0 0 ${palette.warn} !important;
     }
     ${root} .jb-card-heading {
       gap: var(--jb-small-gap) !important;

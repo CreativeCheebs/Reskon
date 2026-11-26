@@ -2,6 +2,14 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.9.2 (26 Nov 2026)
+
+- Compact's Terminal style now uses square columns, joined task rows, plain counts and fewer boxes around labels.
+- Task progress bars are thinner, and selected tags in task and session forms share one field outline.
+- Compact cards keep warning colours on their left edge and use neutral separators; time in status uses a consistent clock symbol.
+
+Later: reduce the space taken by Overdue, Stalled and similar labels; their placement stays the same in this release.
+
 ## 0.9.1 (26 Nov 2026)
 
 - Added: a beta Compact appearance with five styles, three spacing choices and adjustable text size; Classic remains the default.

@@ -1,5 +1,15 @@
 # Next phase: what is still open
 
+## Terminal compact hybrid — shipped in 0.9.2 (26 Nov 2026)
+
+The owner approved `mockups/reskon/compact-terminal.html` for the web app. Its shared-edge treatment is implemented in Compact's Terminal style: square columns, joined task rows with no gaps and thin neutral separators, plain counts and limits, unboxed tags and metadata, thin square-ended progress bars, and one outer field boundary around selected tags in task and session forms. Existing controls, saved card options and keyboard/touch access remain. The release also includes the earlier shared card warning-edge and clock-symbol fixes. UI audit tooling remains a separate unfinished working-tree change; do not commit its credentials or evidence.
+
+**Status:** version 0.9.2 is live and healthy. The approved mock is committed as `01040de`; the release commit and tag `v0.9.2` record the implementation. The live update backed up to `before-deploy-20261126-103727`, preserved the original data/backups mounts and `unless-stopped` policy, and left the old standalone process stopped. The served frontend matches the tested build.
+
+**Checks:** independent source review; all 308 web tests; type checking; lint (four existing warnings); server and phone-core checks; tracked Go formatting. One existing app-widget timing test failed once, then passed on its own and in a full rerun. Rendered board/table/task/session checks passed for Terminal, its spacing/text sizes and touch layout, plus Classic and Warm comparisons. Subtype row styling and removal were checked with browser-only simulated choices. Empty and existing data started on Linux, both bare and in a disposable container. No phone app change was made.
+
+**Later, explicitly deferred by the owner:** move or combine the Overdue, Stalled and similar labels so they take less vertical space. Keep their current placement in this change. Do not remove the warning words or rely on colour alone.
+
 Everything here is something the review and fix round (branch `phase-2`) did **not** finish. Each item says what it is, why it matters, and how you will know it is done. Items the owner has already decided are marked **Decided**; the rest still need a decision or a first look.
 
 Where a choice is recorded, it is in [`decisions.md`](decisions.md) (the "Open questions" part). This file is the to-do list; that file is the reasoning.

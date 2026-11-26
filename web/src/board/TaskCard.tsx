@@ -6,7 +6,7 @@ import { Lozenge } from "../theme/Lozenge";
 import { levelName, type CardConfig, type Task } from "../types";
 import { TypeIcon } from "../task/TypeIcon";
 import { TaskTitle } from "../task/RoundTag";
-import { DifficultyIcon, PriorityIcon, priorityColor } from "../task/LevelIcons";
+import { DifficultyIcon, PriorityIcon, TimeIcon, priorityColor } from "../task/LevelIcons";
 import { useEpics } from "../task/useEpics";
 import { paceChip, TimeBar } from "../task/TimeBar";
 import { useTerms } from "../terms";
@@ -69,7 +69,7 @@ export function TaskCard({
       <Chip
         key="prio"
         color={priorityColor(priority, boot.priorities)}
-        icon={<PriorityIcon priority={priority} all={boot.priorities} size={12} tip={false} />}
+        icon={<PriorityIcon priority={priority} all={boot.priorities} size={12} tip={false} decorative />}
         tip={`Priority: ${priority.name}`}
         label={iconsOnly ? `Priority: ${priority.name}` : undefined}
       >
@@ -111,9 +111,11 @@ export function TaskCard({
       <Chip
         key="tis"
         color={task.stalled ? palette.danger : null}
+        icon={<TimeIcon size={12} />}
         tip={task.stalled ? "Stalled: in this status longer than its alert threshold" : "Time in this status"}
       >
-        {task.stalled ? "Stalled" : "⧗"} {formatAge(task.time_in_status_h)}
+        {task.stalled ? "Stalled " : ""}
+        {formatAge(task.time_in_status_h)}
       </Chip>,
     );
   // Overdue always says so, since it is what the card's amber edge means.
