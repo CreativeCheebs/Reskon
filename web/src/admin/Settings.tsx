@@ -11,6 +11,7 @@ import { CardActionSettings } from "./CardActionSettings";
 import { CompletenessSettings } from "./CompletenessSettings";
 import { SemanticSettings } from "./SemanticSettings";
 import { AccountSettings } from "../auth/AccountSettings";
+import { PhoneSignInSettings } from "./PhoneSignInSettings";
 import { UsersSettings } from "../auth/UsersSettings";
 import { useAuth } from "../auth/AuthGate";
 import { AppearanceSettings } from "../theme/AppearanceSettings";
@@ -191,6 +192,7 @@ export const groupsFor = (T: Terms): { label: string; sections: Section[] }[] =>
         bare: true,
       },
       { key: "account", label: "Account", render: () => <AccountSettings /> },
+      { key: "phone-sign-in", label: "Phone sign-in", render: () => <PhoneSignInSettings /> },
       { key: "about", label: "About", render: () => <AboutSettings /> },
     ],
   },

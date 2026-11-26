@@ -6,6 +6,12 @@ Why Reskon works the way it does. What the app does is in [`SPEC.md`](../SPEC.md
 
 ## The app as a whole
 
+### QR phone sign-in (owner request, 2026-11-26)
+
+The signed-in desktop can issue a two-minute, one-use code for its account. Android's bundled camera scanner reads the server origin, account name and random secret, shows the destination and warns that existing local data syncs both ways, then asks before redeeming. The reply must name the same account before the phone saves the connection. Password sign-in remains available, including when camera permission is denied. The scanner is bundled so it does not depend on Google Play services or an extra download.
+
+The server keeps only the secret's hash in bounded memory, tied to the issuing browser session and password version. It atomically checks that the source session and account are still valid while creating the phone's separate normal session. Restarting cancels pending codes; no database migration is needed. New generation replaces that browser's previous code; code-specific cancellation prevents old page cleanup cancelling a newer code. There are at most five pending codes per account and 1,000 in total. Android refuses redirected exchanges and checks the displayed username against the reply to avoid silently linking a different account. Codes are not URLs and are never placed in history, logs or saved screen state. The server's existing LAN HTTP support remains, while HTTPS remains appropriate outside a trusted network.
+
 ### Reskon web appearance (2026-11-15)
 The owner chose the mockup combining a crisp dark workspace with warmer colours. The default web theme uses charcoal, ivory and periwinkle; the other built-in and uploaded themes stay available. The board keeps its compact title and existing controls. The second pass carries over the mockup's roomier controls, rectangular labels, card spacing and separated progress area. Status colours remain in the header dots, while column outlines stay quiet. Existing card visibility and density settings still apply. The finishing pass bundles DM Sans under its open font licence rather than asking an outside font service on every visit. Related controls stay visible in framed groups; widget failures offer a retry, and form sections and keyboard focus use consistent styling.
 

@@ -31,7 +31,7 @@ var publicPaths = map[string]bool{
 // (apps_changed.go). Only POST: any other method there would reach the
 // signed-in /api/apps/{id} routes.
 func isPublic(r *http.Request) bool {
-	return publicPaths[r.URL.Path] || r.URL.Path == HookPath && r.Method == http.MethodPost
+	return publicPaths[r.URL.Path] || (r.URL.Path == HookPath || r.URL.Path == "/api/auth/qr/redeem") && r.Method == http.MethodPost
 }
 
 type userKey struct{}
@@ -47,6 +47,9 @@ func (s *Server) authRoutes() {
 	m.HandleFunc("POST /api/auth/setup", s.authSetup)
 	m.HandleFunc("POST /api/auth/login", s.authLogin)
 	m.HandleFunc("POST /api/auth/logout", s.authLogout)
+	m.HandleFunc("POST /api/auth/qr", s.authQRCreate)
+	m.HandleFunc("DELETE /api/auth/qr", s.authQRCancel)
+	m.HandleFunc("POST /api/auth/qr/redeem", s.authQRRedeem)
 	m.HandleFunc("POST /api/auth/password", s.authChangePassword)
 	m.HandleFunc("GET /api/users", s.admin(s.listUsers))
 	m.HandleFunc("POST /api/users", s.admin(s.createUser))

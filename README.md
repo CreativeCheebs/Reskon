@@ -19,6 +19,7 @@ Keep your tasks on a board, write down the time you spend on things, plan your d
 - **Dashboards.** Charts of your hours and points by day, week or month, built from what you logged.
 - **Your own lists.** Areas, statuses, priorities, energy types and tags are all yours to rename, recolour, add and remove.
 - **Several people, one server.** Each person gets a separate database, so no one ever sees anyone else's data.
+- **Quick phone sign-in.** Show a QR code in web Settings → Phone sign-in, then choose Scan desktop QR code in the Android server sign-in screen. Check the server and account on your phone before confirming. Keep the desktop page open until connected; the code works once and expires after two minutes.
 
 ## A look around
 

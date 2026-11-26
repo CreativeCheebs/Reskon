@@ -143,9 +143,11 @@ object Sync {
      */
     private suspend fun http(
         method: String, url: String, body: String? = null, cookie: String? = null,
-        slow: Boolean = false, onProgress: ((Progress) -> Unit)? = null,
+        slow: Boolean = false, onProgress: ((Progress) -> Unit)? = null, followRedirects: Boolean = true,
+        maxReplyBytes: Int? = null,
     ): Reply = withContext(Dispatchers.IO) {
         val c = URL(url).openConnection() as HttpURLConnection
+        c.instanceFollowRedirects = followRedirects
         c.requestMethod = method
         c.connectTimeout = 8000
         c.readTimeout = if (slow) 300_000 else 15000
@@ -175,6 +177,10 @@ object Sync {
             while (true) {
                 val n = input.read(chunk)
                 if (n < 0) break
+                if (maxReplyBytes != null && got + n > maxReplyBytes) {
+                    c.disconnect()
+                    throw Exception("The server's sign-in reply was too large. Try your password instead.")
+                }
                 buf.write(chunk, 0, n)
                 got += n
                 onProgress?.invoke(Progress("Downloading", total?.let { (got * 100 / maxOf(it, 1)).toInt().coerceAtMost(100) }))
@@ -212,6 +218,25 @@ object Sync {
         // A new connection starts from nothing: both sides send everything once.
         Api.post("/sync/incoming", jsonOf("response" to jsonOf("token" to 0, "changes" to org.json.JSONArray()), "upto" to 0))
         State(base, username.trim().lowercase(), login.cookie, now, null, firstDone = false).also { save(ctx, it) }
+    }
+
+    /** Redeems once, only after the scanned server/account confirmation. */
+    internal suspend fun redeemQr(ticket: QrLogin): QrSession {
+        val reply = http("POST", "${ticket.server}/api/auth/qr/redeem", jsonOf("code" to ticket.code).toString(), followRedirects = false, maxReplyBytes = 64 * 1024)
+        when (reply.code) {
+            200 -> return qrSession(reply.body, reply.cookie, ticket.username)
+            401, 410 -> throw Exception("This QR code expired or was already used. Generate a new code on your desktop.")
+            429 -> throw Exception("Too many sign-in attempts. Wait a moment, then generate a new QR code.")
+            else -> throw Exception("QR sign-in could not complete (HTTP ${reply.code}). Generate a new code on your desktop, or use your password.")
+        }
+    }
+
+    suspend fun connectQr(ctx: Context, ticket: QrLogin): State = lock.withLock {
+        val login = redeemQr(ticket)
+        // Same first-sync setup as password login: keep the phone's data and
+        // send everything both ways, without saving the QR secret or a password.
+        Api.post("/sync/incoming", jsonOf("response" to jsonOf("token" to 0, "changes" to org.json.JSONArray()), "upto" to 0))
+        State(ticket.server, login.username, login.cookie, Instant.now().toString(), null, firstDone = false).also { save(ctx, it) }
     }
 
     /** Checks the kept sign-in still works, and records when and what went wrong. */

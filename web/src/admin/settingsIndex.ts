@@ -48,6 +48,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { section: "appearance", title: "Appearance", description: "Pick a colour theme, or upload your own; saved to your account and shared with your devices." },
   { section: "appearance", title: "Theme: System, Light or Dark", description: "System follows your computer's light or dark mode and switches with it; Light and Dark stay as chosen." },
   { section: "account", title: "Account", description: "Change your password." },
+  { section: "phone-sign-in", title: "Phone sign-in", description: "Show a short-lived QR code and scan it with the Android camera to sign in without typing your password." },
   { section: "about", title: "About", description: "The version of Reskon you are running and when it was built." },
   // Admin
   { section: "users", title: "People", description: "Add people who can sign in to this server, reset passwords and remove accounts; each has separate data." },

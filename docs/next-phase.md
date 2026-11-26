@@ -1,5 +1,11 @@
 # Next phase: what is still open
 
+## QR phone sign-in — shipped in 0.9.3 (26 Nov 2026)
+
+Version 0.9.3 adds Settings → Phone sign-in on the web and a camera scanner on Android's server sign-in screens. The contract is a two-minute, one-use code, explicit server/account confirmation, independent phone sign-in, and unchanged two-way sync of existing local data. Password sign-in stays available. The code is stored only as a hash in bounded server memory, tied to the issuing browser session and password version; no schema migration is needed. Cancel uses the exact code so stale browser cleanup cannot cancel a newer one.
+
+**Status:** version 0.9.3 is live and healthy. Independent review of the new code found no blocker. Checks: server and phone-core Go tests, web typecheck/lint/318 tests, 6 Android QR unit tests, and a live browser-to-server QR exchange on the test server (issue, redeem, single-use, cancel, anonymous issue refused). Reskon-0.9.3.apk was already published to the owner's F-Droid repo from this same code (re-upload returned "already exists"); a fresh release build verifies as signed with the Reskon key. The test deployment restarted on existing data; the live Docker update backed up, preserved the data/backups mounts and `unless-stopped`, and left the old standalone process stopped. The earlier uncommitted UI audit tooling stays separate and was not committed. Test transport/credentials are in local-only tools; no secrets or QR codes are committed.
+
 ## Terminal compact hybrid — shipped in 0.9.2 (26 Nov 2026)
 
 The owner approved `mockups/reskon/compact-terminal.html` for the web app. Its shared-edge treatment is implemented in Compact's Terminal style: square columns, joined task rows with no gaps and thin neutral separators, plain counts and limits, unboxed tags and metadata, thin square-ended progress bars, and one outer field boundary around selected tags in task and session forms. Existing controls, saved card options and keyboard/touch access remain. The release also includes the earlier shared card warning-edge and clock-symbol fixes. UI audit tooling remains a separate unfinished working-tree change; do not commit its credentials or evidence.

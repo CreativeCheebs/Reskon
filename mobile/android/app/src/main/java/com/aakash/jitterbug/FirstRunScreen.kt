@@ -104,6 +104,8 @@ private fun FirstConnect(onBack: () -> Unit) {
         TopBar("Connect to a server", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             T("Everything on the server is downloaded to this phone before you start. After that, the phone works offline and changes go both ways whenever the server can be reached.", Palette.muted, 14.sp)
+            QrLoginButton(enabled = !busy, onBusy = { busy = it }, onError = { error = it })
+            T("Or connect with your password", Palette.subtle, 13.sp)
             TextBox("Server address", addr, "jitterbug.home.lan:8080", keyboard = KeyboardType.Uri) { addr = it }
             TextBox("Username", user) { user = it }
             TextBox("Password", pw, password = true) { pw = it }

@@ -2,6 +2,12 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.9.3 (26 Nov 2026)
+
+- Added Phone sign-in in web settings: show a short-lived QR code to connect the Android app without typing a password.
+- Android can scan the desktop code, show the server and account for confirmation, and connect using its own sign-in.
+- QR codes work once, expire after two minutes, and stop working when cancelled or when the issuing sign-in is no longer valid.
+
 ## 0.9.2 (26 Nov 2026)
 
 - Compact's Terminal style now uses square columns, joined task rows, plain counts and fewer boxes around labels.

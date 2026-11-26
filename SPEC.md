@@ -64,6 +64,14 @@ There is also an Android app. It works completely on its own, with no server and
 - Signing in keeps you signed in for 30 days, renewed while you use it. Five wrong passwords for a username **from the same computer** lock that name for that computer for 15 minutes, so someone else's wrong guesses cannot lock you out. Thirty wrong passwords from one computer, whatever names it tries, lock that computer out for 15 minutes. Changing your password (it asks for the current one) is limited the same way.
 - Settings (capture model, subtype weights and so on) belong to each person, because they are stored in that person's database.
 
+### 3.1 Sign in to the phone with a QR code
+
+In the signed-in web app, **Settings → Phone sign-in → Show QR code** shows the current account and server with a code. In the Android app's server sign-in screen, **Scan desktop QR code** opens the camera. The phone asks for camera permission when needed; refusing it leaves password sign-in available. It scans only Reskon sign-in codes, then shows the server and account and asks before connecting. Existing local data is kept and syncs both ways, exactly as with password sign-in; the confirmation says this. Nothing connects or syncs before confirmation. The phone checks the account in the server's reply before saving the connection.
+
+The code contains the server address, account name and a random temporary secret, never the password or a normal sign-in cookie. It works once and expires after two minutes. Keep the desktop settings page open until the phone confirms connection. Cancel, leaving the page or hiding the tab cancels that code when the server can be reached; otherwise it still expires. Showing a new code replaces that browser session's old code. A server restart, browser sign-out, browser session expiry, password change or disabled account also makes an unused code stop working. At most five codes per account can wait at once, with the oldest replaced if needed. Failed QR attempts are limited per client, separately from the account's password. The phone receives a separate ordinary 30-day sign-in, so signing out on one device does not sign out the other.
+
+The phone accepts only an HTTP or HTTPS server origin with no credentials, extra path, query or fragment. It does not follow redirects while exchanging the code. Anyone with a picture of an unused QR can sign in until it is used or expires, so the web page says to show it only to your own phone. QR secrets are kept only as hashes in server memory, are not backed up, and are not written to account databases. Use the server's reachable address on the desktop, not a desktop-only `localhost` address.
+
 ---
 
 ## 4. Tasks

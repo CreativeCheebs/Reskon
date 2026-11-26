@@ -60,6 +60,8 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.0")
+    // Bundled camera/QR decoder: works without Google Play services or another scanner app.
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // JitterBug's Go core: mobile/build.ps1 builds it from mobile/jbcore.
     implementation(files("../../build/jbcore.aar"))
 

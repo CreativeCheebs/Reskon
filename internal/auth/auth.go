@@ -71,6 +71,8 @@ type Store struct {
 	// (and perhaps upgraded), so that never holds up anyone else.
 	appsOpening map[int64]*sync.Mutex
 	fails       map[string]*failures
+	qrMu        sync.Mutex // guards the short-lived phone sign-in tickets
+	qrTickets   map[string]qrLoginTicket
 }
 
 // Open opens (creating if needed) dataDir/auth.db. legacyDB is the path of

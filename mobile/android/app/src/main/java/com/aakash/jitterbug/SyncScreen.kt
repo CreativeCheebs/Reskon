@@ -57,6 +57,8 @@ fun SyncScreen() {
                 T("Reskon works fully on this phone. Add your own Reskon server to sync with it. Connecting first downloads everything from the server and sends this phone's data up; the app waits until that is done.", Palette.muted, 14.sp)
             }
             SectionTitle(if (st.server == null) "Connect" else "Connect again")
+            QrLoginButton(enabled = !busy, onBusy = { busy = it }, onError = { error = it })
+            T("Or connect with your password", Palette.subtle, 13.sp)
             TextBox("Server address", addr, "jitterbug.home.lan:8080", keyboard = KeyboardType.Uri) { addr = it }
             TextBox("Username", user) { user = it }
             TextBox("Password", pw, password = true) { pw = it }
