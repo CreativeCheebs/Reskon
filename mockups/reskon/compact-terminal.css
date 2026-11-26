@@ -1,0 +1,139 @@
+@import url("compact-v2.css");
+
+/* A local design variation: the same task data and controls, with joined
+   terminal rows and a single boundary at each meaningful level. */
+:root {
+  --bg: #141719; --side: #111517; --surface: #1b1f22; --hover: #252d31;
+  --field: #14191c; --line: #46545b; --quiet-line: #354147;
+  --text: #e1e7e9; --muted: #a6b4bb; --accent: #91d5dc;
+  --accent-fill: #243e43; --green: #a2c9ac; --amber: #ffc386;
+  --red: #efaaa4; --track: #344148; --radius: 0;
+  --row-alt: #1e2529;
+}
+:root[data-theme="light"] {
+  --bg: #edf1f1; --side: #e4eaea; --surface: #f9fbfb; --hover: #e0eaea;
+  --field: #fff; --line: #849b9f; --quiet-line: #bdcccf;
+  --text: #182629; --muted: #4f6064; --accent: #175c63;
+  --accent-fill: #d4e6e7; --green: #356447; --amber: #804600;
+  --red: #9b3c33; --track: #ccd9db; --row-alt: #eaf0f0;
+}
+body { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 13px; }
+button, input, select, textarea { border-radius: 0; }
+.preview-bar { padding: 7px 20px; background: var(--side); }
+.preview-bar strong { color: var(--accent); }
+.preview-label { letter-spacing: 0; }
+.preview-options { gap: 14px; }
+.app-shell { grid-template-columns: 174px minmax(0,1fr); min-height: calc(100vh - 45px); }
+.sidebar { padding: 20px 10px 14px; }
+.brand { font-size: 19px; letter-spacing: -.6px; gap: 8px; padding-bottom: 20px; }
+.brand-mark { font-size: 22px; }
+.nav-button { border-left: 2px solid transparent; margin-bottom: 0; }
+.nav-button.active { border-left-color: var(--accent); background: var(--accent-fill); }
+.capture { border: 1px solid var(--line); }
+.nav-label { font-size: 11px; margin: 22px 10px 8px; letter-spacing: .06em; }
+.avatar { border-radius: 0; color: var(--accent); background: var(--accent-fill); }
+main { padding: 16px 20px; }
+.page-heading { margin: 20px 0 16px; }
+.eyebrow { font-size: 11px; letter-spacing: .04em; }
+h1 { font-size: 23px; letter-spacing: -.8px; font-weight: 500; }
+.toolbar { gap: 10px; padding: 6px; margin-bottom: 16px; border: 1px solid var(--quiet-line); }
+.tabs { gap: 0; }
+.tabs button { border-radius: 0; border: 0; border-right: 1px solid var(--quiet-line); min-height: 28px; }
+.tabs button.selected { background: var(--accent-fill); color: var(--accent); }
+.search { padding-inline: 6px; }
+.search input { width: 146px; }
+.text-button { font-size: 12px; }
+.board { gap: 12px; align-items: start; }
+.column { border: 1px solid var(--line); background: var(--surface); }
+.column-header { margin: 0; min-height: 36px; padding: 4px 9px; gap: 6px; background: var(--side); border-bottom: 1px solid var(--line); }
+.column-header h2 { font-size: 12px; font-weight: 500; gap: 7px; }
+.column-header .icon-button { min-width: 24px; min-height: 24px; font-size: 18px; }
+.status-mark { width: 5px; height: 9px; border-radius: 0; }
+.plain-count { margin-left: 2px; color: var(--muted); }
+.limit { font-size: 11px; letter-spacing: -.4px; }
+.column-cards { gap: 0; }
+.task-card, .task-card:hover {
+  background: transparent; border: 0; border-bottom: 1px solid var(--quiet-line);
+  border-radius: 0; padding: 8px 10px 9px;
+}
+.task-card:last-child { border-bottom: 0; }
+.task-card:hover { background: var(--hover); }
+.task-card.attention, .task-card.stalled { border-left: 0; padding-left: 10px; }
+.task-card.attention { box-shadow: inset 2px 0 var(--amber); }
+.task-card.stalled { box-shadow: inset 2px 0 var(--red); }
+.task-heading { align-items: start; gap: 6px; }
+.task-title { font-size: 13px; font-weight: 400; line-height: 1.4; }
+.type-mark { width: 10px; height: 10px; margin-top: 4px; border-radius: 0; font-size: 8px; }
+.task-more { min-height: 20px; min-width: 22px; font-size: 14px; }
+.tag-line { margin: 4px 0 5px 16px; font-size: 11px; gap: 4px 10px; }
+.tag-word::before { width: 3px; height: 3px; background: var(--muted); vertical-align: 3px; margin-right: 4px; }
+.metadata { margin: 0 0 7px 16px; gap: 4px 10px; font-size: 11px; }
+.level-bars { font-size: 8px; }
+.track, .track > span { height: 2px; border-radius: 0; }
+.progress-line { font-size: 11px; gap: 8px; }
+.task-note { font-size: 11px; margin-top: 5px; }
+.column-end { display: none; }
+.workspace-foot { padding-top: 14px; }
+/* Identical geometry in both treatments. Tonal mode removes only the
+   interior row rules, replacing them with alternating subtle surfaces. */
+[data-surface="tonal"] .task-card { border-bottom-color: transparent; }
+[data-surface="tonal"] .task-card:nth-child(even) { background: var(--row-alt); }
+[data-surface="tonal"] .task-card:hover { background: var(--hover); }
+[data-surface="tonal"] td { border-bottom-color: transparent; }
+[data-surface="tonal"] tr:not(.group-row):nth-child(even) { background: var(--row-alt); }
+.list-summary { font-size: 12px; }
+.table-wrap { border: 1px solid var(--line); }
+table { min-width: 780px; }
+th { font-size: 11px; letter-spacing: .02em; padding: 8px; background: var(--side); }
+td { padding: 8px; }
+td .task-title { font-size: 12px; }
+td .tag-line { margin: 0; }
+td .level { font-size: 11px; }
+tr.group-row th { border-bottom: 1px solid var(--quiet-line); padding: 7px 8px; font-weight: 400; }
+.element-grid { gap: 26px; }
+.element-sample .column-header { border: 1px solid var(--line); }
+.sample-meta { margin: 0; }
+.sample-note { font-size: 12px; }
+dialog { border-radius: 0; width: 650px; }
+.dialog-heading { padding: 15px 18px 12px; border-bottom-color: var(--line); background: var(--side); }
+.dialog-heading h2 { font-size: 18px; font-weight: 400; }
+.dialog-body { gap: 12px; padding: 16px 18px; }
+.dialog-footer { padding: 11px 18px; border-top-color: var(--line); }
+.property-row { grid-template-columns: 62px minmax(0,1fr) 48px minmax(0,1fr); }
+.field-line { grid-template-columns: 76px minmax(0,1fr); }
+.property-row label, .field-line > label { font-size: 12px; }
+.tag-field { border-radius: 0; min-height: 32px; padding: 2px 8px; gap: 3px 13px; }
+.tag-entry { border: 0; background: transparent; border-radius: 0; padding: 0; }
+.inherited-tags { margin-left: 84px; }
+.section-heading h3 { font-weight: 400; }
+.subtasks { padding-top: 12px; }
+@media (max-width: 1150px) {
+  .app-shell { grid-template-columns: 150px minmax(0,1fr); }
+  main { padding: 14px; }
+  .board { gap: 10px; }
+  .column-header { padding-inline: 7px; flex-wrap: wrap; }
+  .column-header h2 { font-size: 12px; }
+  .limit { font-size: 11px; }
+}
+@media (max-width: 900px) { .app-shell { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 660px) {
+  .preview-bar { padding: 10px 14px; }
+  .preview-options { flex-wrap: wrap; gap: 8px 12px; }
+  .preview-options label { font-size: 11px; }
+  .preview-options select { max-width: 145px; }
+  .toolbar { padding: 5px; gap: 8px; }
+  .toolbar > .text-button { margin-left: 0; }
+  .column { margin-bottom: 0; }
+  .column-header { padding: 4px 9px; }
+  .task-card, .task-card.attention, .task-card.stalled { padding: 9px 10px; }
+  .task-title { font-size: 14px; }
+  .metadata, .tag-line, .progress-line, .task-note { font-size: 12px; }
+  .property-row { grid-template-columns: 62px minmax(0,1fr); }
+  .field-line { grid-template-columns: minmax(0,1fr); }
+  .dialog-body { padding: 14px; }
+  .inherited-tags { margin-left: 0; flex-wrap: wrap; gap: 6px 12px; }
+}
+@media (pointer: coarse) {
+  .tabs button, .column-header .icon-button, .task-more { min-height: 44px; min-width: 44px; }
+  .tag-field { padding-block: 3px; }
+}
