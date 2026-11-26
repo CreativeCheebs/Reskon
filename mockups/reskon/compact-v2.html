@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reskon — Quiet compact preview</title>
+  <link rel="stylesheet" href="compact-v2.css">
+  <script src="compact-v2.js" defer></script>
+</head>
+<body>
+  <div class="preview-bar">
+    <span><strong>Compact / 02</strong><span class="preview-label">Design preview</span></span>
+    <div class="preview-options">
+      <label>Surface <select id="surface"><option value="quiet">Quiet</option><option value="outlined">Outlined comparison</option></select></label>
+      <label>Theme <select id="theme"><option value="dark">Charcoal</option><option value="light">Paper</option></select></label>
+    </div>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="compact-v2.html"><span class="brand-mark" aria-hidden="true">◕</span> Reskon</a>
+      <button class="capture nav-button" data-open="session">+ Log session</button>
+      <p class="nav-label">Views</p>
+      <button class="nav-button active" data-view="board"><span aria-hidden="true">▦</span> Personal</button>
+      <button class="nav-button" data-view="list"><span aria-hidden="true">≡</span> All tasks</button>
+      <p class="nav-label">Workspace</p>
+      <button class="nav-button" data-open="session"><span aria-hidden="true">◷</span> Sessions</button>
+      <button class="nav-button" data-view="elements"><span aria-hidden="true">◈</span> Elements</button>
+      <div class="sidebar-foot"><span class="avatar">A</span><span>Alex</span><span class="muted">Personal space</span></div>
+    </aside>
+    <main>
+      <div class="breadcrumbs">Workspace <span>/</span> Personal</div>
+      <header class="page-heading"><div><p class="eyebrow">Your workspace</p><h1>Personal</h1></div><button class="primary" data-open="task">+ New task</button></header>
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Preview screen">
+          <button class="selected" data-view="board" aria-pressed="true">Kanban</button>
+          <button data-view="list" aria-pressed="false">Task list</button>
+          <button data-view="elements" aria-pressed="false">Elements</button>
+        </div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Filter tasks…" aria-label="Filter tasks"></label>
+        <button class="text-button" data-open="session">Log session <span aria-hidden="true">↗</span></button>
+      </div>
+      <section id="board-view" class="board" aria-label="Personal Kanban board"></section>
+      <section id="list-view" hidden aria-label="Personal task list">
+        <div class="list-summary"><span>All tasks <span class="muted">10</span></span><span class="muted">Grouped by status</span></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Task</th><th scope="col">Tags</th><th scope="col">Priority</th><th scope="col">Level</th><th scope="col">Time / estimate</th><th scope="col">In status</th></tr></thead><tbody id="task-rows"></tbody></table></div>
+      </section>
+      <section id="elements-view" hidden aria-label="Compact element samples">
+        <div class="element-grid">
+          <section class="element-sample"><p class="eyebrow">Column heading</p><div class="column-header"><h2><span class="status-mark doing"></span>In progress <span class="plain-count">4</span></h2><span class="limit at-limit">4 / 4 limit</span><button class="icon-button" data-open="task" aria-label="Add task to In progress">+</button></div><p class="sample-note">Small status mark. Plain count. One limit label.</p></section>
+          <section class="element-sample"><p class="eyebrow">Progress</p><div class="progress-line"><div class="track"><span style="width:62.5%"></span></div><span>2h 30m <span class="muted">/ 4h</span></span></div><p class="sample-note">A two-pixel track; the time stays readable.</p></section>
+          <section class="element-sample"><p class="eyebrow">Task metadata</p><div class="metadata sample-meta"><span class="priority high">↑ High</span><span class="level"><span class="level-bars" aria-hidden="true">▂▄▆</span> Level 3</span><span>◷ 2d in status</span></div><p class="sample-note">Icons and words, without a box around every value.</p></section>
+          <section class="element-sample"><p class="eyebrow">Tags in a field</p><div class="tag-field"><span class="tag-entry">Firmware <button aria-label="Remove Firmware" data-remove-tag>×</button></span><span class="tag-entry">Review <button aria-label="Remove Review" data-remove-tag>×</button></span><input aria-label="Add sample tag" placeholder="Add tag…"></div><p class="sample-note">One field boundary; no nested tag outlines.</p></section>
+        </div>
+      </section>
+      <footer class="workspace-foot"><span id="task-count">10 tasks</span><span>Quiet surfaces · 2px progress · borderless metadata</span></footer>
+    </main>
+  </div>
+  <dialog id="task-dialog" aria-labelledby="task-heading">
+    <form method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">Task</p><h2 id="task-heading">Review gateway retry handling</h2></div><button class="icon-button close" value="cancel" aria-label="Close task">×</button></div>
+      <div class="dialog-body">
+        <div class="field-line" id="new-task-title" hidden><label for="task-name">Title</label><input id="task-name" placeholder="What needs doing?"></div>
+        <div class="property-row"><label for="task-status">Status</label><select id="task-status"><option>In progress</option><option>To do</option><option>Done</option></select><label for="task-area">Area</label><select id="task-area"><option>Engineering</option><option>Personal</option></select></div>
+        <div class="property-row"><label for="task-priority">Priority</label><select id="task-priority"><option>↑ High</option><option>Normal</option><option>Low</option></select><label for="task-level">Level</label><select id="task-level"><option>Level 3 of 5</option><option>Level 2 of 5</option><option>Level 4 of 5</option></select></div>
+        <div class="property-row"><label for="task-estimate">Estimate</label><input id="task-estimate" value="4h"><label for="task-due">Due</label><input id="task-due" type="date" value="2026-11-28"></div>
+        <div class="field-line"><label for="task-tags">Tags</label><div class="tag-field"><span class="tag-entry">Firmware <button type="button" aria-label="Remove Firmware tag" data-remove-tag>×</button></span><span class="tag-entry">Review <button type="button" aria-label="Remove Review tag" data-remove-tag>×</button></span><input id="task-tags" placeholder="Add tag…"></div></div>
+        <div class="field-line"><label for="task-description">Description</label><textarea id="task-description" rows="3">Check reconnect delays and make sure queued messages survive a dropped connection.</textarea></div>
+        <div class="task-progress"><div class="section-heading"><h3>Time logged</h3><span>2h 30m <span class="muted">/ 4h · 1h 30m left</span></span></div><div class="track" role="meter" aria-label="Hours logged against estimate" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2.5"><span style="width:62.5%"></span></div></div>
+        <div class="subtasks"><div class="section-heading"><h3>Subtasks</h3><span class="muted">2 / 3</span></div><label><input type="checkbox" checked> Check retry backoff</label><label><input type="checkbox" checked> Test network interruptions</label><label><input type="checkbox"> Review reconnect logs</label></div>
+      </div>
+      <div class="dialog-footer"><span class="muted">Preview only</span><button value="cancel">Close</button><button class="primary" value="save">Save preview</button></div>
+    </form>
+  </dialog>
+  <dialog id="session-dialog" aria-labelledby="session-heading">
+    <form method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">Time log</p><h2 id="session-heading">Log session</h2></div><button class="icon-button close" value="cancel" aria-label="Close session">×</button></div>
+      <div class="dialog-body">
+        <div class="session-kind"><label><input type="radio" name="kind" value="task" checked> Task</label><label><input type="radio" name="kind" value="event"> Event</label></div>
+        <div class="session-grid"><label>Duration<input value="1h 30m"></label><label>Date logged<input type="date" value="2026-11-26"></label><label>Started at<input type="time" value="09:00"></label></div>
+        <label class="stack-field">Task<select><option>Review gateway retry handling</option><option>No linked task</option></select></label>
+        <label class="stack-field">Description<textarea rows="2">Tested retry delays with an intermittent connection.</textarea></label>
+        <div class="property-row"><label for="session-area">Area</label><select id="session-area"><option>Engineering</option><option>Personal</option></select><label for="session-level">Level</label><select id="session-level"><option>Level 3 of 5</option><option>Level 2 of 5</option></select></div>
+        <div class="field-line"><label for="session-energy">Energy type</label><select id="session-energy"><option>Focus</option><option>Learning</option><option>Recovery</option></select></div>
+        <div class="field-line"><label for="session-subtype">Subtypes</label><div class="tag-field"><span class="tag-entry">Debugging <button type="button" aria-label="Remove Debugging subtype" data-remove-tag>×</button></span><span class="tag-entry">Testing <button type="button" aria-label="Remove Testing subtype" data-remove-tag>×</button></span><input id="session-subtype" placeholder="Add subtype…"></div></div>
+        <div class="field-line"><label for="session-tags">Tags</label><div class="tag-field"><span class="tag-entry">Bench test <button type="button" aria-label="Remove Bench test tag" data-remove-tag>×</button></span><input id="session-tags" placeholder="Add tag…"></div></div>
+        <div class="inherited-tags"><span class="muted">From task</span><span>Firmware</span><span>Review</span></div>
+      </div>
+      <div class="dialog-footer"><span class="muted">Preview only</span><button value="cancel">Cancel</button><button class="primary" value="save">Save preview</button></div>
+    </form>
+  </dialog>
+  <div id="feedback" role="status" aria-live="polite"></div>
+</body>
+</html>
