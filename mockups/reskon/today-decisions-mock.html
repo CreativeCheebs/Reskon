@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today screen — decisions mock (review only)</title>
+<style>
+  body { font-family: sans-serif; background: #1c1c1e; color: #ececf1; max-width: 900px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  .card { border: 1px solid #555; border-radius: 8px; padding: 12px 14px; margin: 10px 0; background: #26262a; }
+  .mock { border-style: dashed; }
+  .chip { display: inline-block; border: 1px solid #777; border-radius: 20px; padding: 1px 10px; margin: 2px 4px 2px 0; font-size: 13px; color: #cfcfd6; }
+  .grey { color: #a9a9b3; } .small { font-size: 13px; }
+  button { background: #2f2f35; color: #ececf1; border: 1px solid #777; border-radius: 6px; padding: 4px 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #555; padding: 6px 8px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Today screen — what needs your eye (mock, nothing here is real)</h1>
+<p class="grey">Open questions from <b>debate/12-owner-questions.md</b>. Nothing on this page writes or fetches anything.</p>
+
+<h2>1. What "Today" is (explainer draft)</h2>
+<div class="card">
+  <b>Block 1 — Top strip.</b> Date, how-you-are chips, capture box, inbox pill, one Yesterday / Welcome-back line.<br>
+  <b>Block 2 — Today plan.</b> Up to 5 lines, free hours, "you finish about 14:00", "Day ends 22:30", day ribbon, Now box with one Start and "Left off at…".<br>
+  <b>Block 3 — Areas this week.</b> One row per area you pick: today's hours, 14-day strip, this week's hours beside points, open count.<br>
+  <b>Block 4 — Long-wanted projects.</b> Only epics ticked "Show on Today": started date, day count, done of total, hours, due-date pace in plain words.<br>
+  <b>Block 5 — Week ahead.</b> 7 columns, planned vs available, from your existing day totals. Calendar line is mock text only.
+</div>
+
+<h2>2. Show on Today — tick only, counts configurable (Q4)</h2>
+<div class="card mock">
+  <p>Epic: <b>Garden app</b> <label><input type="checkbox" checked> Show on Today</label> <span class="grey small">(default off; the only selector in Phase 1)</span></p>
+  <table>
+    <tr><th>Setting</th><th>Mock control</th><th>Default</th></tr>
+    <tr><td>Projects on Today</td><td><button>−</button> 2 cards <button>+</button> then "+N more"</td><td>0–4, default 2</td></tr>
+    <tr><td>Areas on Today</td><td><button>−</button> 6 rows <button>+</button> in your sidebar order</td><td>1–6, default 6</td></tr>
+  </table>
+  <p class="grey small">NOT in Phase 1: a per-dashboard-widget "pin to Today" (two sources of truth with the tick — deferred).</p>
+</div>
+
+<h2>3. Rest / Low merged with states (Q3)</h2>
+<div class="card mock">
+  <p><span class="chip">Poor sleep, day 2</span> <button>Mark today ▾</button> <span class="grey small">capture box stays →</span></p>
+  <p class="small">Mark today: ○ Rest day &nbsp; ○ Low day &nbsp; <input placeholder="one word, optional (tired…)" size="22"></p>
+  <p class="small grey">After marking: chip "Low day (tired)" in plain grey · hollow grey mark in the strips, never a zero bar · 0 points · counts as an entry ("Yesterday: rest day (you marked it)"). Clearing the state clears the mark. The reason is never required.</p>
+</div>
+
+<h2>4. Day ends at (Q2)</h2>
+<div class="card mock">
+  <p class="small">Today header: <b>Free 3h 05m</b> · At this plan you finish about 17:40 · <b>Day ends 22:30</b> <span class="grey">(set once in Settings, default 22:30)</span></p>
+  <p class="small grey">Day ribbon runs 07:00 → 22:30 with a thin marker labelled 22:30. Sessions past it draw the same as any other — never "late", no alarm, no pass/fail.</p>
+</div>
+
+<h2>5. Calendar — mock only (Q5)</h2>
+<div class="card mock">
+  <p class="small">Week ahead header: <b>Calendar mock — not connected</b> <span class="grey">· refreshed never · [Refresh disabled]</span></p>
+  <p class="small grey">No fetch in Phase 1. Real connection later needs a safety guard first (refuse home-network addresses, cache, Today never fails when the feed is down).</p>
+</div>
+
+<h2>6. Empty / thin states (Q1 — draft words)</h2>
+<div class="card mock">
+  <p class="small"><b>Brand-new account:</b> Block 1 shows the capture box + "Capture something. It takes five seconds." Blocks 2–5 are hidden, not shown empty.</p>
+  <p class="small"><b>Welcome back:</b> "Welcome back. Last time (Thu 27 Nov): 3h 10m on Career, 2 tasks closed. One small next thing: Reply to landlord." No count of missed days.</p>
+  <p class="small"><b>Nothing planned:</b> "Nothing planned. Free 6h." + Bring forward 2 + Add a line. The Now box offers the smallest line with Start.</p>
+  <p class="small"><b>Quiet area:</b> "Career · last session 5 days ago · 3 sessions this month" — one grey sentence, never empty bars.</p>
+  <p class="small"><b>No epic ticked:</b> "Tick Show on Today on an epic to follow it here."</p>
+</div>
+</body>
+</html>
