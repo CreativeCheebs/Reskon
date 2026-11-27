@@ -365,6 +365,24 @@ export function interactionCss(): string {
       border-radius: var(--jb-radius); background: ${blend(palette.panel, palette.bg, 0.45)};
     }
     .jb-dashboard-toolbar { gap: 10px 20px; }
+    /* The top range bar is not a box: no border, no background, no padding,
+       like every other widget header. The left variant keeps its frame. */
+    .jb-dashboard-toolbar[data-position="top"] {
+      padding: 0 0 2px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      gap: 8px;
+    }
+    .jb-dashboard-toolbar[data-position="top"] .ant-picker {
+      border-color: transparent;
+      background: transparent;
+    }
+    .jb-dashboard-toolbar[data-position="top"] .ant-picker:hover,
+    .jb-dashboard-toolbar[data-position="top"] .ant-picker-focused {
+      border-color: ${palette.borderStrong};
+      background: ${palette.panel};
+    }
     .jb-toolbar-group { flex-wrap: wrap; row-gap: 8px; position: relative; }
     /* The divider sits in the middle of the 20px gap, 10px left of the group.
        A group that starts a line has it outside the row, where it is clipped. */
