@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widget density + About — Material 3 mocks (review only)</title>
+<style>
+  :root {
+    --m3-surface: #1c1b1f; --m3-surface-container: #26252a; --m3-surface-container-high: #2e2d33;
+    --m3-primary: #d0bcff; --m3-on-primary: #381e72; --m3-primary-container: #4f378b; --m3-on-primary-container: #eaddff;
+    --m3-secondary-container: #4a4458; --m3-on-secondary-container: #e8def8;
+    --m3-tertiary-container: #633b48; --m3-on-tertiary-container: #ffd8e4;
+    --m3-outline: #938f99; --m3-outline-variant: #49454f;
+    --m3-on-surface: #e6e0e9; --m3-on-surface-variant: #cac4d0;
+  }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--m3-surface); color: var(--m3-on-surface); max-width: 960px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }
+  h1 { font-size: 22px; font-weight: 700; } h2 { font-size: 17px; margin-top: 30px; }
+  .sub { color: var(--m3-on-surface-variant); font-size: 13px; }
+  .card { background: var(--m3-surface-container); border-radius: 16px; padding: 16px 18px; margin: 12px 0; }
+  .card.high { background: var(--m3-surface-container-high); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tonal { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); border-radius: 12px; padding: 10px 14px; flex: 1 1 140px; min-width: 140px; }
+  .tonal.tertiary { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
+  .tonal .num { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tonal .lbl { font-size: 12px; opacity: .85; }
+  .pill { display: inline-block; background: var(--m3-primary-container); color: var(--m3-on-primary-container); border-radius: 20px; padding: 1px 12px; font-size: 12px; margin: 2px 4px 2px 0; }
+  .wtitle { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; }
+  .whead { display: flex; align-items: center; min-height: 28px; margin-bottom: 2px; }
+  .wbody { padding: 8px 10px 10px; border: 1px solid var(--m3-outline-variant); border-radius: 12px; }
+  .flat { border-color: transparent; background: transparent; }
+  .kanban { display: flex; gap: 6px; }
+  .kcol { flex: 1; min-width: 0; }
+  .kcol h4 { font-size: 12.5px; margin: 0; padding: 2px 8px 2px 10px; min-height: 28px; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .kcol h4 .n { background: var(--m3-secondary-container); border-radius: 10px; font-size: 10.5px; padding: 0 7px; height: 16px; line-height: 16px; }
+  .kcard { border: 1px solid var(--m3-outline-variant); border-radius: 8px; padding: 3px 8px; margin: 0 6px 6px; font-size: 12px; }
+  .kcard b { font-size: 13px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 0 0 2px; }
+  .seg { border: 1px solid var(--m3-outline-variant); border-radius: 20px; padding: 2px 12px; font-size: 12.5px; }
+  .seg.on { background: var(--m3-secondary-container); }
+  .jrow { display: flex; gap: 10px; align-items: baseline; border-top: 1px solid var(--m3-outline-variant); min-height: 28px; padding: 3px 0; font-size: 12.5px; }
+  .jtime { color: var(--m3-on-surface-variant); font-size: 11px; min-width: 92px; font-variant-numeric: tabular-nums; }
+  .jhrs { margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .pcard { border: 1px solid var(--m3-outline-variant); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+  .pcard small { color: var(--m3-on-surface-variant); font-size: 11px; }
+  .rel { border: 1px solid var(--m3-outline-variant); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+  .rel summary { cursor: pointer; font-weight: 600; }
+  .q { border-left: 3px solid var(--m3-primary); padding: 4px 12px; margin: 8px 0; }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Widget density + About — planned look (mock, nothing here is real)</h1>
+<p class="sub">Material 3 styling. No screenshots yet — pictures of each release will be captured from the test server and filed under <code>docs/mocks/vX.Y/</code> starting with the release that ships this work.</p>
+
+<h2>M1 · Dieted Kanban widget (3 fit, nothing clipped)</h2>
+<div class="card">
+  <div class="whead"><span class="wtitle">Open work</span></div>
+  <div class="wbody">
+    <div class="kanban">
+      <div class="kcol"><h4>To do <span class="n">4</span></h4>
+        <div class="kcard"><b>Renew car insurance</b><br><span class="pill">Overdue</span></div>
+        <div class="kcard"><b>Sketch bed layout</b></div>
+        <div class="kcard"><b>Reply to landlord</b></div>
+      </div>
+      <div class="kcol"><h4>Doing <span class="n">3</span></h4>
+        <div class="kcard"><b>Pull request 482</b></div>
+        <div class="kcard"><b>20 min walk</b></div>
+        <div class="kcard"><b>Scan receipts</b></div>
+      </div>
+    </div>
+  </div>
+  <p class="sub">28px headers, 6px gaps, tighter column padding. Third card fully visible — the ~20% clip is gone.</p>
+</div>
+
+<h2>M2 · Range bar without its box + bar title inline</h2>
+<div class="card">
+  <div class="toolbar"><span class="seg on">Home</span><span class="seg">Board</span><span class="seg on">Own range</span><span>Nov 1 – Nov 27</span><span style="margin-left:auto">Edit</span></div>
+  <p class="sub">No box, no border. The active mode and dates stay readable. Bar charts keep their widget title; legend/axis stay small and quiet.</p>
+</div>
+
+<h2>M3 · Plugin cards (2–3 columns) + column picker</h2>
+<div class="card">
+  <div class="whead"><span class="wtitle">Habits · Today</span></div>
+  <div class="pcards">
+    <div class="pcard"><b>Walk</b><br><small>✓ done · 20 min</small></div>
+    <div class="pcard"><b>Read</b><br><small>○ open · 15 min</small></div>
+    <div class="pcard"><b>Meditate</b><br><small>○ open · 10 min</small></div>
+  </div>
+  <p class="sub">Cards instead of a sideways table. Editor lists the app's columns as tick-boxes (label + done-state + note on by default, easy to restore).</p>
+</div>
+
+<h2>M4 · Journal, one line + table rows</h2>
+<div class="card">
+  <div class="whead"><span class="wtitle">Fri 27 Nov · 5h 20m · 61 points</span><span style="margin-left:auto">⧉</span></div>
+  <div class="jrow"><span class="jtime">09:40–11:05</span><span>Reviewed pull request 482 (closed)</span><span class="jhrs">1h 25m</span></div>
+  <div class="jrow"><span class="jtime">15:00–15:20</span><span>Walk</span><span class="jhrs">20m</span></div>
+  <p class="sub">One-line header (numbers always shown). Copy icon always visible — hover-only was vetoed (phones have no hover; hidden controls are forgotten). Clicking a row opens the session, not the task.</p>
+</div>
+
+<h2>M5 · Flat vs boxed + accent colour</h2>
+<div class="row">
+  <div class="card" style="flex:1;min-width:220px"><span class="wtitle"><span class="pill">●</span> Boxed · Garden</span><p class="sub">1px border, today’s look.</p></div>
+  <div class="card flat" style="flex:1;min-width:220px"><span class="wtitle"><span class="pill">●</span> Flat · Health</span><p class="sub">No border, no shadow; heading unchanged. Attention edges stay.</p></div>
+</div>
+<p class="sub">Preset swatch set + custom colour. One global switch in Appearance; per-widget override.</p>
+
+<h2>M6 · About (stat blocks + decisions) + Releases</h2>
+<div class="card high">
+  <div class="row">
+    <div class="tonal"><div class="num">76,176</div><div class="lbl">Lines of code people wrote</div></div>
+    <div class="tonal"><div class="num">19,480</div><div class="lbl">Tests</div></div>
+    <div class="tonal"><div class="num">303</div><div class="lbl">Chats with helpers</div></div>
+    <div class="tonal tertiary"><div class="num">58,529</div><div class="lbl">Words of your guidance</div></div>
+  </div>
+  <div class="q"><b>Decisions needed</b><br>· Plugin Today widget: Habits table or Day surface?<br>· Releases page: build-time file or live page?</div>
+</div>
+<div class="rel"><summary>0.12.0 · 27 Nov 2026 — Modern and Studio, each roomy or compact</summary>
+  <p class="sub">One-liners from the changelog, mock picture link, one paragraph on what changed for you.</p>
+</div>
+</body>
+</html>
