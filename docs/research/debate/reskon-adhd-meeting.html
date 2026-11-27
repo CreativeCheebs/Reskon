@@ -1,0 +1,642 @@
+<title>Reskon ADHD Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one slide at a time, like a meeting deck; mockups are drawn in the app's own dark palette and scaled to fit. */
+:root{
+  --bg:#F5F4F8; --surface:#FFFFFF; --ink:#1D1C22; --muted:#5D5966; --line:#DEDBE5;
+  --accent:#4D57C8; --accent-soft:#E7E8FB; --agree:#2F7D4F; --dispute:#9A5B12;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:Inter, "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* the app's own default theme, used inside mockups only */
+  --a-bg:#17171B; --a-panel:#242329; --a-dim:#201F23; --a-over:#2D2B31; --a-border:#454249;
+  --a-fg:#F0EAE5; --a-muted:#BDB6B8; --a-subtle:#8E878C; --a-accent:#A6AFF8; --a-warn:#EFC979; --a-epic:#C2B2EF;
+  --c-career:#A6AFF8; --c-admin:#C2B2EF; --c-garden:#A3CDA4; --c-health:#8FD3E0; --c-learn:#E8B4D8; --c-rest:#D9C7A3;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141318; --surface:#1E1D23; --ink:#EFEAF2; --muted:#A9A3B0; --line:#34323B;
+  --accent:#A6AFF8; --accent-soft:#2A2B45; --agree:#8FD1A6; --dispute:#E9BC74; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141318; --surface:#1E1D23; --ink:#EFEAF2; --muted:#A9A3B0; --line:#34323B;
+  --accent:#A6AFF8; --accent-soft:#2A2B45; --agree:#8FD1A6; --dispute:#E9BC74; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,5vw,52px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3.4vw,36px);font-weight:700}
+h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.slide{display:none;flex-direction:column;gap:18px;min-height:60vh}
+.slide.on{display:flex}
+.lead{font-size:18px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:3px 0}
+.tag{display:inline-block;font:500 11px/1 var(--f-mono);padding:4px 7px;border-radius:5px;letter-spacing:.04em;text-transform:uppercase;width:max-content}
+.t-agree{color:var(--agree);border:1px solid currentColor}
+.t-disp{color:var(--dispute);border:1px solid currentColor}
+.t-ph{color:var(--accent);border:1px solid currentColor}
+.big{font:700 44px/1 var(--f-display)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 12px/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.note{font-size:13px;color:var(--muted)}
+.yes{color:var(--agree);font-weight:600}.no{color:var(--dispute);font-weight:600}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;z-index:5}
+.nav button{font:600 14px var(--f-body);background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.nav button:focus-visible,.dots button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:5px;flex-wrap:wrap;flex:1;justify-content:center}
+.dots button{width:26px;height:26px;padding:0;border-radius:6px;font:500 11px var(--f-mono);background:transparent;border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.dots button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.count{font:500 13px var(--f-mono);color:var(--muted);min-width:56px;text-align:right}
+/* mockup frame */
+.mock-outer{width:100%;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:var(--a-bg)}
+.mock{width:1200px;transform-origin:0 0;background:var(--a-bg);color:var(--a-fg);font:13px/1.4 var(--f-body)}
+.mock *{font-variant-numeric:tabular-nums}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.callouts div{font-size:13.5px;border-left:3px solid var(--accent);padding:2px 0 2px 10px;color:var(--muted)}
+.callouts b{color:var(--ink)}
+/* app chrome */
+.app{display:grid;grid-template-columns:48px 1fr;grid-template-rows:40px 1fr;height:740px}
+.app-top{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--a-border);background:var(--a-dim);font-weight:600}
+.app-top .brand{color:var(--a-accent);font-family:var(--f-display);font-size:16px}
+.app-top .crumb{color:var(--a-muted);font-weight:500}
+.rail{border-right:1px solid var(--a-border);background:var(--a-dim);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px}
+.rail i{width:20px;height:20px;border-radius:5px;background:var(--a-over);display:block}
+.rail i.on{background:var(--a-accent)}
+.canvas{padding:10px;display:grid;gap:10px;min-height:0}
+.blk{background:var(--a-panel);border:1px solid var(--a-border);border-radius:8px;padding:10px 12px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.blk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.blk-h b{font-size:14px}
+.sm{font-size:12px;color:var(--a-muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--a-over);border:1px solid var(--a-border);white-space:nowrap}
+.chip.debuff::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--a-epic)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.capture{flex:1;max-width:330px;margin-left:auto;background:var(--a-bg);border:1px solid var(--a-border);border-radius:6px;padding:5px 9px;color:var(--a-subtle);font-weight:400}
+.pill{font-size:12px;padding:3px 9px;border-radius:6px;background:var(--a-over);border:1px solid var(--a-border);white-space:nowrap;font-weight:500}
+.line{display:grid;grid-template-columns:18px 1fr auto 26px;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--a-border)}
+.line:last-of-type{border-bottom:0}
+.box{width:14px;height:14px;border:1.5px solid var(--a-borderS,#827C85);border-radius:3px}
+.box.done{background:var(--a-accent);border-color:var(--a-accent)}
+.play{width:22px;height:22px;border-radius:50%;border:1px solid var(--a-border);display:grid;place-items:center;font-size:9px;color:var(--a-muted)}
+.calTag{font-size:10.5px;color:var(--a-muted);border:1px solid var(--a-border);border-radius:4px;padding:1px 5px;margin-left:6px}
+.first{font-size:10.5px;color:var(--a-accent);border:1px solid var(--a-accent);border-radius:4px;padding:1px 5px;margin-left:6px}
+.now{background:var(--a-over);border:1px solid var(--a-accent);border-radius:8px;padding:9px 11px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.now .tm{font:500 22px var(--f-mono);color:var(--a-accent)}
+.btn{font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--a-border);background:var(--a-panel);white-space:nowrap}
+.btn.pri{background:var(--a-accent);color:#17171B;border-color:var(--a-accent);font-weight:600}
+.ribbon{position:relative;height:16px;border-radius:4px;background:var(--a-dim);border:1px solid var(--a-border);overflow:hidden}
+.ribbon span{position:absolute;top:0;bottom:0}
+.arow{display:grid;grid-template-columns:120px 52px 1fr 220px;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--a-border)}
+.arow:last-of-type{border-bottom:0}
+.arow .nm{display:flex;align-items:center;gap:7px;font-weight:500}
+.bars{display:flex;align-items:flex-end;gap:3px;height:24px}
+.bars i{display:block;width:9px;border-radius:2px 2px 0 0;opacity:.85}
+.bars i.today{outline:1px solid var(--a-fg);outline-offset:1px}
+.proj{border:1px solid var(--a-border);border-radius:8px;padding:9px 11px;display:grid;grid-template-columns:1fr 210px;gap:4px 14px;background:var(--a-dim)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:1}
+.wd{border:1px solid var(--a-border);border-radius:6px;padding:5px 6px;display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+.wd.today{border-color:var(--a-accent)}
+.wbar{height:6px;border-radius:3px;background:var(--a-dim);position:relative}
+.wbar b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--a-accent)}
+.wbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--a-fg)}
+svg text{font-family:var(--f-body)}
+/* android widget */
+.phone{width:340px;max-width:100%;border-radius:28px;padding:22px 14px;background:linear-gradient(160deg,#2B3550,#4A3B5C);display:flex;flex-direction:column;gap:12px}
+.aw{background:rgba(23,23,27,.92);color:var(--a-fg);border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+.aw .lbl{font:500 10px var(--f-mono);letter-spacing:.1em;color:var(--a-accent)}
+.aw .plus{width:38px;height:38px;border-radius:50%;background:var(--a-accent);color:#17171B;display:grid;place-items:center;font-size:22px;font-weight:600}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:4px 8px}
+.icons i{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.18);display:block}
+.toggle{display:flex;gap:8px;align-items:center;font-size:13px}
+.toggle button{font:500 13px var(--f-body);padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.slide.on{animation:fade .25s ease-out}@keyframes fade{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+
+<div class="wrap" id="deck">
+
+<!-- 1 -->
+<section class="slide" id="s1" data-title="The meeting">
+  <span class="eyebrow">Product meeting · Fri 27 Nov 2026</span>
+  <h1>How Reskon can carry more of the ADHD load</h1>
+  <p class="lead">You asked a panel to argue about how Reskon helps with time blindness, working memory, getting started, and the "I did nothing today" feeling. This is what they agreed on, where they still disagree, and what needs your decision.</p>
+  <div class="grid3">
+    <div class="card"><span class="big">52</span><b>sources saved</b><p class="note">29 on ADHD (time blindness, working memory, shame, work life, reminders), 23 on rival apps. Each is a note with the link, quotes and what it means for Reskon.</p></div>
+    <div class="card"><span class="big">3</span><b>panelists, 2 rounds</b><p class="note">An ADHD advocate, an ordinary busy user who plays the skeptic, and a designer who knows ClickUp, Marvin, Todoist, TickTick, Jira, Linear, Sunsama, Llama Life, Tiimo and others.</p></div>
+    <div class="card"><span class="big">0</span><b>code changed</b><p class="note">Everything here is a proposal. Nothing changes in the app until you say yes.</p></div>
+  </div>
+  <p class="note">An earlier round of this research already existed. This round added the saved sources, the debate, your specific questions and these mockups. Use the arrow keys or the buttons below.</p>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2" data-title="The 90% question">
+  <span class="eyebrow">The honest answer first</span>
+  <h2>Don't aim for "90% solved". Aim for a promise you can test.</h2>
+  <p class="lead">All three panelists, independently: no study measures "percent of ADHD solved". ADHD changes by person and by day, and sleep, medication and work pressure are outside any app. A number the app can't hit turns into one more thing to feel bad about.</p>
+  <div class="card" style="border-color:var(--accent)">
+    <span class="eyebrow">The promise instead</span>
+    <h3 style="font-size:22px">"On a bad morning I open one screen and, within 10 seconds, know what to do next, what is waiting, and whether the day fits."</h3>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Problem</th><th>What Reskon would do</th><th>What it still can't do</th></tr>
+    <tr><td>Time blindness</td><td>Finish time ("you finish about 14:00"), a day strip, a week strip, free time</td><td>Needs you to plan minutes</td></tr>
+    <tr><td>Out of sight, out of mind</td><td>One home screen; waking snoozes, blockers, stalled work shown as one line</td><td>Only works if you open it</td></tr>
+    <tr><td>Can't start</td><td>A "Now" strip with one task and one Start button; "Left off at…" note</td><td>Can't make you press Start</td></tr>
+    <tr><td>"I did nothing today"</td><td>Yesterday line counting rest, hours beside points, per-area rows</td><td>Points mean little if logging stops</td></tr>
+    <tr><td>Long projects stall</td><td>Project card: started, days, done, hours, what pace finishes by your own date</td><td>Needs a due date and estimate</td></tr>
+    <tr><td>Hyperfocus</td><td>One quiet "planned time ends in 10 min" line on the timer</td><td>A line is easy to ignore</td></tr>
+  </table></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3" data-title="What all three agreed">
+  <span class="eyebrow">Consensus after the rebuttals</span>
+  <h2>Seven things all three panelists back</h2>
+  <div class="grid2">
+    <div class="card"><span class="tag t-agree">agreed</span><h3>1. One no-scroll "Today" screen</h3><p>Replaces Home and absorbs the Day screen. Five blocks, fixed size, nothing to scroll. If it doesn't fit on a laptop, a block is dropped instead.</p></div>
+    <div class="card"><span class="tag t-agree">agreed</span><h3>2. Finish time and a "Now" strip</h3><p>"At this plan you finish about 14:00." One task, one timer, one Start button, and the last session's note as "Left off at…".</p></div>
+    <div class="card"><span class="tag t-agree">agreed</span><h3>3. Areas as rows</h3><p>One line per area: today, a 14-day strip, this week's hours beside points, open count. Your own order, never ranked, no arrows.</p></div>
+    <div class="card"><span class="tag t-agree">agreed</span><h3>4. Plain project facts</h3><p>For an epic you tick "Show on Today": started when, day count, done of total, hours, and what pace finishes by your own date. Never "behind".</p></div>
+    <div class="card"><span class="tag t-agree">agreed</span><h3>5. Shame-free re-entry</h3><p>One line: "Yesterday: 6h 15m incl. 1h 30m walking" or, after a gap, "Welcome back. Last time…". Missed days are never counted.</p></div>
+    <div class="card"><span class="tag t-agree">agreed</span><h3>6. Calm when data is thin</h3><p>The skeptic's best point: in week 4, logging is what stops, not features. Empty charts read as failure, so thin data shows one quiet sentence.</p></div>
+    <div class="card"><span class="tag t-agree">agreed</span><h3>7. The screen is the reminder</h3><p>No reminder system on the server. One timer line. At most one optional morning summary on the phone, later.</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="s4" data-title="Mockup: Today">
+  <span class="eyebrow">Mockup · desktop · a normal day</span>
+  <h2>Today / Life at a glance</h2>
+  <div class="mock-outer"><div class="mock" id="m-today"></div></div>
+  <div class="callouts">
+    <div><b>Top strip:</b> your buffs and debuffs, capture box, and one line of facts about yesterday and what's waiting.</div>
+    <div><b>Today:</b> free time and finish time up top; the calendar's dentist appointment already takes its 30 minutes off.</div>
+    <div><b>Areas:</b> where life is going this week. Hours always sit beside points. Garden app has no recent data, so it gets a sentence instead of an empty chart.</div>
+    <div><b>Projects:</b> the long-wanted one, in plain facts. "About 26m a day" is the pace hint the app already works out today.</div>
+    <div><b>Shown with the calendar link on.</b> The dentist line and "calendar refreshed 09:12" only appear once that's turned on (decision 2).</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="s5" data-title="Mockup: coming back">
+  <span class="eyebrow">Mockup · desktop · after four days away</span>
+  <h2>The same screen on a bad week</h2>
+  <p class="lead">This is the moment most ADHD apps lose people: missed days, red overdue piles, empty charts. Here nothing counts the gap.</p>
+  <div class="mock-outer"><div class="mock" id="m-thin"></div></div>
+  <div class="callouts">
+    <div><b>Welcome back</b> shows what you did last time and one small next thing. No "4 days missed".</div>
+    <div><b>Nothing planned</b> shows free time and one Start button, not a blank list.</div>
+    <div><b>Quiet areas</b> show one grey sentence, not zero bars.</div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="s6" data-title="Mockup: project over time">
+  <span class="eyebrow">Mockup · desktop · opened from a project card</span>
+  <h2>Is the long-wanted project moving?</h2>
+  <p class="lead">Your question: epics show today's snapshot, not progress over time. This page draws it. The grey line is the size of the project (it steps up when you add tasks), and the coloured line is what's done. The bars underneath show hours worked each week, so effort is visible even in a week where nothing finished.</p>
+  <div class="toggle"><span>Forecast lines:</span><button type="button" id="fc-off" aria-pressed="true">Off</button><button type="button" id="fc-on" aria-pressed="false">On</button><span class="tag t-disp">disputed</span></div>
+  <div class="mock-outer"><div class="mock" id="m-epic"></div></div>
+  <p class="note">The facts panel and weekly hours are agreed for the first phase. The skeptic wants the two dotted "forecast" lines left out because a line that ends past your due date feels like a grade. The designer wants them. Use the toggle to see both versions.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="s7" data-title="Mockup: area page">
+  <span class="eyebrow">Mockup · desktop · Phase 2 · opened by clicking an area</span>
+  <h2>One area up close: Admin</h2>
+  <p class="lead">Your ask: points per day per area, and how much admin was planned versus not. Planned and unplanned are shown as two stacked parts of the same bar and as two totals, never as a percentage of each other.</p>
+  <div class="mock-outer"><div class="mock" id="m-area"></div></div>
+  <p class="note">Most of this page uses numbers the app already collects. The planned-versus-unplanned bars need one new measure. All three panelists put this page in Phase 2: it answers a weekly question, not a morning one.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="s8" data-title="Calendar">
+  <span class="eyebrow">Your question: calendar sync, separate app, or widget?</span>
+  <h2>Read your own calendar. Never write to it.</h2>
+  <div class="tbl"><table>
+    <tr><th>Option</th><th>What it means</th><th>Verdict</th></tr>
+    <tr><td>Two-way sync</td><td>Reskon edits your Google/Outlook calendar and the other way round (Sunsama, Marvin, Motion, Akiflow)</td><td class="no">No. Users complain of slow refresh, deleted-on-one-side errors, and plans that reshuffle themselves. Heavy to keep working.</td></tr>
+    <tr><td>Separate calendar app</td><td>Reskon gets its own editable calendar</td><td class="no">No. It competes with the calendar you already have, and you'd end up with two.</td></tr>
+    <tr><td>Calendar widget only</td><td>A week strip of planned vs free time, built from what Reskon knows</td><td>Cheap, but blind: it can't see your 10:00 dentist appointment.</td></tr>
+    <tr><td><b>Read-only calendar link + week strip</b></td><td>Paste your calendar's private link once. Appointments appear as grey lines and take their time off "Free". Shows "refreshed 09:12".</td><td class="yes">Recommended. This is the TickTick approach: no sign-in with Google and nothing running in the background.</td></tr>
+  </table></div>
+  <div class="card"><span class="tag t-disp">disputed: timing</span><p>Round 1: the advocate wanted the widget now and the link later, and the skeptic wanted the link only after a month. Round 2: the skeptic switched to link first, and the designer says turn it on in week 2. The advocate now wants to wait a month, because a stale calendar you trust is worse than none. <b>Your call.</b></p></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="s9" data-title="Reminders">
+  <span class="eyebrow">Your question: reminders beyond buffs and debuffs</span>
+  <h2>Few, quiet, and tied to a moment</h2>
+  <p class="lead">The research is consistent: identical repeated pings get tuned out within weeks, and overdue counts feel like shame. Cues tied to a moment, like opening the app or a timer ending, work better.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag t-agree">yes</span>
+      <ul>
+        <li><b>The Today screen is the morning summary.</b> Snoozed tasks waking today, a cleared blocker and stalled work are one line in the top strip.</li>
+        <li><b>Timer line:</b> "Planned time ends in 10 min. Note where you are?" shown on the timer, never a pop-up.</li>
+        <li><b>Phone, later, optional:</b> one notification a day at a time you pick ("Today: 4 lines, 2h 55m planned, 2 tasks wake"). Timer over-run repeats at most twice.</li>
+      </ul></div>
+    <div class="card"><span class="tag t-disp">no</span>
+      <ul>
+        <li>Overdue-count notifications</li>
+        <li>Repeat-until-done nagging</li>
+        <li>Streak nudges ("don't break your chain")</li>
+        <li>Location reminders and a notification centre</li>
+        <li>Anything scheduled on the server</li>
+        <li>"No session logged since 09:40" <span class="note">(the designer wanted it; the skeptic says it's a nag)</span></li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="s10" data-title="Phone widget">
+  <span class="eyebrow">Mockup · Android home screen · Phase 2</span>
+  <h2>See "now" without opening the app</h2>
+  <div class="grid2" style="align-items:center">
+    <div class="phone" aria-label="Phone home screen with a Reskon widget">
+      <div class="aw">
+        <div><div class="lbl">NOW</div><div style="font-weight:600;font-size:15px">Career: review PR 482</div></div>
+        <div class="plus" aria-label="Capture">+</div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font:500 22px var(--f-mono);color:var(--a-accent)">00:25</span><span class="btn">Pause</span></div>
+        <div class="pill" style="align-self:center">Inbox 3</div>
+        <div class="sm" style="grid-column:1/3;border-top:1px solid var(--a-border);padding-top:6px">Free 3h 55m · finish about 14:00 · <span class="dot" style="background:var(--a-epic);width:7px;height:7px"></span> <span class="dot" style="background:var(--a-epic);width:7px;height:7px"></span></div>
+      </div>
+      <div class="icons"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="card">
+      <h3>A 4 × 2 widget</h3>
+      <ul>
+        <li>The task in progress and its timer, with Pause and Start working straight from the widget</li>
+        <li>A big + for capture (nothing saves until you confirm)</li>
+        <li>Inbox count, free time, finish time</li>
+        <li>One small dot per buff or debuff in force</li>
+      </ul>
+      <p class="note">Works offline from the phone's own copy. Users of Structured and Tiimo say the widget is what keeps them on track, and also complain when it fails to load. So it needs a real-phone test. The panel says build it only after the Today screen proves itself.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="s11" data-title="The debate">
+  <span class="eyebrow">How the panel moved</span>
+  <h2>Who changed their mind, and about what</h2>
+  <div class="tbl"><table>
+    <tr><th>Topic</th><th>ADHD advocate</th><th>Skeptic (ordinary user)</th><th>Designer</th></tr>
+    <tr><td>Today screen size</td><td>4 blocks; says the designer's draft is too much for a foggy morning</td><td>5 blocks max; drop blocks, never scroll</td><td>Cut from 8 blocks + 8 tiles to <b>5 blocks</b></td></tr>
+    <tr><td>Areas</td><td>Hide "last session 40 days ago" on the landing screen</td><td>Opt-in, max 6, or it's a shame board</td><td>Rows not tiles, max 6; a sentence instead of empty bars</td></tr>
+    <tr><td>Calendar link</td><td>Moved to "after a month"</td><td>Moved to "first", with safety limits</td><td>Week 2</td></tr>
+    <tr><td>Project chart</td><td>Facts above chart now</td><td>Facts and weekly hours yes; forecast lines no</td><td>Chart later, on the project page only</td></tr>
+    <tr><td>Reminders</td><td>Dropped phone push; keeps one timer line</td><td>No server reminders, ever; one phone summary later</td><td>One timer line, never a pop-up</td></tr>
+    <tr><td>Cuts</td><td colspan="3">All accept the skeptic's list: finish retiring the hidden ceilings screens, merge the Day screen into Today, seed fewer dashboards, ship or delete the half-built features, trim the 12 chart types.</td></tr>
+  </table></div>
+  <p class="note">Strongest point of the meeting (skeptic): every chart and "on track" line only exists if you keep logging time. So the Start button on the Today screen matters more than any chart.</p>
+</section>
+
+<!-- 11b -->
+<section class="slide" id="s-journal" data-title="Round 3: your journal">
+  <span class="eyebrow">Round 3 · the panel read your anonymised notes</span>
+  <h2>What your journal changed</h2>
+  <p class="lead">About 250 notes, summarised and anonymised. The panel treated them as one strong voice, not research. Three patterns showed up in every batch: big pushes followed by crash days, sleep drifting later, and hyperfocus or escape running past any stop. Sleep and the evening were the biggest thing missing from the plan.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag t-agree">all three agree</span>
+      <ul>
+        <li><b>"Day ends at" line:</b> a stop point you set, drawn as the end of the day strip. Not a bedtime goal, and it never says "late".</li>
+        <li><b>One-tap "Rest / Low day" mark:</b> a blank day becomes a choice instead of silence. It earns no points and shows as a hollow grey mark.</li>
+        <li><b>Work without a task counts:</b> "worked, no task" so a real day doesn't look empty.</li>
+        <li>Confirmed: the short Today screen, "Left off at", Yesterday and Welcome back, no scores, and quiet areas as a grey sentence.</li>
+      </ul></div>
+    <div class="card"><span class="tag t-disp">still split</span>
+      <ul>
+        <li><b>Evening "What I did" view:</b> the advocate and designer want it in Phase 1. The skeptic says link Yesterday to the journal instead.</li>
+        <li><b>Reminders:</b> your notes asked for break and wind-down prompts but also said nagging made you angry. The advocate and designer: opt-in, off by default, each fires once. The skeptic: nothing beyond the agreed timer line.</li>
+        <li><b>Low-energy mode:</b> the designer wants Today to offer a short list when a sleep or unwell debuff is on. The advocate says Phase 2. The skeptic says cut it.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 11c -->
+<section class="slide" id="s-evening" data-title="Mockup: evening">
+  <span class="eyebrow">Mockup · desktop · after "day ends at"</span>
+  <h2>The evening: what you did, and tomorrow</h2>
+  <div class="mock-outer"><div class="mock" id="m-evening"></div></div>
+  <div class="callouts">
+    <div><b>What I did</b> is built from sessions and closed tasks. It's proof of effort, not a score, with one editable line each.</div>
+    <div><b>Not finished</b> is grey and says "carry to tomorrow", never "missed".</div>
+    <div><b>Tomorrow</b> offers up to 3 lines, because plans made while tired fail when they're long. Skipping is fine.</div>
+    <div>Working past the end time is never mentioned.</div>
+  </div>
+</section>
+
+<!-- 11d -->
+<section class="slide" id="s-lowday" data-title="Mockup: low day">
+  <span class="eyebrow">Mockup · desktop · a poor-sleep day · disputed</span>
+  <h2>A low-energy day: the short list</h2>
+  <div class="mock-outer"><div class="mock" id="m-low"></div></div>
+  <div class="callouts">
+    <div><b>Offered, never forced:</b> one tap shows the full Today again.</div>
+    <div><b>Up to 3 lines</b> come from a "Minimum day" list you write in advance. The app chooses nothing for you.</div>
+    <div><b>No finish time, no points, no projects.</b> Areas show only what happened today: "Nothing logged yet. That is fine."</div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="s12" data-title="The plan">
+  <span class="eyebrow">Proposed order · S = days, M = 1–2 weeks</span>
+  <h2>Three phases, one in and one out</h2>
+  <div class="grid3">
+    <div class="card"><span class="tag t-ph">Phase 1 · the glance</span>
+      <ul>
+        <li>Today screen replaces Home and merges in the Day screen <span class="note">M</span></li>
+        <li>Finish time + Now strip + "Left off at" <span class="note">S</span></li>
+        <li>Area rows with 14-day strips <span class="note">S–M</span></li>
+        <li>Project card facts + "Show on Today" <span class="note">S</span></li>
+        <li>Yesterday / Welcome back line, thin-data states <span class="note">S</span></li>
+        <li>Week-ahead strip <span class="note">S</span></li>
+        <li><b>New from your journal:</b> "Day ends at" line, one-tap Rest/Low mark, "worked, no task" <span class="note">S</span></li>
+        <li>The cuts <span class="note">S–M</span></li>
+      </ul></div>
+    <div class="card"><span class="tag t-ph">Phase 2 · depth</span>
+      <ul>
+        <li>Read-only calendar link <span class="note">M</span> (timing is your call)</li>
+        <li>Area page with planned vs unplanned <span class="note">M</span></li>
+        <li>Project-over-time chart <span class="note">M</span></li>
+        <li>Timer line; optional phone morning summary <span class="note">S–M</span></li>
+        <li>Android home-screen widget <span class="note">M</span></li>
+      </ul></div>
+    <div class="card"><span class="tag t-ph">Later, only if used</span>
+      <ul>
+        <li>Weekly facts review (a checklist screen)</li>
+        <li>Two-way calendar: only if the read-only link is used daily for a month</li>
+        <li>"Stuck?" help on a task</li>
+      </ul>
+      <span class="tag t-disp" style="margin-top:6px">never</span>
+      <ul><li>Streaks, scores, levels, grades</li><li>Work-vs-rest balance or ratios</li><li>Red/amber/green "health" labels</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="s13" data-title="Decisions for you">
+  <span class="eyebrow">Needs the CEO</span>
+  <h2>Five decisions</h2>
+  <div class="tbl"><table>
+    <tr><th>#</th><th>Decision</th><th>What the panel said</th><th>Moderator's suggestion</th></tr>
+    <tr><td>1</td><td>Start Phase 1: Today screen replaces Home, Day screen merged in</td><td><span class="yes">All three agree</span></td><td>Yes</td></tr>
+    <tr><td>2</td><td>When to add the read-only calendar link</td><td><span class="no">Split three ways:</span> skeptic says first, designer says week 2, advocate says after a month</td><td>Week 2. You're the only user, and the dentist problem is real.</td></tr>
+    <tr><td>3</td><td>Which areas appear on the Today screen</td><td><span class="no">Split:</span> skeptic says only ones you pick (max 6); designer says all in your order, max 6, then "+N more"; advocate says hide quiet ones</td><td>You pick which (max 6). Quiet ones show one grey sentence.</td></tr>
+    <tr><td>4</td><td>Forecast lines on the project chart</td><td><span class="no">Split:</span> skeptic says cut them (they feel like a grade), designer says keep them</td><td>A switch, off by default</td></tr>
+    <tr><td>5</td><td>The cuts (hidden ceilings screens, extra seeded dashboards, half-built features, rarely used chart types)</td><td><span class="yes">All three accept</span> the list</td><td>Go through them one by one. Some may matter to you.</td></tr>
+  </table></div>
+  <p class="note">Your answers (27 Nov): 1 yes, 2 week 2, 3 you pick (max 6), 4 a switch, off by default. Cuts: one by one, later. Three new questions from round 3 (evening view, reminders, low-energy mode) are on the "Round 3" slide.</p>
+</section>
+
+<!-- 14 -->
+<section class="slide" id="s14" data-title="Sources">
+  <span class="eyebrow">Saved for later</span>
+  <h2>What the panel read</h2>
+  <div class="grid2">
+    <div class="card"><h3>ADHD: 29 notes</h3><ul>
+      <li>Time blindness: CHADD, Understood, ADD.org, ADDitude, Wondermind</li>
+      <li>Working memory and object permanence; executive function</li>
+      <li>Shame and invisible effort, incl. a 2025 study of 121 adults</li>
+      <li>ADHD at work; reminders; app abandonment (first-person blogs, Hacker News)</li></ul>
+      <p class="note">Reddit refused automated reading, so first-person voices come from blogs, ADDitude reader comments and Hacker News. Quotes were extracted by a tool; check against the page before quoting publicly.</p></div>
+    <div class="card"><h3>Rival apps: 23 notes</h3><ul>
+      <li>Calendar: Sunsama, TickTick, Marvin, Motion, Akiflow</li>
+      <li>Progress: Linear, Jira burn-up, ClickUp Goals, Monday, Shortcut</li>
+      <li>Glance screens: Llama Life, Tiimo, Structured, Things, widgets</li>
+      <li>Reminders: Due, Routinery; why people abandon apps; Todoist Karma</li></ul>
+      <p class="note">Most claims about ADHD are vendor marketing. The panel copied mechanisms, not claims.</p></div>
+  </div>
+  <p class="note">Everything is in the project's research folder: the source notes, the six debate papers (three opening positions, three rebuttals), a code check, and this presentation.</p>
+</section>
+
+</div>
+
+<nav class="nav" aria-label="Slides">
+  <button type="button" id="prev">← Back</button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count"></span>
+  <button type="button" id="next">Next →</button>
+</nav>
+
+<script>
+(function(){
+const A={career:'var(--c-career)',admin:'var(--c-admin)',garden:'var(--c-garden)',health:'var(--c-health)',learn:'var(--c-learn)',rest:'var(--c-rest)'};
+const chrome=(crumb,body)=>`<div class="app"><div class="app-top"><span class="brand">Reskon</span><span class="crumb">${crumb}</span></div><div class="rail"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>${body}</div>`;
+const bars=(arr,col,max,h=24)=>`<div class="bars" style="height:${h}px">${arr.map((v,i)=>`<i class="${i===arr.length-1?'today':''}" style="height:${Math.max(2,Math.round(v/max*h))}px;background:${v?col:'var(--a-border)'}"></i>`).join('')}</div>`;
+const line=(done,title,tags,amt,play)=>`<div class="line"><span class="box ${done?'done':''}"></span><span>${title}${tags||''}</span><span class="sm">${amt}</span><span class="play">${play?'▶':''}</span></div>`;
+const week=(days)=>`<div class="week">${days.map(d=>`<div class="wd ${d.t?'today':''}"><b>${d.n}</b><div class="wbar">${d.av?`<b style="width:${Math.min(100,d.p/d.av*100)}%"></b><s style="left:calc(${Math.min(98,100)}% - 2px)"></s>`:''}</div><span class="sm">${d.l}</span><span>${'<span class="dot" style="background:var(--a-muted);width:5px;height:5px"></span> '.repeat(d.e||0)}</span></div>`).join('')}</div>`;
+
+/* ---------- Today, normal day ---------- */
+const areaRows=[
+ ['Career',A.career,'40m',[2,3,4,3,0,0,3,0,0,2,3,0,3.75,0.67],'9h 25m · 115 pts · 7 open'],
+ ['Admin',A.admin,'0m',[0.5,0,1,0,0,0,0.5,0,0.7,0,1,0,0,0],'1h · 10 pts · 12 open'],
+ ['Garden app',A.garden,'—',null,'Last session 19 days ago · 3 open'],
+ ['Health',A.health,'0m',[0.5,0,0.4,0.4,1,1,0.3,0.5,0,0.4,0.6,0.8,0,0],'1h 50m · 20 pts · 2 open'],
+ ['Learning',A.learn,'45m',[0.5,1,0,0.8,0,0,0.7,0.5,1,0,0.6,0,0,0.75],'1h 20m · 18 pts · 4 open'],
+ ['Rest',A.rest,'0m',[1,1.5,1,2,3,3,1,1.5,2,1.2,1.5,3,2.5,0],'8h 10m · 33 pts']];
+const areaBlock=(rows,more)=>`<div class="blk" style="grid-column:6/13;grid-row:2/8"><div class="blk-h"><b>Areas this week</b><span class="sm">last 14 days · your order</span></div>${rows.map(r=>`<div class="arow"><span class="nm"><span class="dot" style="background:${r[1]}"></span>${r[0]}</span><span class="sm">${r[2]}</span>${r[3]?bars(r[3],r[1],5):`<span class="sm" style="font-style:italic">not enough sessions for a chart</span>`}<span style="font-size:12.5px">${r[4]}</span></div>`).join('')}<span class="sm" style="margin-top:auto">${more}</span></div>`;
+
+const today=chrome('Today',`<div class="canvas" style="grid-template-columns:repeat(12,1fr);grid-template-rows:62px repeat(11,1fr)">
+ <div class="blk" style="grid-column:1/13;grid-row:1;flex-direction:column;gap:4px;padding:7px 12px">
+  <div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px">Fri 27 Nov</b><span class="chip debuff">Poor sleep · day 2</span><span class="chip debuff">Sore back · day 1</span><span class="capture">Capture a line… Ctrl+K</span><span class="pill">Inbox 3</span></div>
+  <div class="sm">Yesterday: 6h 15m, 78 pts, 4 tasks closed, including 2h 30m rest ·Waking today: 2 snoozed · Blocker cleared: buy soil · 3 tasks in Doing 9+ days</div>
+ </div>
+ <div class="blk" style="grid-column:1/6;grid-row:2/10">
+  <div class="blk-h"><b>Today</b><span style="text-align:right"><b style="font-size:16px">Free 3h 55m</b><br><span class="sm">At this plan you finish about 14:00</span></span></div>
+  ${line(1,'Standup','<span class="calTag">Calendar 09:30</span>','15m / 15m')}
+  ${line(0,'Career: review pull request 482','','25m / 1h',1)}
+  ${line(0,'Dentist','<span class="calTag">Calendar 12:30</span>','30m')}
+  ${line(0,'Admin: renew car insurance','','0 / 30m',1)}
+  ${line(0,'Garden app: sketch bed layout','<span class="first">first step</span>','0 / 45m',1)}
+  <span class="sm">+1 more · Health: 20 min walk</span>
+  <div class="ribbon" title="07:00 to 23:00">
+   <span style="left:15.6%;width:1.6%;background:var(--c-career)"></span>
+   <span style="left:6%;width:4.7%;background:var(--c-learn)"></span>
+   <span style="left:24%;width:2.6%;background:var(--c-career)"></span>
+   <span style="left:27.1%;width:6.8%;border:1px dashed var(--a-muted)"></span>
+   <span style="left:34.4%;width:3.1%;background:var(--a-subtle);opacity:.6"></span>
+   <span style="left:37.5%;width:6.8%;border:1px dashed var(--a-muted)"></span>
+   <span style="left:27.1%;width:2px;background:var(--a-fg)"></span>
+  </div>
+  <div class="sm" style="display:flex;justify-content:space-between"><span>07:00</span><span>Logged 1h 25m · Still planned 2h 10m · Calendar 45m</span><span>23:00</span></div>
+  <div class="now" style="margin-top:auto"><span class="sm">NOW · planned 1h</span><span class="tm">00:25:10</span><b>Career: review pull request 482</b><span style="display:flex;gap:6px"><span class="btn">Pause</span><span class="btn">Stop</span></span><span class="sm" style="grid-column:1/3">Left off: checked the migration, still need the tests</span></div>
+  <div class="sm" style="display:flex;justify-content:space-between"><span>Bring forward 2</span><span>Open Day Planner →</span></div>
+ </div>
+ ${areaBlock(areaRows,'+2 more (Home, Social) · Planned and unplanned by area →')}
+ <div class="blk" style="grid-column:6/13;grid-row:8/13"><div class="blk-h"><b>Long-wanted projects</b><span class="sm">epics you ticked "Show on Today"</span></div>
+  <div class="proj"><div><b><span class="dot" style="background:var(--c-garden)"></span> Garden app</b> <span class="sm">· started 14 Oct, 44 days ago</span></div><div class="sm" style="text-align:right">hours per week</div>
+   <div style="font-size:12.5px">3 of 9 tasks done · 11h logged of 40h estimated<br>Due 31 Jan, 65 days left: about 26m a day finishes it<br><span class="sm">Last 4 weeks: 4h logged, all in the week of 4 Nov · last session 19 days ago</span></div>
+   ${bars([2,3.5,1.5,4,0,0,0],'var(--c-garden)',4,44)}</div>
+  <div class="proj" style="grid-template-columns:1fr auto;align-items:center"><div><b><span class="dot" style="background:var(--c-admin)"></span> Tax archive</b> <span class="sm">· not started · added 62 days ago</span><br><span style="font-size:12.5px">Smallest first step: Scan 2024 receipts (30m)</span></div><span class="btn pri">Plan it today</span></div>
+ </div>
+ <div class="blk" style="grid-column:1/6;grid-row:10/13"><div class="blk-h"><b>Week ahead</b><span class="sm">planned vs your available hours · calendar refreshed 09:12</span></div>
+  ${week([{n:'Mon 23',p:6,av:8,l:'6h of 8h',e:1},{n:'Tue 24',p:7,av:8,l:'7h of 8h',e:2},{n:'Wed 25',p:3,av:8,l:'3h of 8h'},{n:'Thu 26',p:9,av:8,l:'9h of 8h · 1h over',e:1},{n:'Fri 27',p:2.9,av:8,l:'2h 55m of 8h',e:2,t:1},{n:'Sat 28',p:0,av:0,l:'day off'},{n:'Sun 29',p:0,av:2,l:'0 of 2h',e:1}])}
+ </div>
+</div>`);
+
+/* ---------- Today, thin data ---------- */
+const thinRows=[
+ ['Career',A.career,'—',null,'Last session 4 days ago · 3 sessions this month'],
+ ['Admin',A.admin,'—',null,'Last session 4 days ago · 12 open'],
+ ['Garden app',A.garden,'—',null,'Last session 23 days ago · 3 open'],
+ ['Health',A.health,'—',null,'Last session 6 days ago']];
+const thin=chrome('Today',`<div class="canvas" style="grid-template-columns:repeat(12,1fr);grid-template-rows:62px repeat(11,1fr)">
+ <div class="blk" style="grid-column:1/13;grid-row:1;gap:4px;padding:7px 12px">
+  <div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px">Tue 1 Dec</b><span class="chip debuff">Low energy · day 1</span><span class="capture">Capture a line… Ctrl+K</span><span class="pill">Inbox 7</span></div>
+  <div class="sm">Welcome back. Last time (Fri 27 Nov): 3h 10m on Career, 2 tasks closed. One small next thing: Reply to landlord.</div>
+ </div>
+ <div class="blk" style="grid-column:1/6;grid-row:2/10">
+  <div class="blk-h"><b>Today</b><span style="text-align:right"><b style="font-size:16px">Free 8h</b><br><span class="sm">Nothing planned yet</span></span></div>
+  <div style="flex:1;display:grid;place-items:center;text-align:center;color:var(--a-muted)"><div>No lines for today.<br><span class="sm">Bring forward 2 from Friday · or add one line</span><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><span class="btn">Bring forward 2</span><span class="btn">Add a line</span></div></div></div>
+  <div class="now"><span class="sm">ONE SMALL THING · about 15m</span><span class="btn pri" style="font-size:14px;padding:7px 16px">Start</span><b>Reply to landlord</b><span></span></div>
+ </div>
+ ${areaBlock(thinRows,'')}
+ <div class="blk" style="grid-column:6/13;grid-row:8/13"><div class="blk-h"><b>Long-wanted projects</b></div>
+  <div class="proj" style="grid-template-columns:1fr"><div><b><span class="dot" style="background:var(--c-garden)"></span> Garden app</b> <span class="sm">· started 14 Oct, 48 days ago</span></div><div style="font-size:12.5px">3 of 9 tasks done · 11h logged of 40h · due 31 Jan, 61 days left<br><span class="sm">Last session 23 days ago · next step: Sketch bed layout (45m)</span></div></div>
+ </div>
+ <div class="blk" style="grid-column:1/6;grid-row:10/13"><div class="blk-h"><b>Week ahead</b><span class="sm">calendar refreshed 08:55</span></div>
+  ${week([{n:'Mon 30',p:0,av:8,l:'0 of 8h'},{n:'Tue 1',p:0,av:8,l:'0 of 8h',t:1,e:1},{n:'Wed 2',p:0,av:8,l:'0 of 8h'},{n:'Thu 3',p:0,av:8,l:'0 of 8h',e:1},{n:'Fri 4',p:0,av:8,l:'0 of 8h'},{n:'Sat 5',p:0,av:0,l:'day off'},{n:'Sun 6',p:0,av:2,l:'0 of 2h'}])}
+ </div>
+</div>`);
+
+/* ---------- Epic chart ---------- */
+function epicSVG(forecast){
+ const W=820,H=360,L=48,R=20,T=20,B=40;
+ const d0=Date.UTC(2026,9,7), d1=Date.UTC(2026,1+12,10); // 7 Oct .. 10 Feb 2027
+ const x=t=>L+(t-d0)/(d1-d0)*(W-L-R), y=v=>T+(1-v/10)*(H-T-B);
+ const D=(m,d)=>Date.UTC(m>11?2027:2026,m%12,d);
+ const scope=[[D(9,14),7],[D(10,2),8],[D(10,20),9],[D(10,27),9]];
+ const done=[[D(9,14),0],[D(9,28),1],[D(10,2),2],[D(10,8),3],[D(10,27),3]];
+ const step=(pts)=>pts.map((p,i)=>i?`H${x(p[0]).toFixed(1)}V${y(p[1]).toFixed(1)}`:`M${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+ let g='';
+ for(let v=0;v<=10;v+=2) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--a-border)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--a-muted)">${v}</text>`;
+ const ticks=[[9,14,'14 Oct'],[10,1,'1 Nov'],[10,15,'15 Nov'],[11,1,'1 Dec'],[11,15,'15 Dec'],[12,1,'1 Jan'],[12,15,'15 Jan'],[13,1,'1 Feb']];
+ ticks.forEach(t=>{g+=`<text x="${x(D(t[0],t[1]))}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="var(--a-muted)">${t[2]}</text>`});
+ const today=x(D(10,27)), due=x(D(12,31));
+ g+=`<line x1="${today}" x2="${today}" y1="${T}" y2="${H-B}" stroke="var(--a-fg)" stroke-width="1"/><text x="${today+4}" y="${T+10}" font-size="11" fill="var(--a-fg)">Today</text>`;
+ g+=`<line x1="${due}" x2="${due}" y1="${T}" y2="${H-B}" stroke="var(--a-accent)" stroke-dasharray="3 3"/><text x="${due-4}" y="${T+10}" text-anchor="end" font-size="11" fill="var(--a-accent)">Due 31 Jan</text>`;
+ g+=`<path d="${step(scope)}H${due}" fill="none" stroke="var(--a-muted)" stroke-width="2"/><text x="${x(D(10,20))+6}" y="${y(9)-6}" font-size="11" fill="var(--a-muted)">Scope: 9 tasks (was 7)</text>`;
+ g+=`<path d="${step(done)}" fill="none" stroke="var(--c-garden)" stroke-width="2.5"/>`;
+ done.slice(1,4).forEach(p=>g+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="var(--c-garden)"/>`);
+ g+=`<text x="${x(D(10,8))-4}" y="${y(3)-8}" text-anchor="end" font-size="11" fill="var(--c-garden)">Done: 3</text>`;
+ if(forecast){
+  g+=`<line x1="${today}" y1="${y(3)}" x2="${due}" y2="${y(9)}" stroke="var(--a-accent)" stroke-width="1.5" stroke-dasharray="2 4"/><text x="${due-6}" y="${y(9)+16}" text-anchor="end" font-size="11" fill="var(--a-accent)">steady pace to due date</text>`;
+  const end=x(D(13,8)); g+=`<line x1="${today}" y1="${y(3)}" x2="${end}" y2="${y(4.5)}" stroke="var(--a-subtle)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${end-4}" y="${y(4.5)+16}" text-anchor="end" font-size="11" fill="var(--a-subtle)">at last 4 weeks' pace</text>`;
+ }
+ // weekly hours strip
+ const wk=[2,3.5,1.5,4,0,0,0];
+ let s='';wk.forEach((h,i)=>{const t=D(9,14)+i*7*864e5;const bx=x(t);s+=`<rect x="${bx}" y="${60-h*12}" width="${(x(t+6*864e5)-bx).toFixed(1)}" height="${h*12}" rx="2" fill="${h?'var(--c-garden)':'var(--a-border)'}" opacity=".8"/>`;});
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Garden app tasks done and scope over time">${g}</svg>
+ <div class="sm" style="margin:4px 0 2px ${L}px">Hours logged each week</div>
+ <svg width="${W}" height="64" viewBox="0 0 ${W} 64" role="img" aria-label="Weekly hours"><line x1="${L}" x2="${W-R}" y1="60.5" y2="60.5" stroke="var(--a-border)"/>${s}<text x="${x(D(10,18))}" y="44" font-size="11" fill="var(--a-muted)">0h since 8 Nov</text></svg>`;
+}
+const epic=f=>chrome('Garden app · project over time',`<div class="canvas" style="grid-template-columns:1fr 290px">
+ <div class="blk"><div class="blk-h"><b><span class="dot" style="background:var(--c-garden)"></span> Garden app</b><span class="sm">Tasks | Hours estimated</span></div>${epicSVG(f)}</div>
+ <div class="blk" style="gap:9px;font-size:13px"><b>Facts</b>
+  <span>Started 14 Oct (first session)</span><span>44 days since starting</span><span>Due 31 Jan, 65 days left</span><span>3 of 9 tasks done; scope grew from 7 to 9</span><span>11h logged, 40h estimated</span><span>Last 4 weeks: 4h logged</span><span>About 26m a day finishes by 31 Jan</span><span>Last session 19 days ago</span>
+  <span class="sm">Left off: picked soil type, need bed size</span>
+  <span class="btn pri" style="margin-top:auto;text-align:center;padding:8px">Plan first step: Sketch bed layout (45m)</span></div>
+</div>`);
+
+/* ---------- Area page ---------- */
+function barChart(vals,col,label,max,w,h,stack){
+ const L=34,B=22,bw=(w-L-6)/vals.length; let g='';
+ for(let v=0;v<=max;v+=max/4) {const yy=h-B-(v/max)*(h-B-8);g+=`<line x1="${L}" x2="${w}" y1="${yy}" y2="${yy}" stroke="var(--a-border)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--a-muted)">${+v.toFixed(1)}</text>`;}
+ vals.forEach((v,i)=>{const a=Array.isArray(v)?v:[v,0];let base=h-B;a.forEach((p,j)=>{const ph=p/max*(h-B-8);if(p)g+=`<rect x="${L+i*bw+2}" y="${base-ph}" width="${bw-4}" height="${ph}" rx="2" fill="${j?'none':col}" stroke="${col}" ${j?'stroke-dasharray="3 2"':''}/>`;base-=ph;});
+  if(i%2===0)g+=`<text x="${L+i*bw+bw/2}" y="${h-6}" text-anchor="middle" font-size="10" fill="var(--a-muted)">${['14','15','16','17','18','19','20','21','22','23','24','25','26','27'][i]}</text>`;});
+ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${g}</svg>`;
+}
+const pts=[6,0,9,4,0,0,0,7,3,11,0,8,0,0], hrs=[0.5,0,0.8,0.4,0,0,0,0.6,0.3,1,0,0.7,0,0];
+const pu=[[0.5,0],[0,0],[0.3,0.5],[0,0.4],[0,0],[0,0],[0,0],[0.6,0],[0,0.3],[0.5,0.5],[0,0],[0.7,0],[0,0],[0,0]];
+const area=chrome('Areas › Admin',`<div class="canvas" style="grid-template-columns:repeat(12,1fr);grid-template-rows:44px repeat(11,1fr)">
+ <div class="blk" style="grid-column:1/13;grid-row:1;flex-direction:row;align-items:center;gap:12px"><b style="font-size:15px"><span class="dot" style="background:var(--c-admin)"></span> Admin</b><span class="sm">Last 14 days</span><span style="margin-left:auto;display:flex;gap:4px"><span class="btn">7 days</span><span class="btn pri">14 days</span><span class="btn">30 days</span></span><span class="sm">← Back to Today</span></div>
+ <div class="blk" style="grid-column:1/7;grid-row:2/7"><div class="blk-h"><b>Points per day</b><span class="sm">total 48 pts</span></div>${barChart(pts,'var(--c-admin)','Admin points per day',12,560,210)}</div>
+ <div class="blk" style="grid-column:7/13;grid-row:2/7"><div class="blk-h"><b>Hours per day</b><span class="sm">total 4h 18m</span></div>${barChart(hrs,'var(--c-admin)','Admin hours per day',1.2,560,210)}</div>
+ <div class="blk" style="grid-column:1/7;grid-row:7/13"><div class="blk-h"><b>Planned and unplanned hours</b><span class="sm">filled = on a plan line · outline = not planned</span></div>${barChart(pu,'var(--c-admin)','Planned and unplanned admin hours per day',1.2,560,200)}<div style="display:flex;gap:18px;font-size:13px"><span><span class="dot" style="background:var(--c-admin)"></span> Planned and logged: 2h 36m</span><span><span class="dot" style="border:1px dashed var(--c-admin)"></span> Logged, not planned: 1h 42m</span></div></div>
+ <div class="blk" style="grid-column:7/13;grid-row:7/10"><b>Projects in Admin</b><div class="proj" style="grid-template-columns:1fr auto;align-items:center"><div><b>Tax archive</b> <span class="sm">· not started · added 62 days ago</span><br><span style="font-size:12.5px">Smallest first step: Scan 2024 receipts (30m)</span></div><span class="btn pri">Plan it today</span></div></div>
+ <div class="blk" style="grid-column:7/13;grid-row:10/13"><b>Open work</b><span style="font-size:12.5px">Renew car insurance · To do · estimate 30m</span><span style="font-size:12.5px">Cancel old gym membership · Doing 9 days</span><span style="font-size:12.5px">Book boiler service · Waiting 4 days</span><span class="sm">+9 more → open the board for Admin</span></div>
+</div>`);
+
+/* ---------- Evening ---------- */
+const did=(t,col,area,len,txt,closed)=>`<div class="line" style="grid-template-columns:44px 1fr auto"><span class="sm">${t}</span><span><span class="dot" style="background:${col}"></span> ${area}, ${len}: ${txt}</span><span class="sm">${closed?'closed':''}</span></div>`;
+const evening=chrome('Today · evening',`<div class="canvas" style="grid-template-columns:repeat(12,1fr);grid-template-rows:62px repeat(11,1fr)">
+ <div class="blk" style="grid-column:1/13;grid-row:1;gap:4px;padding:7px 12px">
+  <div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px">Fri 27 Nov · 22:40</b><span class="chip debuff">Poor sleep · day 2</span><span class="btn">Mark today</span><span class="capture">Capture a line… Ctrl+K</span><span class="pill">Inbox 3</span></div>
+  <div class="sm">Day ended 22:30. What I did is ready. Tomorrow is below.</div>
+ </div>
+ <div class="blk" style="grid-column:1/6;grid-row:2/10">
+  <div class="blk-h"><b>Today <span class="sm" style="font-weight:400">· Plan | <u>What I did</u></span></b><span class="sm">Fri 27 Nov: 5h 20m, 61 pts, 2 tasks closed</span></div>
+  ${did('09:30',A.career,'Career','15m','Standup')}
+  ${did('10:55',A.career,'Career','1h 25m','Reviewed pull request 482',1)}
+  ${did('13:10',A.admin,'Admin','40m','Car insurance renewed',1)}
+  ${did('15:00',A.health,'Health','20m','Walk')}
+  ${did('17:30',A.rest,'Rest','1h 30m','Nap and music')}
+  ${did('20:15',A.garden,'Garden app','1h 10m','Sketched bed layout')}
+  <div class="sm" style="margin-top:6px">Not finished today: 1 line · <span class="btn">Carry to tomorrow</span> <span class="btn">Choose</span></div>
+  <div class="now" style="margin-top:auto;grid-template-columns:1fr"><span class="sm">WHERE I LEFT OFF · Garden app</span><span style="border:1px solid var(--a-border);border-radius:6px;padding:6px 8px;background:var(--a-bg)">picked soil type, need bed size</span></div>
+ </div>
+ ${areaBlock(areaRows,'')}
+ <div class="blk" style="grid-column:6/13;grid-row:8/13"><div class="blk-h"><b>Long-wanted projects</b></div>
+  <div class="proj" style="grid-template-columns:1fr"><div><b><span class="dot" style="background:var(--c-garden)"></span> Garden app</b> <span class="sm">· started 14 Oct, 44 days ago</span></div><div style="font-size:12.5px">3 of 9 tasks done · 12h 10m logged of 40h · today 1h 10m<br><span class="sm">Due 31 Jan, 65 days left: about 25m a day finishes it</span></div></div>
+ </div>
+ <div class="blk" style="grid-column:1/6;grid-row:10/13"><div class="blk-h"><b>Tomorrow · Sat 28 Nov</b><span class="sm">Available 5h · 10:00 Dentist</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1"><div class="wd" style="justify-content:center">Garden app: measure beds</div><div class="wd" style="justify-content:center;color:var(--a-subtle)">+ pick a line</div><div class="wd" style="justify-content:center;color:var(--a-subtle)">+ pick a line</div></div>
+  <span class="sm">Or skip: Today will offer Bring forward in the morning.</span>
+ </div>
+</div>`);
+
+/* ---------- Low day ---------- */
+const big=(t,m)=>`<div style="display:flex;align-items:center;gap:12px;border:1px solid var(--a-border);border-radius:8px;padding:14px 14px;font-size:16px"><span class="box" style="width:18px;height:18px"></span><b style="font-weight:500;flex:1">${t}</b><span class="sm">${m}</span><span class="play">▶</span></div>`;
+const low=chrome('Today · short list',`<div class="canvas" style="grid-template-columns:repeat(12,1fr);grid-template-rows:62px repeat(11,1fr)">
+ <div class="blk" style="grid-column:1/13;grid-row:1;gap:4px;padding:7px 12px">
+  <div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px">Sat 28 Nov</b><span class="chip debuff">Poor sleep · day 3</span><span class="chip">Low day (tired)</span><span class="capture">Capture a line… Ctrl+K</span><span class="pill">Inbox 3</span></div>
+  <div class="sm">Short list for today. Full Today: <u>Show</u></div>
+ </div>
+ <div class="blk" style="grid-column:1/9;grid-row:2/10;gap:10px">
+  <div class="blk-h"><b style="font-size:16px">Today, short list</b><b>Free 5h</b></div>
+  ${big('Eat a proper lunch','')}${big('Walk, 20 minutes','20m')}${big('Reply to landlord','15m')}
+  <div class="now" style="margin-top:auto"><span class="sm">NEXT · from your Minimum day list</span><span class="btn pri" style="font-size:14px;padding:7px 16px">Start</span><b>Eat a proper lunch</b><span></span></div>
+  <div class="sm" style="display:flex;justify-content:space-between"><span>Swap a line</span><span>Add one thing</span></div>
+ </div>
+ <div class="blk" style="grid-column:9/13;grid-row:2/7"><b>Today so far</b><div style="flex:1;display:grid;place-items:center;color:var(--a-muted);text-align:center">Nothing logged yet.<br>That is fine.</div></div>
+ <div class="blk" style="grid-column:9/13;grid-row:7/9;justify-content:center"><span class="sm">Projects (2) are put away today. <u>Show</u></span></div>
+ <div class="blk" style="grid-column:1/9;grid-row:10/13"><div class="blk-h"><b>Week</b><span class="sm">hollow = rest or low day you marked</span></div>
+  ${week([{n:'Mon 23',p:6,av:8,l:'6h of 8h'},{n:'Tue 24',p:7,av:8,l:'7h of 8h'},{n:'Wed 25',p:3,av:8,l:'3h of 8h'},{n:'Thu 26',p:9,av:8,l:'9h of 8h'},{n:'Fri 27',p:5.3,av:8,l:'5h 20m'},{n:'Sat 28',p:0,av:5,l:'○ low day',t:1,e:1},{n:'Sun 29',p:0,av:2,l:'0 of 2h'}])}
+ </div>
+</div>`);
+
+/* ---------- render + scale ---------- */
+const set=(id,html)=>{document.getElementById(id).innerHTML=html};
+set('m-today',today);set('m-thin',thin);set('m-epic',epic(false));set('m-area',area);set('m-evening',evening);set('m-low',low);
+function fit(){document.querySelectorAll('.mock').forEach(m=>{const o=m.parentElement;const s=Math.min(1,o.clientWidth/1200);m.style.transform=`scale(${s})`;o.style.height=(m.scrollHeight*s)+'px';});}
+const fOn=document.getElementById('fc-on'),fOff=document.getElementById('fc-off');
+const fc=v=>{set('m-epic',epic(v));fOn.setAttribute('aria-pressed',v);fOff.setAttribute('aria-pressed',!v);fit();};
+fOn.onclick=()=>fc(true);fOff.onclick=()=>fc(false);
+
+/* ---------- deck nav ---------- */
+const slides=[...document.querySelectorAll('.slide')],dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.title=s.dataset.title;b.setAttribute('aria-label','Slide '+(i+1)+': '+s.dataset.title);b.onclick=()=>go(i);dots.appendChild(b);});
+let cur=0;
+function go(i,noHash){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('on',j===cur));[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===cur));
+ document.getElementById('count').textContent=(cur+1)+' / '+slides.length;document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===slides.length-1;
+ if(!noHash) try{history.replaceState(null,'','#'+slides[cur].id)}catch(e){location.hash=slides[cur].id}
+ window.scrollTo(0,0);requestAnimationFrame(fit);}
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);});
+const fromHash=()=>{const k=slides.findIndex(s=>'#'+s.id===location.hash);go(k<0?0:k,true)};
+window.addEventListener('hashchange',fromHash);window.addEventListener('resize',fit);
+fromHash();
+})();
+</script>

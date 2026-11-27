@@ -26,6 +26,26 @@ Everything here is something the review and fix round (branch `phase-2`) did **n
 
 Where a choice is recorded, it is in [`decisions.md`](decisions.md) (the "Open questions" part). This file is the to-do list; that file is the reasoning.
 
+## ADHD panel: the Today screen (Phase 1) — **Decided (owner, 2026-11-27), not started**
+
+A research round and a three-way debate (ADHD advocate, ordinary-user skeptic, competitor-app designer) looked at how Reskon can carry more of the ADHD load. Everything is in [`docs/research/`](research/README.md); start with its README. The owner's answers are in [`decisions.md`](decisions.md) ("ADHD panel decisions") and `docs/research/debate/07-owner-decisions.md`. The mockups are in `docs/research/debate/reskon-adhd-meeting.html` (Today screen, coming-back state, project over time, area page, phone widget).
+
+**Phase 1, in this order** (wait until the theme/appearance work in the tree is committed, so the two do not clash):
+1. A fixed, no-scroll **Today** screen (5 blocks: top strip, Today plan, Areas this week, Long-wanted projects, Week ahead) replaces Home; the Day screen merges into it. If it does not fit on a laptop, drop a block, never scroll.
+2. **Finish time** ("at this plan you finish about 14:00"), a **Now** strip with one task and one Start button, and "Left off at…" taken from the last session's note (no new field).
+3. **Area rows**: one per area the owner picks (max 6), today's time, a 14-day strip, this week's hours beside points, open count. Fewer than 3 days of data shows one grey sentence, never empty bars. Never ranked.
+4. **Project facts** for epics ticked "Show on Today": started when, day count, done of total, hours, and the existing due-date pace in plain words. Never "behind" or a colour grade.
+5. One **Yesterday / Welcome back** line (rest counted; missed days never counted) and thin-data states for every block.
+6. **Week-ahead** strip (planned vs available per day; `GET /api/days` already exists).
+7. **From the owner's lived-experience notes (round 3):** a "Day ends at" line (end of the ribbon; a stop point, never a bedtime goal); a one-tap "Rest / Low day" mark (no points, hollow grey mark); "worked, no task" sessions so real work never leaves a blank day.
+8. Week 2: a **read-only calendar link** (iCal). Fetched when Today opens, cached, "refreshed at" shown, refuses home-network addresses, never writes back.
+
+**Phase 2:** evening "What I did" view (from sessions and closed tasks, carry-to-tomorrow, up to 3 lines for tomorrow); opt-in reminders that each fire once (planned end, one break suggestion per timer, one optional Android wind-down notice; off by default, no repeats); low-energy day mode, offered when a sleep/unwell state is on (short list from an owner-written "Minimum day" list); Area page with planned vs unplanned (needs one new metric); project-over-time chart (scope line + done line + weekly hours; forecast lines behind a switch, off by default); a timer "planned time ends in 10 min" line; optional single phone morning summary; Android home-screen widget.
+
+**Still open:** the cuts (finish retiring the hidden ceilings screens, fewer seeded dashboards, ship or delete half-built features such as Drift and Stuck, trim the 12 chart types). Go through them with the owner one by one.
+
+**Done when:** Today opens as the landing page on a 1440×900 and a laptop screen without scrolling, shows calm text on an empty and a brand-new account, and every number on it comes from the server.
+
 ## 0. Plugins and the personal dashboard — **Decided (owner, 2026-11-15), build in this order**
 
 **The goal, in the owner's words, shortened:** open the dashboard and see what I'm doing and what I need to do:
