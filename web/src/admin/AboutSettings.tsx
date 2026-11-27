@@ -37,7 +37,7 @@ export function AboutSettings() {
         This web app and the server it comes from always have the same version. The phone app shows its own version in its Settings, and which server it is connected to.
       </Typography.Paragraph>
       <Typography.Paragraph style={{ color: palette.muted, fontSize: 13, margin: "8px 0 0" }}>
-        Built with help, counted 27 Nov 2026: 76,176 lines of hand-written code (19,480 of them tests), shaped over 303 chats with AI helpers — 13 with Claude, 207 with Codex, 83 with Muse Code — from 58,529 words of the owner&apos;s instructions. Recount any time with <code>python web/scripts/app-stats.py</code>.
+        Built with help, counted 27 Nov 2026: 76,176 lines of code people wrote (19,480 of them tests), shaped over 303 chats with AI helpers — 13 with Claude, 207 with Codex, 83 with Muse Code — from 58,529 words of the owner&apos;s instructions. Recount any time with <code>python web/scripts/app-stats.py</code>.
       </Typography.Paragraph>
     </div>
   );
