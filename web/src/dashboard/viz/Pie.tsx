@@ -30,7 +30,7 @@ export function PieViz({ res, options }: { res: MetricResult; options?: WidgetOp
               ))}
             </Pie>
             <Tooltip
-              contentStyle={{ background: palette.overlay, border: `1px solid ${palette.border}`, borderRadius: 6, fontSize: 12 }}
+              contentStyle={{ background: palette.overlay, border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", fontSize: 12 }}
               itemStyle={{ color: palette.muted }}
               formatter={(v: number, name: string, item) => [
                 `${formatShare((item?.payload as { share?: number } | undefined)?.share)} · ${formatValue(v, res.unit, res.metric)}`,

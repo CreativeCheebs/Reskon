@@ -124,6 +124,22 @@ export function AppearanceSettings() {
             <Segmented<AppearancePreferences["fontSize"]> aria-label="Text size" disabled={!online || savingAppearance}
               options={[13, 14, 15, 16]} value={appearance.fontSize} onChange={fontSize => void changeAppearance({ fontSize })} />
           </div>
+          <div>Motion{" "}
+            <Segmented<AppearancePreferences["motion"]> aria-label="Motion" disabled={!online || savingAppearance}
+              options={[{ value: "still", label: "Still" }, { value: "subtle", label: "Subtle" }, { value: "lively", label: "Lively" }]}
+              value={appearance.motion} onChange={motion => void changeAppearance({ motion })} />
+          </div>
+          <div>Corners{" "}
+            <Segmented<AppearancePreferences["corners"]> aria-label="Corners" disabled={!online || savingAppearance}
+              options={[{ value: "style", label: "Style" }, { value: 0, label: "Square" }, { value: 2, label: "Soft" },
+                { value: 4, label: "Round" }, { value: 8, label: "Classic" }]}
+              value={appearance.corners} onChange={corners => void changeAppearance({ corners })} />
+          </div>
+          <div>Text{" "}
+            <Segmented<AppearancePreferences["font"]> aria-label="Text" disabled={!online || savingAppearance}
+              options={[{ value: "style", label: "Style" }, { value: "mono", label: "Mono" }, { value: "sans", label: "Sans" }]}
+              value={appearance.font} onChange={font => void changeAppearance({ font })} />
+          </div>
         </Space>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))", gap: 12 }}>
           {styleNames.map(style => <ThemeCard key={style} theme={compactThemes[style]} active={appearance.style === style}
@@ -193,7 +209,7 @@ function ThemeCard({
     <div
       style={{
         border: `2px solid ${active ? palette.accent : palette.border}`,
-        borderRadius: 8,
+        borderRadius: "var(--jb-radius)",
         overflow: "hidden",
         background: palette.panel,
         cursor: "pointer",

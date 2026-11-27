@@ -135,7 +135,7 @@ function AddApp({ onAdded }: { onAdded: () => void }) {
       {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 12 }} />}
       {preview && (
         <Form layout="vertical" size="small" onFinish={connect}>
-          <div style={{ border: `1px solid ${palette.border}`, borderRadius: 8, padding: 12, marginBottom: 12 }}>
+          <div style={{ border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: 12, marginBottom: 12 }}>
             <Typography.Text strong>{preview.manifest.name}</Typography.Text>{" "}
             {preview.manifest.version && <Typography.Text type="secondary">version {preview.manifest.version}</Typography.Text>}
             <SameHostWarning address={preview.address} />
@@ -195,7 +195,7 @@ function AppRow({ app, onChanged }: { app: ConnectedApp; onChanged: () => void }
   const toast = (m: string) => message.error(m);
 
   return (
-    <div style={{ border: `1px solid ${palette.border}`, borderRadius: 8, padding: 12 }}>
+    <div style={{ border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <Typography.Text strong>{app.name}</Typography.Text>
         <Tag color={st.color}>{st.label}</Tag>

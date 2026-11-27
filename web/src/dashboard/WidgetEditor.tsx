@@ -415,7 +415,7 @@ function MetricWidgetEditor({
               flexDirection: "column",
               background: palette.panel,
               border: `1px solid ${palette.border}`,
-              borderRadius: 8,
+              borderRadius: "var(--jb-radius)",
               padding: "8px 12px",
             }}
           >

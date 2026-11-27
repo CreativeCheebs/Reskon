@@ -39,7 +39,7 @@ export function CycleFlow({ segments }: { segments: Segment[] }) {
                   flexDirection: "column",
                   gap: 1,
                   padding: "4px 10px 5px",
-                  borderRadius: 6,
+                  borderRadius: "var(--jb-radius)",
                   background: blend(color, palette.panel, 0.18),
                   border: `1px solid ${s.current ? color : blend(color, palette.panel, 0.45)}`,
                   borderLeft: `3px solid ${color}`,

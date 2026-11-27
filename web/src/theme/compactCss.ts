@@ -112,7 +112,7 @@ export function compactCss(): string {
          attention edge (3px) so it reads as a division, not a hairline. */
       border-width: 0 0 3px !important;
       border-bottom-color: var(--jb-card-separator) !important;
-      border-radius: 0 !important;
+      border-radius: var(--jb-radius) !important;
       background: transparent;
       box-shadow: none !important;
     }
@@ -157,7 +157,7 @@ export function compactCss(): string {
       overflow-wrap: anywhere;
     }
     ${root} :is(.jb-sortable, .jb-card-wrap) {
-      border-radius: 0;
+      border-radius: var(--jb-radius);
     }
     ${root} .jb-card.jb-clickable:hover,
     ${root} .jb-card.jb-card-pinned,

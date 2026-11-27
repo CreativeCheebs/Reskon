@@ -43,7 +43,7 @@ export function ViewIconMark({ icon, color, size = 16 }: { icon: ViewIcon | unde
   if (color)
     return (
       <span style={{ width: size, height: size, flex: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ width: 8, height: 8, borderRadius: 4, background: color }} />
+        <span style={{ width: 8, height: 8, borderRadius: "50%", background: color }} />
       </span>
     );
   return null;

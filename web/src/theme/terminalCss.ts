@@ -2,11 +2,14 @@ import { palette } from "./palette";
 
 // Added after the shared Compact rules, only while Terminal is selected.
 // Classes keep these presentation changes off Classic and the other styles.
+// Corners still read the corner token (square unless the person picked
+// otherwise in Settings > Appearance > Corners).
 export function terminalCss(): string {
   const root = 'html[data-ui="compact"]';
+  const r = "var(--jb-radius)";
   return `
     ${root} .jb-board-column {
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
       border-top-width: 1px !important;
     }
     ${root} .jb-board-column-heading {
@@ -16,13 +19,13 @@ export function terminalCss(): string {
     ${root} .jb-column-status {
       width: 5px !important;
       height: 9px !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
     }
     ${root} .jb-column-count {
       min-width: 0 !important;
       height: auto !important;
       padding: 0 !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
       background: transparent !important;
       color: ${palette.muted} !important;
       font-size: var(--jb-secondary-size) !important;
@@ -32,7 +35,7 @@ export function terminalCss(): string {
     ${root} .jb-column-limit {
       border: 0 !important;
       background: transparent !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
       padding: 0 !important;
       color: ${palette.muted} !important;
       font-size: var(--jb-secondary-size) !important;
@@ -45,7 +48,7 @@ export function terminalCss(): string {
       --jb-card-padding: var(--jb-small-gap);
       border-width: 0 0 1px !important;
       border-bottom-color: ${palette.border} !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
       padding: var(--jb-card-padding) var(--jb-spacing) !important;
     }
     ${root} .jb-card[data-attention="stalled"] {
@@ -64,7 +67,7 @@ export function terminalCss(): string {
       background: transparent !important;
       color: var(--jb-plain-color) !important;
       border: 0 !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
       padding: 0 !important;
       height: auto !important;
       line-height: 1.45 !important;
@@ -74,12 +77,12 @@ export function terminalCss(): string {
       gap: var(--jb-small-gap) !important;
       font-size: var(--jb-secondary-size) !important;
     }
-    ${root} .jb-time-track { height: 2px !important; border-radius: 0 !important; }
-    ${root} .jb-time-fill { border-radius: 0 !important; }
-    ${root} .jb-session-details { border-radius: 0 !important; }
+    ${root} .jb-time-track { height: 2px !important; border-radius: ${r} !important; }
+    ${root} .jb-time-fill { border-radius: ${r} !important; }
+    ${root} .jb-session-details { border-radius: ${r} !important; }
     ${root} .jb-task-table .ant-table {
       border: 1px solid ${palette.border};
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
     }
     ${root} .jb-task-table :is(.ant-table-thead > tr > th, .ant-table-tbody > tr > td) {
       padding-block: var(--jb-small-gap) !important;
@@ -87,7 +90,7 @@ export function terminalCss(): string {
     ${root} :is(.jb-task-table .ant-tag, .jb-tag-select .ant-tag) {
       border: 0 !important;
       background: transparent !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
       padding-inline: 0 !important;
       color: ${palette.fg};
     }
@@ -96,15 +99,16 @@ export function terminalCss(): string {
     ${root} .ant-select-multiple .ant-select-selection-item {
       background: transparent !important;
       border: 0 !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
     }
     ${root} .jb-ranked-subtypes {
       border: 1px solid ${palette.border};
+      border-radius: ${r};
       padding: var(--jb-small-gap);
     }
     ${root} .jb-ranked-subtype {
       border: 0 !important;
-      border-radius: 0 !important;
+      border-radius: ${r} !important;
       background: transparent !important;
       margin-bottom: 0 !important;
       padding: 0 var(--jb-small-gap) !important;

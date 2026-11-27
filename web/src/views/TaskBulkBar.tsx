@@ -79,7 +79,7 @@ export function TaskBulkBar({
         padding: "8px 12px",
         background: palette.panel,
         border: `1px solid ${palette.accent}`,
-        borderRadius: 8,
+        borderRadius: "var(--jb-radius)",
         boxShadow: `0 8px 24px ${palette.shadow}`,
       }}
     >
@@ -102,7 +102,7 @@ export function TaskBulkBar({
           value: s.id,
           label: (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span style={{ width: 8, height: 8, borderRadius: 4, background: s.color ?? palette.muted }} />
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: s.color ?? palette.muted }} />
               {s.name}
             </span>
           ),

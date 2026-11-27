@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reskon — Uniform radius mock (Day / Kanban / Dashboard)</title>
+<style>
+  :root{
+    --r: 0px; /* the one radius token. Switcher sets 0 / 2 / 4 / 8. */
+    --bg:#141719; --panel:#1b1f22; --panel-dim:#141719; --overlay:#1b1f22;
+    --hover:#252d31; --border:#394247; --border-strong:#5a6b72;
+    --fg:#e1e7e9; --muted:#a6b4bb; --subtle:#7d8b92;
+    --accent:#91d5dc; --warn:#ffc378; --danger:#f3988f; --ok:#a3cda4;
+    --font:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--font);padding:0 0 60px}
+  /* ---------- mock chrome ---------- */
+  .mockbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;
+    padding:10px 16px;background:var(--panel-dim);border-bottom:1px solid var(--border)}
+  .mockbar h1{font-size:14px;margin:0;font-weight:600}
+  .mockbar .sub{color:var(--muted);font-size:12px}
+  .seg{display:flex;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--panel-dim);padding:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;padding:4px 10px;
+    border-radius:var(--r);cursor:pointer;min-height:26px}
+  .seg button[aria-pressed="true"]{background:color-mix(in srgb, var(--accent) 20%, transparent);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);color:var(--fg)}
+  .switch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  main{padding:16px;display:flex;flex-direction:column;gap:16px;max-width:1200px;margin:0 auto}
+  .page{border:1px solid var(--border);border-radius:var(--r);background:var(--bg);overflow:hidden}
+  .page-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .page-head h2{font-size:15px;margin:0;font-weight:600}
+  .page-head .tag{font-size:11px;color:var(--muted)}
+  .page-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+  .eyebrow{font-size:11px;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.6px}
+  /* ---------- shared app elements: EVERYTHING reads var(--r) ---------- */
+  .toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 10px;
+    border:1px solid var(--border);border-radius:var(--r);
+    background:color-mix(in srgb, var(--panel) 45%, var(--bg))}
+  .tgroup{display:flex;align-items:center;gap:6px}
+  .btn{background:var(--overlay);border:1px solid var(--border-strong);color:var(--fg);font:inherit;font-size:12px;
+    border-radius:var(--r);padding:5px 10px;min-height:30px;cursor:pointer}
+  .btn.primary{background:color-mix(in srgb, var(--accent) 20%, transparent);
+    border-color:color-mix(in srgb, var(--accent) 55%, transparent)}
+  .search{background:var(--panel-dim);border:1px solid var(--border-strong);color:var(--fg);font:inherit;font-size:12px;
+    border-radius:var(--r);padding:5px 10px;min-height:30px;min-width:160px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+  .panel h3{margin:0 0 8px;font-size:13px;font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none} /* circles stay circles at any radius */
+  .pill{min-width:20px;height:18px;padding:0 6px;box-sizing:border-box;border-radius:999px;font-size:11px; /* pills stay pills */
+    font-weight:600;line-height:18px;text-align:center}
+  .lozenge,.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.45;padding:2px 6px;
+    border:1px solid var(--border);border-radius:var(--r)}
+  .chip{border-color:var(--border-strong)}
+  .track{flex:1;min-width:40px;height:2px;border-radius:var(--r);background:var(--border);overflow:hidden}
+  .track>span{display:block;height:100%;background:var(--accent)}
+  .menu{background:var(--overlay);border:1px solid var(--border);border-radius:var(--r);padding:4px;min-width:176px}
+  .menu div{padding:5px 10px;border-radius:var(--r);font-size:13px}
+  .menu div:hover{background:var(--hover)}
+  .tooltip{background:var(--overlay);border:1px solid var(--border);border-radius:var(--r);font-size:12px;padding:6px 8px}
+  input[type="text"],select{background:var(--panel-dim);border:1px solid var(--border-strong);color:var(--fg);
+    font:inherit;font-size:12px;border-radius:var(--r);padding:5px 8px;min-height:30px}
+  /* ---------- day page ---------- */
+  .plan-row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--border)}
+  .plan-row:last-child{border-bottom:0}
+  input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:15px;height:15px;flex:none;margin:0;
+    border:1px solid var(--border-strong);border-radius:var(--r);background:var(--panel-dim);
+    display:inline-grid;place-content:center;cursor:pointer;vertical-align:middle}
+  input[type="checkbox"]:hover{border-color:var(--accent)}
+  input[type="checkbox"]:checked{background:color-mix(in srgb, var(--accent) 22%, transparent);border-color:var(--accent)}
+  input[type="checkbox"]:checked::before{content:"";width:9px;height:9px;background:var(--accent);
+    clip-path:polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%)}
+  input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* ---------- motion: hover life. Still = none, Subtle = fades + 1px lift, Lively = more ---------- */
+  body[data-motion="subtle"] .card,body[data-motion="subtle"] .btn,body[data-motion="subtle"] .seg button,
+  body[data-motion="subtle"] .menu div,body[data-motion="subtle"] .plan-row,body[data-motion="subtle"] .widget,
+  body[data-motion="lively"] .card,body[data-motion="lively"] .btn,body[data-motion="lively"] .seg button,
+  body[data-motion="lively"] .menu div,body[data-motion="lively"] .plan-row,body[data-motion="lively"] .widget,
+  body[data-motion="lively"] .rail button{transition:transform .12s ease,background-color .12s ease,border-color .12s ease,box-shadow .12s ease}
+  body[data-motion="subtle"] .card:hover,body[data-motion="lively"] .card:hover{transform:translateY(-1px);border-color:var(--border-strong)}
+  body[data-motion="subtle"] .btn:hover,body[data-motion="lively"] .btn:hover{border-color:var(--accent)}
+  body[data-motion="subtle"] .btn:active,body[data-motion="lively"] .btn:active{transform:translateY(1px)}
+  body[data-motion="subtle"] .seg button:hover,body[data-motion="lively"] .seg button:hover{color:var(--fg)}
+  body[data-motion="subtle"] .plan-row:hover{border-radius:var(--r);background:color-mix(in srgb, var(--hover) 55%, transparent)}
+  body[data-motion="lively"] .plan-row:hover{border-radius:var(--r);background:color-mix(in srgb, var(--hover) 55%, transparent);transform:translateX(2px)}
+  body[data-motion="lively"] .card:hover{transform:translateY(-2px);box-shadow:0 6px 16px color-mix(in srgb, #000 45%, transparent)}
+  body[data-motion="lively"] .widget:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+  body[data-motion="lively"] .menu div:hover{transform:translateX(2px)}
+  body[data-motion="lively"] .rail button:hover{border-color:var(--accent);color:var(--fg);transform:translateY(-1px)}
+  body[data-motion="lively"] input[type="checkbox"]:checked::before{animation:tick .18s ease}
+  @keyframes tick{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    body .card,body .btn,body .seg button,body .menu div,body .plan-row,body .widget,body .rail button{transition:none !important;transform:none !important}
+    body input[type="checkbox"]:checked::before{animation:none}
+  }
+  .timer{display:flex;align-items:center;gap:8px;font-size:12px}
+  /* ---------- kanban ---------- */
+  .board{display:flex;gap:10px;align-items:start;overflow-x:auto}
+  .col{flex:none;width:250px;background:var(--panel-dim);border:1px solid var(--border);
+    border-top:3px solid var(--border-strong);border-radius:var(--r);display:flex;flex-direction:column}
+  .col-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;min-height:38px;font-weight:600;font-size:13px}
+  .col-body{padding:0 6px 8px;display:flex;flex-direction:column;gap:8px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--border);border-left:0;
+    box-shadow:inset 2px 0 0 transparent;border-radius:var(--r);padding:6px 10px;display:flex;flex-direction:column;gap:6px}
+  .card.attn{box-shadow:inset 2px 0 0 var(--warn)}
+  .card h4{margin:0;font-size:13px;font-weight:400}
+  .card .meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .card .quiet{font-size:11px;color:var(--subtle)}
+  .rail{position:absolute;top:5px;right:5px;display:flex;gap:3px;padding:2px;border-radius:var(--r);background:var(--hover)}
+  .rail button{width:28px;height:28px;border-radius:var(--r);border:1px solid var(--border-strong);
+    background:var(--overlay);color:var(--muted);cursor:pointer;font-size:13px}
+  .empty{padding:24px 12px;border:1px dashed var(--border-strong);border-radius:var(--r);color:var(--subtle);
+    font-size:12px;text-align:center}
+  /* ---------- dashboard ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .widget{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+  .widget h3{margin:0 0 6px;font-size:12px;font-weight:600}
+  .bignum{font-size:26px}
+  .bar-row{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}
+  .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:6px}
+  /* ---------- audit table ---------- */
+  table.audit{width:100%;border-collapse:collapse;font-size:12px}
+  table.audit th,table.audit td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+  table.audit th{color:var(--muted);font-weight:600}
+  code{color:var(--accent)}
+  /* ---------- OLD (mismatched) mode: the hardcoded values found in the audit ---------- */
+  body.old .toolbar{border-radius:10px}
+  body.old .seg,body.old .seg button{border-radius:6px}
+  body.old .page,body.old .panel,body.old .col{border-radius:10px}
+  body.old .card{border-radius:8px}
+  body.old .lozenge,body.old .chip{border-radius:5px}
+  body.old .btn,body.old .search,body.old input[type="text"],body.old select{border-radius:6px}
+  body.old .track{border-radius:3px}
+  body.old .menu,body.old .tooltip{border-radius:6px}
+  body.old input[type="checkbox"]{border-radius:2px}
+  body.old .menu div{border-radius:5px}
+</style>
+</head>
+<body data-motion="subtle">
+<div class="mockbar">
+  <h1>Uniform radius mock</h1>
+  <span class="sub">Day · Kanban · Dashboard — one <code>--r</code> token everywhere</span>
+  <div class="seg" role="group" aria-label="Style variant" id="sseg">
+    <button data-s="terminal" aria-pressed="true">Terminal</button>
+    <button data-s="quiet" aria-pressed="false">Quiet</button>
+    <button data-s="precision" aria-pressed="false">Precision</button>
+    <button data-s="warm" aria-pressed="false">Warm</button>
+    <button data-s="daylight" aria-pressed="false">Daylight</button>
+    <button data-s="classic" aria-pressed="false">Classic</button>
+  </div>
+  <div class="seg" role="group" aria-label="Radius token" id="rseg">
+    <button data-r="0" aria-pressed="true">Terminal 0</button>
+    <button data-r="2" aria-pressed="false">Warm/Day 2</button>
+    <button data-r="4" aria-pressed="false">Quiet 4</button>
+    <button data-r="8" aria-pressed="false">Classic 8</button>
+  </div>
+  <div class="seg" role="group" aria-label="Motion" id="mseg">
+    <button data-m="still" aria-pressed="false">Still</button>
+    <button data-m="subtle" aria-pressed="true">Subtle</button>
+    <button data-m="lively" aria-pressed="false">Lively</button>
+  </div>
+  <label class="switch"><input type="checkbox" id="oldmode"> show old mismatched corners</label>
+</div>
+<main>
+  <!-- 1 · FRONT PAGE: Day / What's next -->
+  <section class="page" aria-label="Day page mock">
+    <div class="page-head"><h2>Today</h2><span class="tag">front page · Day screen</span>
+      <span style="flex:1"></span><button class="btn primary">+ Log session</button></div>
+    <div class="page-body">
+      <div class="toolbar">
+        <div class="tgroup seg" style="border:0;padding:0" role="group" aria-label="Day range">
+          <div class="seg"><button aria-pressed="true">Today</button><button aria-pressed="false">Week</button></div>
+        </div>
+        <div class="tgroup"><input class="search" type="text" placeholder="Filter plan…"></div>
+      </div>
+      <div class="panel"><h3>Plan · 3 tasks</h3>
+        <div class="plan-row"><input type="checkbox"> <span>Review gateway retry handling</span>
+          <span class="lozenge">Engineering</span> <span class="chip">↑ High</span>
+          <span class="quiet">2h 30m / 4h</span> <span class="track"><span style="width:62%"></span></span></div>
+        <div class="plan-row"><input type="checkbox" checked> <span>Write release notes</span>
+          <span class="lozenge">Docs</span> <span class="quiet">45m</span></div>
+        <div class="plan-row"><input type="checkbox"> <span>Fix garden watering timer</span>
+          <span class="chip">Due Fri</span> <span class="quiet">created 3d ago</span></div>
+      </div>
+      <div class="panel"><h3>Timers</h3>
+        <div class="timer"><span class="dot" style="background:var(--ok)"></span> Review gateway retry handling · 00:42:10</div>
+        <div class="timer"><span class="dot" style="background:var(--subtle)"></span> Write release notes · paused 00:15:00</div>
+      </div>
+    </div>
+  </section>
+  <!-- 2 · KANBAN -->
+  <section class="page" aria-label="Kanban mock">
+    <div class="page-head"><h2>Personal</h2><span class="tag">kanban · board view</span>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Board or table"><button aria-pressed="true">Board</button><button aria-pressed="false">Table</button></div>
+      <input class="search" type="text" placeholder="Filter tasks…">
+      <button class="btn primary">+ New task</button></div>
+    <div class="page-body">
+      <div class="toolbar"><div class="tgroup"><button class="btn">Group: Status</button></div>
+        <div class="tgroup"><button class="btn">Sort: Priority</button><button class="btn">● Active filter</button></div></div>
+      <div class="board">
+        <div class="col"><div class="col-head"><span class="dot" style="background:var(--muted)"></span> To do
+          <span class="pill" style="background:color-mix(in srgb, var(--border) 40%, transparent);color:var(--fg)">2</span><span style="flex:1"></span>
+          <button class="btn">+ Add</button></div>
+          <div class="col-body">
+            <div class="card"><h4>Refactor sync retry queue</h4>
+              <div class="meta"><span class="lozenge">Engineering</span><span class="lozenge">#firmware</span></div>
+              <div class="meta"><span class="chip">↑ High</span><span class="chip">◷ 2d in status</span></div>
+              <div class="track"><span style="width:25%"></span></div></div>
+            <div class="card"><h4>Buy birthday present</h4>
+              <div class="meta"><span class="lozenge">Personal</span></div>
+              <div class="quiet">created 5d ago · no estimate</div></div>
+          </div></div>
+        <div class="col"><div class="col-head"><span class="dot" style="background:var(--accent)"></span> In progress
+          <span class="pill" style="background:color-mix(in srgb, var(--accent) 20%, transparent);color:var(--fg)">1</span></div>
+          <div class="col-body">
+            <div class="card attn"><div class="rail"><button aria-label="Note">✎</button><button aria-label="More">⋯</button></div>
+              <h4>Review gateway retry handling</h4>
+              <div class="meta"><span class="lozenge">Engineering</span><span class="chip">↑ High</span></div>
+              <div class="meta"><span class="chip">Overdue Fri</span><span class="quiet">2h 30m / 4h</span></div>
+              <div class="track"><span style="width:62%"></span></div></div>
+          </div></div>
+        <div class="col"><div class="col-head"><span class="dot" style="background:var(--ok)"></span> Done
+          <span class="pill" style="background:color-mix(in srgb, var(--border) 40%, transparent);color:var(--fg)">0</span></div>
+          <div class="col-body"><div class="empty">Nothing finished lately<br>Drag a card here</div></div></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div class="menu"><div>Open</div><div>Log session…</div><div>Move to ▸</div></div>
+        <div class="tooltip">2h 30m logged of 4h estimate</div>
+      </div>
+    </div>
+  </section>
+  <!-- 3 · DASHBOARD -->
+  <section class="page" aria-label="Dashboard mock">
+    <div class="page-head"><h2>Weekly review</h2><span class="tag">dashboard · widgets</span>
+      <span style="flex:1"></span>
+      <div class="seg" role="group" aria-label="Range"><button aria-pressed="false">4w</button><button aria-pressed="true">12w</button></div></div>
+    <div class="page-body">
+      <div class="grid">
+        <div class="widget"><h3>Hours logged</h3><div class="bignum">18.5</div><div class="quiet" style="color:var(--muted);font-size:12px">+2.0 vs last week</div></div>
+        <div class="widget"><h3>By energy type</h3>
+          <div class="bar-row"><span style="width:70px">Deep work</span><span class="track"><span style="width:70%"></span></span><span>9.5</span></div>
+          <div class="bar-row"><span style="width:70px">Admin</span><span class="track"><span style="width:40%;background:var(--warn)"></span></span><span>5.0</span></div>
+          <div class="legend"><span><span class="dot" style="display:inline-block;background:var(--accent)"></span> Deep work</span>
+            <span><span class="dot" style="display:inline-block;background:var(--warn)"></span> Admin</span></div></div>
+        <div class="widget"><h3>By status</h3>
+          <div class="bar-row"><span style="width:70px">Done</span><span class="track"><span style="width:55%;background:var(--ok)"></span></span><span>11</span></div>
+          <div class="bar-row"><span style="width:70px">Stalled</span><span class="track"><span style="width:15%;background:var(--danger)"></span></span><span>3</span></div></div>
+        <div class="widget"><h3>Top subtypes</h3>
+          <div class="bar-row"><span style="width:70px">Review</span><span class="track"><span style="width:60%"></span></span><span>6.0h</span></div>
+          <div class="tooltip" style="margin-top:8px">Week 47 · 4.5h across 6 sessions</div></div>
+      </div>
+    </div>
+  </section>
+  <!-- 4 · WHAT CHANGED -->
+  <section class="page" aria-label="Audit notes">
+    <div class="page-head"><h2>What this mock fixes</h2><span class="tag">toggle “old mismatched corners” to compare</span></div>
+    <div class="page-body">
+    <table class="audit">
+      <tr><th>Element</th><th>Old (in the app today)</th><th>New (this mock)</th></tr>
+      <tr><td>Toolbar, panels, columns, widgets, empty placeholder</td><td><code>10px</code> everywhere, even in Terminal/Square</td><td><code>var(--r)</code> → 0 / 2 / 4 / 8 with the switcher</td></tr>
+      <tr><td>Cards</td><td><code>8px</code> inline in <code>TaskCard.tsx</code></td><td><code>var(--r)</code>; attention stays a 2px left edge, never a rounded underline</td></tr>
+      <tr><td>Segmented switches</td><td><code>6px</code> track / <code>4px</code> fill, all styles</td><td><code>var(--r)</code> track and fill</td></tr>
+      <tr><td>Chips, lozenges</td><td><code>5px</code> boxes beside borderless Terminal text</td><td><code>var(--r)</code> boxes; Terminal keeps borderless plain text</td></tr>
+      <tr><td>Progress tracks and fills</td><td><code>3px</code> in cards, <code>2px</code> in Terminal mock</td><td><code>var(--r)</code> everywhere, one height</td></tr>
+      <tr><td>Buttons, search, inputs, selects</td><td><code>6px</code> small controls vs <code>8–10px</code> panels</td><td><code>var(--r)</code> like every other box</td></tr>
+      <tr><td>Menus, tooltips, chart tooltips</td><td><code>8/6/5px</code> mixed</td><td><code>var(--r)</code> shell and rows</td></tr>
+      <tr><td>Dots, avatars, status marks</td><td>circles already</td><td>stay <code>50%</code> — circles are not corners, untouched by the token</td></tr>
+      <tr><td>Count pills</td><td><code>9px</code> hard-coded; square text in Terminal</td><td>stay full pills (<code>999px</code>) in round styles, plain text in Terminal</td></tr>
+    </table>
+    <p class="eyebrow">Rule for the app</p>
+    <p style="margin:0;font-size:12px;color:var(--muted)">One token (<code>--jb-radius</code>, already in <code>ThemeProvider</code>) owns every box corner.
+    Only circles (<code>50%</code>) and pills opt out. No new <code>borderRadius: N</code> goes into a component —
+    boxes read the token, and Classic keeps its 8 / 6 / 10 by setting the token, not by hard-coding each component.</p>
+    </div>
+  </section>
+</main>
+<script>
+  const MONO = 'Consolas,"Cascadia Mono",ui-monospace,monospace';
+  const SANS = '"Segoe UI",system-ui,sans-serif';
+  // Same tokens as the app's compactStyles.ts (+ Classic from the default palette).
+  const STYLES = {
+    terminal:  {r:0, font:MONO, bg:'#141719', panel:'#1b1f22', hover:'#252d31', border:'#394247', bs:'#5a6b72', fg:'#e1e7e9', muted:'#a6b4bb', subtle:'#7d8b92', accent:'#91d5dc', warn:'#ffc378', danger:'#f3988f', ok:'#a3cda4'},
+    quiet:     {r:4, font:SANS, bg:'#1b1d1d', panel:'#222424', hover:'#292e2c', border:'#353939', bs:'#57605d', fg:'#e8eae8', muted:'#adb5b2', subtle:'#8b9491', accent:'#b4c9b9', warn:'#e7be89', danger:'#eba9a4', ok:'#a3cda4'},
+    precision: {r:0, font:SANS, bg:'#121b2a', panel:'#192436', hover:'#23334b', border:'#465971', bs:'#63798f', fg:'#e6edf9', muted:'#aebed5', subtle:'#8b9cb3', accent:'#a9c8ff', warn:'#f3c387', danger:'#f3988f', ok:'#a3cda4'},
+    warm:      {r:2, font:SANS, bg:'#201c19', panel:'#29241f', hover:'#362e26', border:'#4c4136', bs:'#6b5a48', fg:'#f0e8df', muted:'#c7b7a7', subtle:'#a08a76', accent:'#f1c082', warn:'#ffc5a1', danger:'#f3988f', ok:'#a3cda4'},
+    daylight:  {r:2, font:SANS, bg:'#f1f3f4', panel:'#ffffff', hover:'#e9f0f0', border:'#c6ced0', bs:'#9aa5a7', fg:'#182629', muted:'#4f6064', subtle:'#4f6064', accent:'#175c63', warn:'#804600', danger:'#a83a32', ok:'#3d7a44'},
+    classic:   {r:8, font:SANS, bg:'#17171b', panel:'#242329', hover:'#35333a', border:'#454249', bs:'#827c85', fg:'#f0eae5', muted:'#bdb6b8', subtle:'#b5adb1', accent:'#a6aff8', warn:'#efc979', danger:'#f3988f', ok:'#a3cda4'},
+  };
+  const root = document.documentElement;
+  const rseg = document.getElementById('rseg');
+  const sseg = document.getElementById('sseg');
+  function press(seg, btn){ seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false')); }
+  function applyStyle(name){
+    const s = STYLES[name]; if(!s) return;
+    root.style.setProperty('--bg', s.bg); root.style.setProperty('--panel', s.panel);
+    root.style.setProperty('--panel-dim', s.bg); root.style.setProperty('--overlay', s.panel);
+    root.style.setProperty('--hover', s.hover); root.style.setProperty('--border', s.border);
+    root.style.setProperty('--border-strong', s.bs); root.style.setProperty('--fg', s.fg);
+    root.style.setProperty('--muted', s.muted); root.style.setProperty('--subtle', s.subtle);
+    root.style.setProperty('--accent', s.accent); root.style.setProperty('--warn', s.warn);
+    root.style.setProperty('--danger', s.danger); root.style.setProperty('--ok', s.ok);
+    root.style.setProperty('--font', s.font); root.style.setProperty('--r', s.r + 'px');
+    const rb = rseg.querySelector(`button[data-r="${s.r}"]`); if(rb) press(rseg, rb);
+  }
+  sseg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    press(sseg, b); applyStyle(b.dataset.s);
+  });
+  rseg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    root.style.setProperty('--r', b.dataset.r + 'px'); press(rseg, b);
+  });
+  const mseg = document.getElementById('mseg');
+  mseg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    document.body.dataset.motion = b.dataset.m; press(mseg, b);
+  });
+  document.getElementById('oldmode').addEventListener('change', e => document.body.classList.toggle('old', e.target.checked));
+</script>
+</body>
+</html>

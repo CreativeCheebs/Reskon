@@ -4,11 +4,11 @@ import { local } from "../offline";
 import { makeAntTheme } from "./antTheme";
 import { applyPalette, isDarkPalette, palette } from "./palette";
 import { BUILTIN_THEMES, parseTheme, resolveTheme, SYSTEM_THEME, type Theme } from "./themes";
-import { normalizeAppearance, type AppearancePreferences } from "./appearance";
-import { compactThemes, densities, styles } from "./compactStyles";
+import { effectiveFonts, effectiveRadius, normalizeAppearance, type AppearancePreferences } from "./appearance";
+import { compactThemes, densities } from "./compactStyles";
 import { compactCss } from "./compactCss";
 import { terminalCss } from "./terminalCss";
-import { interactionCss } from "./interactionStyles";
+import { interactionCss, motionCss } from "./interactionStyles";
 
 // Holds the active theme. Switching replaces the palette, rebuilds the Ant
 // token block and the global styles, and re-renders the app. The last theme
@@ -62,21 +62,27 @@ document.head.appendChild(style);
 function applyGlobalStyles(prefs: AppearancePreferences) {
   const root = document.documentElement;
   const compact = prefs.mode === "compact";
-  const stylePreset = styles[prefs.style];
   const density = densities[prefs.density];
+  // The corner and text tokens live on the page in both modes, so every
+  // component reads them instead of hard-coding its own. Classic keeps 8px
+  // corners and the reading font; Compact follows the chosen style and the
+  // person's own corners and font choices.
+  const radius = compact ? effectiveRadius(prefs) : 8;
+  const fonts = compact ? effectiveFonts(prefs) : { font: "DM Sans, sans-serif", numericFont: "DM Sans, sans-serif" };
   root.dataset.ui = prefs.mode;
   root.dataset.density = prefs.density;
+  root.dataset.motion = prefs.motion;
   const properties = {
     "--jb-font-size": prefs.fontSize + "px", "--jb-spacing": density.padding + "px",
-    "--jb-radius": stylePreset.radius + "px", "--jb-gap": density.gap + "px",
+    "--jb-radius": radius + "px", "--jb-gap": density.gap + "px",
     "--jb-row": density.row + "px", "--jb-control-height": density.height + "px",
-    "--jb-font": stylePreset.font, "--jb-numeric-font": stylePreset.numericFont,
+    "--jb-font": fonts.font, "--jb-numeric-font": fonts.numericFont,
   };
   for (const [key, value] of Object.entries(properties)) {
-    if (compact) root.style.setProperty(key, value);
+    if (compact || key === "--jb-radius" || key === "--jb-font" || key === "--jb-numeric-font") root.style.setProperty(key, value);
     else root.style.removeProperty(key);
   }
-  document.body.style.fontFamily = compact ? stylePreset.font : "DM Sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  document.body.style.fontFamily = compact ? fonts.font : "DM Sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
   document.body.style.fontSize = compact ? prefs.fontSize + "px" : "";
   document.body.style.background = palette.bg;
   document.body.style.color = palette.fg;
@@ -89,7 +95,7 @@ function applyGlobalStyles(prefs: AppearancePreferences) {
     ::-webkit-scrollbar-thumb { background: ${palette.borderStrong}; border-radius: 6px; border: 2px solid ${palette.bg}; }
     ::-webkit-scrollbar-thumb:hover { background: ${palette.muted}; }
     ::-webkit-scrollbar-corner { background: transparent; }
-  ` + interactionCss() + (compact ? compactCss() + (prefs.style === "terminal" ? terminalCss() : "") : "");
+  ` + interactionCss() + motionCss() + (compact ? compactCss() + (prefs.style === "terminal" ? terminalCss() : "") : "");
 }
 
 /** `children` is a render function, called on every theme change, so the

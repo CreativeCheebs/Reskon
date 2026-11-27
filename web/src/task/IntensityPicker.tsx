@@ -38,7 +38,7 @@ export function IntensityPicker({
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  borderRadius: 4,
+                  borderRadius: "var(--jb-radius)",
                   cursor: disabled ? "not-allowed" : "pointer",
                   background: on ? palette.selected : "transparent",
                   border: `1px solid ${on ? palette.accent : palette.border}`,

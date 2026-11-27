@@ -185,7 +185,7 @@ export function Timeline({ tasks, zoom, onZoom, onOpenTask }: Props) {
           </Typography.Text>
         )}
       </div>
-      <div ref={scroller} style={{ flex: 1, minHeight: 0, overflow: "auto", border: `1px solid ${palette.border}`, borderRadius: 8, background: palette.bg }}>
+      <div ref={scroller} style={{ flex: 1, minHeight: 0, overflow: "auto", border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", background: palette.bg }}>
         <div style={{ position: "relative", width: LABELS + width, minHeight: "100%" }}>
           {/* Header: months over ticks, sticky at the top. */}
           <div style={{ position: "sticky", top: 0, zIndex: 3, display: "flex", height: 44, background: palette.panel, borderBottom: `1px solid ${palette.border}` }}>

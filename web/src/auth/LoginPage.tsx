@@ -40,7 +40,7 @@ export function LoginPage({ setup, tokenRequired = false, onSignedIn }: { setup:
           maxWidth: 360,
           background: palette.panel,
           border: `1px solid ${palette.border}`,
-          borderRadius: 10,
+          borderRadius: "var(--jb-radius)",
           padding: 28,
         }}
       >

@@ -40,7 +40,7 @@ export function CardActionSettings() {
             display: "flex",
             gap: 3,
             padding: 2,
-            borderRadius: 8,
+            borderRadius: "var(--jb-radius)",
             background: blend(palette.hover, palette.panel, 0.75),
             border: line,
           }}
@@ -62,7 +62,7 @@ export function CardActionSettings() {
         </div>
       </div>
 
-      <div role="table" aria-label="Card actions" style={{ border: line, borderRadius: 8, overflow: "hidden" }}>
+      <div role="table" aria-label="Card actions" style={{ border: line, borderRadius: "var(--jb-radius)", overflow: "hidden" }}>
         <div
           role="row"
           style={{

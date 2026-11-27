@@ -47,6 +47,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { section: "names", title: "Names", description: "Call tasks and epics what you like, such as todos or stories." },
   { section: "appearance", title: "Appearance", description: "Pick a colour theme, or upload your own; saved to your account and shared with your devices." },
   { section: "appearance", title: "Theme: System, Light or Dark", description: "System follows your computer's light or dark mode and switches with it; Light and Dark stay as chosen." },
+  { section: "appearance", title: "Compact: motion, corners and text", description: "In Compact: how much the interface moves (Still, Subtle or Lively), box corners (the style's own, or Square, Soft, Round, Classic) and text (the style's own, monospace or sans-serif)." },
   { section: "account", title: "Account", description: "Change your password." },
   { section: "phone-sign-in", title: "Phone sign-in", description: "Show a short-lived QR code and scan it with the Android camera to sign in without typing your password." },
   { section: "about", title: "About", description: "The version of Reskon you are running and when it was built." },

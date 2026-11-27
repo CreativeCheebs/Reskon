@@ -53,7 +53,7 @@ export function PlanList({
   const accepts = () => drag.current !== null;
 
   return (
-    <section aria-labelledby="plan-heading" style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: 8, padding: "12px 16px 16px", minWidth: 0 }}>
+    <section aria-labelledby="plan-heading" style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: "12px 16px 16px", minWidth: 0 }}>
       <header>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
           <div style={{ flex: 1 }}>
@@ -96,7 +96,7 @@ export function PlanList({
           color: palette.muted,
           fontSize: 12,
           border: `1px dashed ${overList ? palette.accent : palette.border}`,
-          borderRadius: 6,
+          borderRadius: "var(--jb-radius)",
         }}
       >
         Drop a task here, or add one from Available tasks

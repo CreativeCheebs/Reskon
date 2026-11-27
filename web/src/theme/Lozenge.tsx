@@ -27,7 +27,7 @@ export function Lozenge({
         "--jb-plain-color": readable(base, on),
         display: "inline-block",
         padding: "0 8px",
-        borderRadius: 5,
+        borderRadius: "var(--jb-radius)",
         fontSize: 11,
         lineHeight: "24px",
         fontWeight: strong ? 700 : 600,

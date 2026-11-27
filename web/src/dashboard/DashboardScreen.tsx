@@ -255,7 +255,7 @@ function DashboardGrid({
   return (
     <>
       <style>{`
-        .jb-dashboard .react-grid-item.react-grid-placeholder { background: ${palette.accent}; opacity: 0.15; border-radius: 8px; }
+        .jb-dashboard .react-grid-item.react-grid-placeholder { background: ${palette.accent}; opacity: 0.15; border-radius: var(--jb-radius); }
         .jb-dashboard .react-grid-item > .react-resizable-handle::after { border-color: ${palette.subtle}; }
       `}</style>
       <Grid

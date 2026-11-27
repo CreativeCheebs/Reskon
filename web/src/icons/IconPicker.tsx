@@ -134,7 +134,7 @@ function Cell({ selected, title, onClick, children }: { selected: boolean; title
         alignItems: "center",
         justifyContent: "center",
         border: `1px solid ${selected ? palette.accent : "transparent"}`,
-        borderRadius: 6,
+        borderRadius: "var(--jb-radius)",
         background: selected ? palette.selected : "transparent",
         color: palette.fg,
         cursor: "pointer",

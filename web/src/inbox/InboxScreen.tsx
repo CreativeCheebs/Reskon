@@ -54,7 +54,7 @@ export function InboxScreen() {
       {items.length === 0 ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing waiting." />
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", border: `1px solid ${palette.border}`, borderRadius: 8 }}>
+        <div style={{ display: "flex", flexDirection: "column", border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)" }}>
           {items.map((it, i) => (
             <div
               key={it.id}

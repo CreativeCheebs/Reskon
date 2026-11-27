@@ -48,7 +48,7 @@ export function CycleSummary({
   const sum = ids.reduce((s, id) => s + totals[id], 0);
   const segs: Segment[] = ids.map((id) => ({ status_id: id, from: "", to: "", hours: totals[id], current: false }));
   return (
-    <section style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: 8, padding: "10px 12px 12px" }}>
+    <section style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: "10px 12px 12px" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <span style={{ fontWeight: 600 }}>Time in each status, all {T.tasks} combined</span>
         <span style={{ color: palette.subtle, fontSize: 12 }}>
@@ -211,7 +211,7 @@ export function CycleRows({
             gridTemplateColumns: "subgrid",
             alignItems: "center",
             cursor: "pointer",
-            borderRadius: 4,
+            borderRadius: "var(--jb-radius)",
             background: hover === r.task_id ? `${palette.hover}B3` : undefined,
             zIndex: 1,
           }}

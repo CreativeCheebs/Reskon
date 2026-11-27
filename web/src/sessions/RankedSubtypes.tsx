@@ -93,7 +93,7 @@ function Row({ id, label, weight, disabled, onRemove }: { id: number; label: str
         padding: "3px 8px",
         marginBottom: 4,
         border: `1px solid ${palette.border}`,
-        borderRadius: 6,
+        borderRadius: "var(--jb-radius)",
         background: palette.panelDim,
       }}
     >

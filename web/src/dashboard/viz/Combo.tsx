@@ -109,7 +109,7 @@ export function ComboViz({ res, options, narrow }: { res: MetricResult; options:
         )}
         <Tooltip
           cursor={{ fill: palette.hover, stroke: palette.borderStrong }}
-          contentStyle={{ background: palette.overlay, border: `1px solid ${palette.border}`, borderRadius: 6, fontSize: 12 }}
+          contentStyle={{ background: palette.overlay, border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", fontSize: 12 }}
           labelStyle={{ color: palette.fg }}
           itemStyle={{ color: palette.muted }}
           labelFormatter={(_, payload) => (payload?.[0]?.payload as Row | undefined)?.long ?? ""}

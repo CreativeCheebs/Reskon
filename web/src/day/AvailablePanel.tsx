@@ -101,7 +101,7 @@ export function AvailablePanel({
         boxSizing: "border-box",
         background: palette.panel,
         border: `1px solid ${palette.border}`,
-        borderRadius: 8,
+        borderRadius: "var(--jb-radius)",
         padding: 12,
         minWidth: 0,
       }}
@@ -134,7 +134,7 @@ export function AvailablePanel({
               flexDirection: "column",
               padding: 6,
               boxSizing: "border-box",
-              borderRadius: 6,
+              borderRadius: "var(--jb-radius)",
               border: `1px dashed ${over === status.id ? palette.accent : "transparent"}`,
             }}
           >
@@ -207,7 +207,7 @@ export function AvailablePanel({
                       lineHeight: "20px",
                       flex: "none",
                       border: `1px solid ${palette.border}`,
-                      borderRadius: 6,
+                      borderRadius: "var(--jb-radius)",
                       background: palette.panelDim,
                     }}
                   >

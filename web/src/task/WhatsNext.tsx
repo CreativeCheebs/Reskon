@@ -41,7 +41,7 @@ export function WhatsNext({ task, mode, onClose, onMade, onOpenTask }: Props) {
   return (
     <section
       aria-label="What's next?"
-      style={{ border: `1px solid ${palette.border}`, background: palette.panelDim, borderRadius: 8, padding: 10, display: "flex", flexDirection: "column", gap: 10 }}
+      style={{ border: `1px solid ${palette.border}`, background: palette.panelDim, borderRadius: "var(--jb-radius)", padding: 10, display: "flex", flexDirection: "column", gap: 10 }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <strong style={{ whiteSpace: "nowrap" }}>What's next?</strong>

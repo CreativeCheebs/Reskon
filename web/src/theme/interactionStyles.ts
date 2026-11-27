@@ -1,9 +1,40 @@
 import { blend, palette } from "./palette";
 import { similarStyles } from "../task/SimilarTasks";
 
+// How much the interface moves (Settings > Appearance > Motion, Compact
+// only). Still means no movement at all; Subtle is quiet fades with a small
+// lift on hover; Lively adds a bigger lift, a soft shadow and nudging rows.
+// People who ask their computer for less movement always get Still.
+export function motionCss(): string {
+  const c = 'html[data-ui="compact"]';
+  const animated = `:is(.jb-card, .jb-widget, .jb-settings-panel, .jb-task-panel .ant-descriptions, .ant-btn,
+    .jb-menu .ant-dropdown-menu-item, .jb-snooze-row, .jb-rail-btn)`;
+  return `
+    ${c}[data-motion="still"] ${animated},
+    ${c}[data-motion="still"] .jb-sider .ant-menu-item,
+    ${c}[data-motion="still"] .jb-nav-icon { transition: none !important; }
+    ${c}[data-motion="still"] .jb-dots span { animation: none !important; }
+    ${c}:is([data-motion="subtle"], [data-motion="lively"]) ${animated} {
+      transition: transform .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+    ${c}:is([data-motion="subtle"], [data-motion="lively"]) .jb-card.jb-clickable:hover { transform: translateY(-1px); }
+    ${c}:is([data-motion="subtle"], [data-motion="lively"]) .jb-widget:hover { transform: translateY(-1px); }
+    ${c}:is([data-motion="subtle"], [data-motion="lively"]) .ant-btn:active { transform: translateY(1px); }
+    ${c}[data-motion="lively"] .jb-card.jb-clickable:hover {
+      transform: translateY(-2px); box-shadow: 0 6px 16px ${palette.shadow}73;
+    }
+    ${c}[data-motion="lively"] .jb-widget:hover { transform: translateY(-2px); }
+    ${c}[data-motion="lively"] .jb-menu .ant-dropdown-menu-item:hover { transform: translateX(2px); }
+    ${c}[data-motion="lively"] .jb-rail-btn:hover { transform: translateY(-1px); }
+    @media (prefers-reduced-motion: reduce) {
+      ${c} ${animated} { transition: none !important; }
+    }
+  `;
+}
+
 // Hover, focus and selection styles that inline styles can't express. Kept
-// short and quiet: 120ms fades and a 1px lift, nothing that bounces or
-// flashes, and no motion at all for people who ask for less.
+// short and quiet: 120ms fades, nothing that bounces or flashes. Movement
+// itself (lift, press, Still) lives in motionCss above.
 export function interactionCss(): string {
   const accentTint = blend(palette.accent, palette.bg, 0.2);
   const accentEdge = blend(palette.accent, palette.bg, 0.55);
@@ -20,12 +51,12 @@ export function interactionCss(): string {
       background: ${blend(palette.hover, palette.panel, 0.75)};
       border-color: ${blend(palette.borderStrong, palette.border, 0.6)} !important;
     }
-    .jb-sortable { outline: none; border-radius: 8px; }
+    .jb-sortable { outline: none; border-radius: var(--jb-radius); }
     .jb-sortable:focus-visible { box-shadow: 0 0 0 2px ${palette.accent}; }
     .jb-sortable:focus-visible .jb-card { border-color: ${palette.accent} !important; }
     /* A dashboard board card: the open button and the action rail are siblings
        in this wrapper, which carries the hover and focus the rail reacts to. */
-    .jb-card-wrap { position: relative; border-radius: 8px; }
+    .jb-card-wrap { position: relative; border-radius: var(--jb-radius); }
     .jb-card-wrap:hover .jb-card.jb-clickable {
       background: ${blend(palette.hover, palette.panel, 0.75)};
       border-color: ${blend(palette.borderStrong, palette.border, 0.6)} !important;
@@ -40,7 +71,7 @@ export function interactionCss(): string {
        the card keeps its size and the title end it covers is masked cleanly. */
     .jb-card-rail {
       position: absolute; top: 5px; right: 5px; z-index: 1;
-      display: flex; gap: 3px; padding: 2px; border-radius: 8px;
+      display: flex; gap: 3px; padding: 2px; border-radius: var(--jb-radius);
       background: ${blend(palette.hover, palette.panel, 0.75)};
       box-shadow: -8px 0 8px -4px ${blend(palette.hover, palette.panel, 0.75)};
       opacity: 0; visibility: hidden;
@@ -52,7 +83,7 @@ export function interactionCss(): string {
     .jb-rail-btn {
       width: 32px; height: 32px; padding: 0; box-sizing: border-box;
       display: inline-flex; align-items: center; justify-content: center;
-      border-radius: 6px; border: 1px solid ${blend(palette.borderStrong, palette.panel, 0.7)};
+      border-radius: var(--jb-radius); border: 1px solid ${blend(palette.borderStrong, palette.panel, 0.7)};
       background: ${blend(palette.overlay, palette.hover, 0.5)}; color: ${palette.muted};
       font-size: 14px; cursor: pointer;
       transition: background-color .12s ease, border-color .12s ease, color .12s ease;
@@ -77,7 +108,7 @@ export function interactionCss(): string {
     .jb-menu .ant-dropdown-menu, .jb-menu-panel {
       background: ${palette.overlay};
       border: 1px solid ${palette.border};
-      border-radius: 8px;
+      border-radius: var(--jb-radius);
       box-shadow: 0 10px 28px ${palette.shadow}73, 0 0 1px ${palette.shadow}99;
     }
     .jb-menu .ant-dropdown-menu { padding: 4px; min-width: 176px; }
@@ -89,7 +120,7 @@ export function interactionCss(): string {
       border-bottom: 1px solid ${palette.border};
     }
     .jb-menu .ant-dropdown-menu-item, .jb-menu .ant-dropdown-menu-submenu-title {
-      border-radius: 5px !important; padding: 5px 10px !important; min-height: 30px !important; height: auto !important;
+      border-radius: var(--jb-radius) !important; padding: 5px 10px !important; min-height: 30px !important; height: auto !important;
       font-size: 13px !important; line-height: 20px !important; color: ${palette.fg};
       display: flex; align-items: center; box-sizing: border-box;
     }
@@ -120,7 +151,7 @@ export function interactionCss(): string {
     .jb-menu .ant-dropdown-menu-item-group-list { margin: 0 !important; }
     .jb-snooze-head span:not(:first-child), .jb-snooze-num { text-align: right; }
     .jb-snooze-row {
-      display: block; width: 100%; min-height: 40px; padding: 5px 12px; border: 0; border-radius: 4px;
+      display: block; width: 100%; min-height: 40px; padding: 5px 12px; border: 0; border-radius: var(--jb-radius);
       background: transparent; color: ${palette.fg}; font: inherit; text-align: left; cursor: pointer;
     }
     .jb-snooze-row:hover, .jb-snooze-row:focus-visible { background: ${palette.hover}; }
@@ -129,7 +160,7 @@ export function interactionCss(): string {
     .jb-snooze-num { font-variant-numeric: tabular-nums; }
     .jb-snooze-zero { color: ${palette.subtle}; }
     .jb-menu-dot {
-      width: 8px; height: 8px; border-radius: 4px; display: inline-block; flex: none;
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none;
       background: ${palette.muted}; margin-inline: 3px 13px;
     }
     /* Touch screens have no hover: only More shows, always, and its menu
@@ -190,15 +221,15 @@ export function interactionCss(): string {
        on every side of the selected fill. Every option has the same height,
        padding and weight, so choosing one never moves its neighbours. */
     .ant-segmented.ant-segmented {
-      padding: 2px; border: 1px solid ${palette.borderStrong}; border-radius: 6px; background: ${palette.panelDim};
+      padding: 2px; border: 1px solid ${palette.borderStrong}; border-radius: var(--jb-radius); background: ${palette.panelDim};
     }
-    .ant-segmented .ant-segmented-item { border-radius: 4px; }
+    .ant-segmented .ant-segmented-item { border-radius: var(--jb-radius); }
     .ant-segmented.ant-segmented .ant-segmented-item-label {
       display: flex; align-items: center; justify-content: center;
       min-height: 26px; line-height: 26px; min-width: 48px; padding: 0 12px; box-sizing: border-box; font-weight: 400;
     }
     .ant-segmented .ant-segmented-item-selected, .ant-segmented .ant-segmented-thumb {
-      background: ${segSelected}; box-shadow: inset 0 0 0 1px ${segSelectedEdge}; border-radius: 4px;
+      background: ${segSelected}; box-shadow: inset 0 0 0 1px ${segSelectedEdge}; border-radius: var(--jb-radius);
     }
     .ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover::after {
       background-color: ${blend(palette.fg, palette.panelDim, 0.07)};
@@ -247,7 +278,7 @@ export function interactionCss(): string {
     .jb-sider-top { display: flex; align-items: center; gap: 6px; padding: 20px 10px 20px 20px; min-height: 72px; box-sizing: border-box; }
     .jb-sider-top-rail { flex-direction: column; gap: 8px; padding: 12px 0 10px; }
     .jb-sider-name { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; font-family: Georgia, serif; font-weight: 600; font-size: 19px; letter-spacing: .2px; color: ${palette.fg}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .jb-brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: ${blend(palette.accent, palette.panel, 0.3)}; color: ${palette.accent}; font-family: sans-serif; font-size: 20px; }
+    .jb-brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: var(--jb-radius); background: ${blend(palette.accent, palette.panel, 0.3)}; color: ${palette.accent}; font-family: sans-serif; font-size: 20px; }
     /* Small icon buttons get a click area of at least 32 x 32 px, even
        where the glyph inside is tiny. */
     .jb-hit.ant-btn { min-width: 32px; min-height: 32px; }
@@ -294,7 +325,7 @@ export function interactionCss(): string {
     .jb-settings-body { min-width: 0; max-width: 840px; }
     .jb-settings-title { font-size: 15px; font-weight: 600; line-height: 28px; color: ${palette.fg}; margin: 0; }
     .jb-settings-intro { margin: 2px 0 14px; max-width: 72ch; font-size: 13px; line-height: 1.5; color: ${palette.muted}; }
-    .jb-settings-panel { background: ${palette.panel}; border: 1px solid ${palette.border}; border-radius: 8px; padding: 12px 16px 14px; }
+    .jb-settings-panel { background: ${palette.panel}; border: 1px solid ${palette.border}; border-radius: var(--jb-radius); padding: 12px 16px 14px; }
     .jb-settings-subsection { margin-top: 18px; padding-top: 14px; border-top: 1px solid ${palette.border}; }
     .jb-lookup .ant-table, .jb-lookup .ant-table-thead > tr > th { background: transparent !important; }
     .jb-lookup .ant-table-thead > tr > th { white-space: nowrap; }
@@ -321,7 +352,7 @@ export function interactionCss(): string {
     /* A quiet frame groups view controls without hiding any active settings. */
     .jb-toolbar, .jb-dashboard-toolbar {
       padding: 10px 12px; border: 1px solid ${palette.border};
-      border-radius: 10px; background: ${blend(palette.panel, palette.bg, 0.45)};
+      border-radius: var(--jb-radius); background: ${blend(palette.panel, palette.bg, 0.45)};
     }
     .jb-dashboard-toolbar { gap: 10px 20px; }
     .jb-toolbar-group { flex-wrap: wrap; row-gap: 8px; position: relative; }
@@ -336,11 +367,11 @@ export function interactionCss(): string {
     .jb-toolbar-group.jb-toolbar-end::before { display: none; }
     .jb-settings-title { font-size: 17px; line-height: 28px; }
     .jb-settings-intro { margin-bottom: 20px; }
-    .jb-settings-panel { padding: 18px; border-radius: 10px; }
+    .jb-settings-panel { padding: 18px; border-radius: var(--jb-radius); }
     .ant-form-vertical .ant-form-item-label > label { font-weight: 600; }
     .ant-form-item-explain, .ant-form-item-extra { padding-top: 5px; }
     .ant-modal-footer { padding-top: 16px; border-top: 1px solid ${palette.border}; }
-    .jb-task-panel .ant-descriptions { padding: 16px; background: ${palette.panel}; border: 1px solid ${palette.border}; border-radius: 10px; }
+    .jb-task-panel .ant-descriptions { padding: 16px; background: ${palette.panel}; border: 1px solid ${palette.border}; border-radius: var(--jb-radius); }
     .jb-task-panel .ant-descriptions-item-label { font-size: 12px; }
     .jb-task-panel .ant-divider-inner-text { font-size: 13px; font-weight: 600; }
     .ant-btn:focus-visible, .ant-select-focused .ant-select-selector, .ant-input:focus-visible {
@@ -350,7 +381,7 @@ export function interactionCss(): string {
        ring on the wrapper sat a little off from it. */
     .ant-select-auto-complete.ant-select-focused .ant-select-selector { outline: none; }
     .ant-empty-description { color: ${palette.muted}; line-height: 1.7; }
-    .ant-alert { border-radius: 8px; }
+    .ant-alert { border-radius: var(--jb-radius); }
     .ant-message-notice-content { border: 1px solid ${palette.border}; }
     @media (max-width: 767px) {
       .jb-toolbar-group + .jb-toolbar-group::before { display: none; }

@@ -92,7 +92,7 @@ export function PlanRow({ item, first, last, actions }: { item: DayItem; first: 
         gap: 10,
         padding: "8px 10px",
         border: `1px solid ${palette.border}`,
-        borderRadius: 6,
+        borderRadius: "var(--jb-radius)",
         background: palette.panelDim,
         listStyle: "none",
         opacity: item.done ? 0.75 : 1,

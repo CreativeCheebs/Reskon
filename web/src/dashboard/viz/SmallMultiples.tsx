@@ -77,7 +77,7 @@ export function SmallMultiplesViz({ res, narrow, options }: { res: MetricResult;
                 />
                 <Tooltip
                   cursor={res.cumulative ? { stroke: palette.borderStrong } : { fill: palette.hover }}
-                  contentStyle={{ background: palette.overlay, border: `1px solid ${palette.border}`, borderRadius: 6, fontSize: 12 }}
+                  contentStyle={{ background: palette.overlay, border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", fontSize: 12 }}
                   labelStyle={{ color: palette.fg }}
                   itemStyle={{ color: palette.muted }}
                   labelFormatter={(_, payload) => (payload?.[0]?.payload as { long?: string } | undefined)?.long ?? ""}

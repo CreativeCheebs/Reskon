@@ -17,7 +17,7 @@ const card = {
   gap: 16,
   padding: "14px 16px",
   border: `1px solid ${palette.border}`,
-  borderRadius: 8,
+  borderRadius: "var(--jb-radius)",
   background: palette.panel,
 } as const;
 

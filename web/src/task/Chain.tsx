@@ -21,7 +21,7 @@ export function Chain({ task, onOpenTask }: { task: Task; onOpenTask: (id: numbe
           links.map((l) => {
             const finished = l.behaviour === "done" || l.behaviour === "cancelled";
             return (
-              <span key={l.id} className="jb-clickable" {...pressable(() => onOpenTask(l.id), `Open ${l.key} ${titleText(l)}`)} style={{ cursor: "pointer", borderRadius: 4 }}>
+              <span key={l.id} className="jb-clickable" {...pressable(() => onOpenTask(l.id), `Open ${l.key} ${titleText(l)}`)} style={{ cursor: "pointer", borderRadius: "var(--jb-radius)" }}>
                 <span style={{ color: palette.muted, fontSize: 12, marginRight: 6 }}>{l.key}</span>
                 <span style={{ color: finished ? palette.muted : palette.fg, textDecoration: finished ? "line-through" : undefined }}>
                   <TaskTitle task={l} />

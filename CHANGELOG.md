@@ -2,6 +2,12 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.10.0 (27 Nov 2026)
+
+- Compact settings gain Motion (Still, Subtle or Lively movement on hover and press), Corners (each style's own, or Square, Soft, Round, Classic) and Text (each style's own, monospace or sans-serif).
+- One corner setting now owns every box in Compact and Classic, so square styles stay square everywhere; dots stay circles and count pills stay pills.
+- People who ask their computer for less movement always get no movement, whatever Motion says.
+
 ## 0.9.4 (26 Nov 2026)
 
 - Android Settings gains Appearance: Classic (the look the app always had, still the default) or Compact with the same five styles, spacing and text sizes as the web. The choice stays on the phone.

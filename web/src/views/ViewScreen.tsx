@@ -195,7 +195,7 @@ export function ViewScreen({ view }: { view: View }) {
           marginBottom: 12,
           position: "relative",
           // Over an image the toolbar gets a backing so its text stays readable.
-          ...(surface < 1 ? { background: withAlpha(palette.bg, Math.max(surface, 0.6)), borderRadius: 6, padding: "6px 8px", margin: "-6px -8px 6px" } : {}),
+          ...(surface < 1 ? { background: withAlpha(palette.bg, Math.max(surface, 0.6)), borderRadius: "var(--jb-radius)", padding: "6px 8px", margin: "-6px -8px 6px" } : {}),
         }}
       >
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 16px", minHeight: 28 }}>
@@ -227,7 +227,7 @@ export function ViewScreen({ view }: { view: View }) {
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  borderRadius: 7,
+                  borderRadius: "var(--jb-radius)",
                   background: blend(look.color && /^#[0-9a-fA-F]{6}$/.test(look.color) ? look.color : palette.accent, palette.bg, 0.2),
                 }}
               >

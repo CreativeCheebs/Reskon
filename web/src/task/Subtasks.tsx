@@ -88,7 +88,7 @@ export function Subtasks({ parent, version, onOpenTask, onChanged }: Props) {
             const status = boot.statuses.find((s) => s.id === t.status_id);
             const finished = t.behaviour === "done" || t.behaviour === "cancelled";
             return (
-              <div key={t.id} className="jb-clickable" style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 4px", borderRadius: 4 }}>
+              <div key={t.id} className="jb-clickable" style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 4px", borderRadius: "var(--jb-radius)" }}>
                 <Checkbox
                   checked={t.behaviour === "done"}
                   disabled={!online || t.behaviour === "cancelled"}

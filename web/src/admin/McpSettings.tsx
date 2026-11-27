@@ -133,7 +133,7 @@ export function McpSettings() {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {tokens.map((token) => (
-                  <div key={token.id} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", border: `1px solid ${palette.border}`, borderRadius: 8, padding: 12 }}>
+                  <div key={token.id} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: 12 }}>
                   <div style={{ flex: 1, minWidth: 220 }}>
                     <Typography.Text strong>{token.name}</Typography.Text>
                     <div><Typography.Text code>{token.prefix}…</Typography.Text></div>

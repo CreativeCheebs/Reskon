@@ -394,7 +394,7 @@ export function SessionFields({
             marginTop: 4,
             padding: "10px 12px 2px",
             border: `1px solid ${palette.border}`,
-            borderRadius: 8,
+            borderRadius: "var(--jb-radius)",
             background: palette.panelDim,
           }}
         >

@@ -1,6 +1,6 @@
 import { theme, type ThemeConfig } from "antd";
-import { defaultClassic, type AppearancePreferences } from "./appearance";
-import { densities, styles } from "./compactStyles";
+import { defaultClassic, effectiveFonts, effectiveRadius, type AppearancePreferences } from "./appearance";
+import { densities } from "./compactStyles";
 import { blend, isDarkPalette, palette } from "./palette";
 
 // One token block for the whole app: dark surface levels from the active
@@ -9,7 +9,9 @@ import { blend, isDarkPalette, palette } from "./palette";
 // Ant's default (0.1/0.2/0.3s), so panels and menus open without a wait.
 export function makeAntTheme(prefs: AppearancePreferences = defaultClassic): ThemeConfig {
   const compact = prefs.mode === "compact";
-  const preset = styles[prefs.style];
+  const motion = prefs.motion;
+  const radius = effectiveRadius(prefs);
+  const fonts = effectiveFonts(prefs);
   const height = densities[prefs.density].height;
   const baseAlgorithm = isDarkPalette() ? theme.darkAlgorithm : theme.defaultAlgorithm;
   // Ant uses the previous algorithm's small text as its new base size,
@@ -41,18 +43,19 @@ export function makeAntTheme(prefs: AppearancePreferences = defaultClassic): The
       controlItemBgHover: palette.hover,
       controlItemBgActive: palette.selected,
       controlItemBgActiveHover: palette.selected,
-      borderRadius: compact ? preset.radius : 8,
-      borderRadiusSM: compact ? preset.radius : 6,
-      borderRadiusLG: compact ? preset.radius : 10,
+      borderRadius: compact ? radius : 8,
+      borderRadiusSM: compact ? radius : 6,
+      borderRadiusLG: compact ? radius : 10,
       controlHeight: compact ? height : 36,
       controlHeightSM: compact ? Math.max(24, height - 4) : 32,
       controlHeightLG: compact ? height + 4 : 40,
       fontSize: compact ? prefs.fontSize : 13,
       ...(compact && { fontSizeSM: Math.max(11, prefs.fontSize - 2) }),
-      fontFamily: compact ? preset.font : "DM Sans, system-ui, sans-serif",
-      motionDurationFast: "0.05s",
-      motionDurationMid: "0.08s",
-      motionDurationSlow: "0.12s",
+      fontFamily: compact ? fonts.font : "DM Sans, system-ui, sans-serif",
+      // Still means no movement at all, including pop-ups and menus.
+      motionDurationFast: motion === "still" ? "0s" : "0.05s",
+      motionDurationMid: motion === "still" ? "0s" : "0.08s",
+      motionDurationSlow: motion === "still" ? "0s" : "0.12s",
       boxShadow: "none",
       boxShadowSecondary: `0 8px 12px ${palette.shadow}40, 0 0 1px ${palette.shadow}80`,
     },
@@ -83,7 +86,7 @@ export function makeAntTheme(prefs: AppearancePreferences = defaultClassic): The
         itemHeight: compact ? height : 38,
         itemMarginInline: 12,
         itemMarginBlock: 2,
-        itemBorderRadius: compact ? preset.radius : 7,
+        itemBorderRadius: compact ? radius : 7,
         iconSize: 16,
         collapsedIconSize: 16,
         iconMarginInlineEnd: 10,

@@ -135,7 +135,7 @@ export function ColumnLimitControl({
                 fontSize: 11,
                 lineHeight: "16px",
                 padding: "0 5px",
-                borderRadius: 3,
+                borderRadius: "var(--jb-radius)",
                 color: over || full ? palette.bg : color,
                 background: over || full ? color : "transparent",
                 border: `1px solid ${over || full ? color : palette.border}`,

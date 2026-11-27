@@ -128,12 +128,12 @@ function Column({
         background: columnBg(1),
         border: `1px solid ${columnBorder(1)}`,
         borderTop: `3px solid ${columnBorder(1)}`,
-        borderRadius: 10,
+        borderRadius: "var(--jb-radius)",
         minHeight: 0,
       }}
     >
       <div className="jb-board-column-heading" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px 6px 12px", minHeight: 32, boxSizing: "border-box" }}>
-        <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flex: "none" }} />
+        <span style={{ width: 8, height: 8, borderRadius: "50%", background: color, flex: "none" }} />
         <span className="jb-board-column-name" style={{ fontWeight: 600, fontSize: 13, color: palette.fg, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={status.name}>
           {status.name}
         </span>

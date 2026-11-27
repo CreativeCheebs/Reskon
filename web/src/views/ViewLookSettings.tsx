@@ -136,7 +136,7 @@ export function ViewLookSettings({
                 style={{
                   width: 96,
                   height: 54,
-                  borderRadius: 4,
+                  borderRadius: "var(--jb-radius)",
                   border: `1px solid ${palette.border}`,
                   background: `center / cover no-repeat url(/api/images/${bg.image_id})`,
                 }}

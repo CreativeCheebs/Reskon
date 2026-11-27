@@ -64,7 +64,7 @@ export function Column(props: Props) {
   const T = useTerms();
   const surface = useSurfaceOpacity();
   const color = status.color && /^#[0-9a-fA-F]{6}$/.test(status.color) ? status.color : palette.muted;
-  const dot = <span className="jb-column-status" style={{ width: 8, height: 8, borderRadius: 4, background: color, flex: "none" }} />;
+  const dot = <span className="jb-column-status" style={{ width: 8, height: 8, borderRadius: "50%", background: color, flex: "none" }} />;
   const behaviour = behaviourOf(status.id);
   const canAdd = behaviour !== "done" && behaviour !== "cancelled";
   // The header's "+ Add" opens the New task pop-up for this column.
@@ -83,7 +83,7 @@ export function Column(props: Props) {
           background: isOver ? palette.border : columnBg(surface),
           border: `1px solid ${columnBorder(surface)}`,
           borderTop: `3px solid ${columnBorder(surface)}`,
-          borderRadius: 10,
+          borderRadius: "var(--jb-radius)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -114,7 +114,7 @@ export function Column(props: Props) {
         border: `1px solid ${overLimit ? (limit!.limit.hard ? palette.danger : palette.warn) : columnBorder(surface)}`,
         // The status colour as a slim cap: the column's identity at a glance.
         borderTop: `3px solid ${columnBorder(surface)}`,
-        borderRadius: 10,
+        borderRadius: "var(--jb-radius)",
         maxHeight: inLane ? undefined : "100%",
       }}
     >
@@ -267,7 +267,7 @@ function EmptyColumn({ done, isOver }: { done: boolean; isOver: boolean }) {
         alignItems: "center",
         gap: 6,
         padding: "28px 14px",
-        borderRadius: 10,
+        borderRadius: "var(--jb-radius)",
         border: `1px dashed ${isOver ? palette.accent : blend(palette.border, palette.bg, 0.8)}`,
         background: isOver ? blend(palette.accent, palette.bg, 0.08) : "transparent",
         color: palette.subtle,

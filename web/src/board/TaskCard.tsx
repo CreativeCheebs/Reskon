@@ -164,7 +164,7 @@ export function TaskCard({
         position: "relative",
         border: `1px solid ${palette.border}`,
         boxShadow: `0 1px 2px ${palette.shadow}66${edge ? `, inset 3px 0 0 ${edge}` : ""}`,
-        borderRadius: 8,
+        borderRadius: "var(--jb-radius)",
         padding: compact ? "12px 13px" : "16px",
         cursor: onOpen ? "pointer" : "grabbing",
         userSelect: "none",

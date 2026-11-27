@@ -132,17 +132,17 @@ export function SimilarTasksList({
 
 export const similarStyles = () => `
   .jb-dots { display: inline-flex; gap: 3px; align-items: center; height: 12px; }
-  .jb-dots span { width: 4px; height: 4px; border-radius: 2px; background: ${palette.accent}; animation: jb-dot 1s infinite ease-in-out; }
+  .jb-dots span { width: 4px; height: 4px; border-radius: 50%; background: ${palette.accent}; animation: jb-dot 1s infinite ease-in-out; }
   .jb-dots span:nth-child(2) { animation-delay: .15s; }
   .jb-dots span:nth-child(3) { animation-delay: .3s; }
   @keyframes jb-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
   @media (prefers-reduced-motion: reduce) { .jb-dots span { animation: none; opacity: .7; } }
-  .jb-similar { max-height: 260px; overflow-y: auto; margin-top: 6px; border: 1px solid ${palette.border}; border-radius: 8px; background: ${palette.overlay}; padding: 4px; box-shadow: 0 8px 20px ${palette.shadow}40; }
+  .jb-similar { max-height: 260px; overflow-y: auto; margin-top: 6px; border: 1px solid ${palette.border}; border-radius: var(--jb-radius); background: ${palette.overlay}; padding: 4px; box-shadow: 0 8px 20px ${palette.shadow}40; }
   .jb-similar-head { display: flex; align-items: center; gap: 8px; padding: 3px 6px 4px; font-size: 11px; font-weight: 600; color: ${palette.muted}; }
   .jb-similar-note { font-weight: 400; color: ${palette.subtle}; }
   .jb-similar-row {
     display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 4px 6px; box-sizing: border-box;
-    border: none; border-radius: 5px; background: transparent; color: ${palette.fg}; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+    border: none; border-radius: var(--jb-radius); background: transparent; color: ${palette.fg}; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
   }
   .jb-similar-row:disabled { cursor: default; }
   .jb-similar-row:not(:disabled):hover, .jb-similar-row:focus-visible { background: ${palette.hover}; outline: none; }

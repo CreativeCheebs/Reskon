@@ -85,7 +85,7 @@ export function StateForm({
         <Form.Item label="Decay" {...item}>
           <Radio.Group value={v.decay} onChange={(e) => set({ decay: e.target.value })} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
             {SHAPES.map((s) => (
-              <Radio.Button key={s.value} value={s.value} style={{ height: "auto", padding: "6px 10px", lineHeight: 1.3, borderRadius: 6 }}>
+              <Radio.Button key={s.value} value={s.value} style={{ height: "auto", padding: "6px 10px", lineHeight: 1.3, borderRadius: "var(--jb-radius)" }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <DecaySketch points={shapes[s.value]} />
                   <span>

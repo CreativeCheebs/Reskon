@@ -225,7 +225,7 @@ export const WidgetFrame = memo(function WidgetFrame({
         flexDirection: "column",
         background: palette.panel,
         border: `1px solid ${editing ? palette.borderStrong : palette.border}`,
-        borderRadius: 10,
+        borderRadius: "var(--jb-radius)",
         padding: widget.h <= 2 ? "4px 10px" : "12px 14px 14px",
         fontSize: 13,
         cursor: editing ? "grab" : undefined,

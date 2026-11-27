@@ -47,8 +47,8 @@ export function TimeBar({ task, size = "card", pace = true }: { task: Task; size
         aria-valuetext={`${formatHM(task.logged_h)} of ${formatHM(task.estimate_h)}, ${left}`}
         style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, lineHeight: "16px" }}
       >
-        <div className="jb-time-track" style={{ flex: 1, minWidth: 40, height: big ? 6 : 4, borderRadius: 3, background: palette.border, overflow: "hidden" }}>
-          <div className="jb-time-fill" style={{ width: `${width}%`, height: "100%", background: fill, borderRadius: 3 }} />
+        <div className="jb-time-track" style={{ flex: 1, minWidth: 40, height: big ? 6 : 4, borderRadius: "var(--jb-radius)", background: palette.border, overflow: "hidden" }}>
+          <div className="jb-time-fill" style={{ width: `${width}%`, height: "100%", background: fill, borderRadius: "var(--jb-radius)" }} />
         </div>
         <span style={{ flex: "none", whiteSpace: "nowrap", color: palette.muted }}>
           {over && <WarningFilled aria-hidden style={{ color: palette.danger, marginRight: 4 }} />}

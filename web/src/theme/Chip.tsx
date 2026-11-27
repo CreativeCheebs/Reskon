@@ -35,7 +35,7 @@ export function Chip({
         gap: 4,
         height: 24,
         padding: children === undefined ? "0 4px" : "0 7px 0 5px",
-        borderRadius: 5,
+        borderRadius: "var(--jb-radius)",
         fontSize: 11,
         fontWeight: 600,
         lineHeight: "24px",

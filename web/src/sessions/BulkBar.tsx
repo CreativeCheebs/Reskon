@@ -77,7 +77,7 @@ export function BulkBar({
         marginBottom: 12,
         background: palette.selected,
         border: `1px solid ${palette.accent}`,
-        borderRadius: 6,
+        borderRadius: "var(--jb-radius)",
       }}
     >
       <span style={{ fontWeight: 600 }}>{plural} selected</span>

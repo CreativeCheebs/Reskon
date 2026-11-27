@@ -27,7 +27,7 @@ export function CycleBar({
   const total = segments.reduce((sum, s) => sum + s.hours, 0);
   const widthPct = scaleH > 0 ? (total / scaleH) * 100 : 0;
   return (
-    <div style={{ width: `${Math.max(widthPct, 0.5)}%`, display: "flex", height, borderRadius: 3, overflow: "hidden" }}>
+    <div style={{ width: `${Math.max(widthPct, 0.5)}%`, display: "flex", height, borderRadius: "var(--jb-radius)", overflow: "hidden" }}>
       {segments.map((s, i) => {
         const status = statusById.get(s.status_id);
         const name = status?.name ?? "deleted status";

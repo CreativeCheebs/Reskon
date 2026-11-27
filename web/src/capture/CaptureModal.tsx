@@ -309,7 +309,7 @@ export function CaptureModal({ onClose, takeEarlyKeys, initialText, onSaved }: P
             {entries.map((e, i) => (
               <div
                 key={e.id}
-                style={several ? { border: `1px solid ${palette.border}`, borderRadius: 8, padding: "8px 10px 2px" } : undefined}
+                style={several ? { border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: "8px 10px 2px" } : undefined}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
                   {several && <Typography.Text strong style={{ fontSize: 12 }}>{i + 1}.</Typography.Text>}

@@ -43,7 +43,7 @@ export function TimerStrip({ list, fetchedAt, handlers: h }: { list: TimerList; 
   if (list.timers.length === 0) return null;
   const off = !online || !!h.busy;
   return (
-    <section aria-label="Timers" style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: 8, padding: "8px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
+    <section aria-label="Timers" style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: "8px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
       {list.conflict && (
         <div role="alert" style={{ color: palette.warn, fontSize: 12 }}>
           Two timers ran at the same time. Stop each one on its own and check the times before saving.
@@ -51,7 +51,7 @@ export function TimerStrip({ list, fetchedAt, handlers: h }: { list: TimerList; 
       )}
       {list.timers.map((t) => (
         <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: t.running ? palette.success : t.stopped ? palette.warn : palette.subtle }} />
+          <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: t.running ? palette.success : t.stopped ? palette.warn : palette.subtle }} />
           <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             <strong>{t.title}</strong>{" "}
             <span style={{ color: palette.muted, fontSize: 12 }}>

@@ -37,7 +37,7 @@ export function BandsViz({ res }: { res: MetricResult }) {
                   bottom: 0,
                   background: `${color}33`,
                   borderLeft: `3px solid ${color}`,
-                  borderRadius: 3,
+                  borderRadius: "var(--jb-radius)",
                   padding: "0 6px",
                   fontSize: 12,
                   lineHeight: "20px",
