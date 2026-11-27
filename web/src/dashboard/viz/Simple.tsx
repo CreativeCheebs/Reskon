@@ -29,7 +29,7 @@ export function NumberViz({ res }: { res: MetricResult }) {
 function Figure({ value, label, big }: { value: string; label?: string; big?: boolean }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <div className="jb-number" style={{ fontSize: big ? 34 : 22, fontWeight: 600, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{value}</div>
+      <div className="jb-number" style={{ fontSize: big ? 28 : 22, fontWeight: 600, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{value}</div>
       {label && <div style={{ color: palette.muted, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</div>}
     </div>
   );
@@ -63,7 +63,7 @@ function DriftViz({ res }: { res: MetricResult }) {
   else text = `Day ${run} of a low run. No break was planned.`;
   return (
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", height: "100%" }}>
-      <div style={{ fontSize: 20, fontWeight: 600 }}>{text}</div>
+      <div style={{ fontSize: 22, fontWeight: 600 }}>{text}</div>
       {run > 0 && <div style={{ color: palette.muted, fontSize: 12 }}>Under {String(m.low_hours)}h a day of the counted types, since {String(m.run_start)}.</div>}
     </div>
   );

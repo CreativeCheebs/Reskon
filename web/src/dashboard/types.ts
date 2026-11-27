@@ -174,7 +174,7 @@ export const MIN_WIDTH: Record<Viz, number> = {
   table: 260,
   list: 0,
   number: 0,
-  pie: 0,
+  pie: 300,
   share_bar: 320,
   combo: 320,
   checklist: 0,

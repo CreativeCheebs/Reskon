@@ -44,7 +44,7 @@ export const VIZZES: Record<Viz, VizEntry> = {
   // An app's table brings its own columns; a metric's is drawn from points.
   table: { draw: ({ res }) => (res.table ? <AppTableViz res={res} /> : <TableViz res={res} />), scrolls: true },
   bands: { draw: ({ res }) => <BandsViz res={res} />, drawsEmpty: true },
-  pie: { draw: ({ res, options }) => <PieViz res={res} options={options} />, scrolls: true },
+  pie: { draw: ({ res, options, narrow }) => <PieViz res={res} options={options} narrow={narrow} />, keepsWhenNarrow: true },
   // Small multiples fall back per type, never to one summed number.
   small_multiples: { draw: ({ res, narrow, options }) => <SmallMultiplesViz res={res} narrow={narrow} options={options} />, scrolls: true, keepsWhenNarrow: true },
   // An app's checklist (app data widgets only): read-only ticks.

@@ -1,7 +1,7 @@
 {
   "name": "jitterbug-web",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "scripts": {
     "icons": "node scripts/icons.mjs",
@@ -52,4 +52,5 @@
     "vitest-axe": "0.1.0"
   }
 }
+
 

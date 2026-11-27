@@ -2,6 +2,12 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.11.0 (27 Nov 2026)
+
+- Dashboard widgets share one text size scale: one hero number size, one row size, one label size.
+- A pie chart now scales to its widget and its legend scrolls inside itself, so the widget never grows a scrollbar.
+- A widget's Refresh icon appears when you point at the widget (or focus it from the keyboard; always shown on touch screens) instead of always showing.
+
 ## 0.10.0 (27 Nov 2026)
 
 - Compact settings gain Motion (Still, Subtle or Lively movement on hover and press), Corners (each style's own, or Square, Soft, Round, Classic) and Text (each style's own, monospace or sans-serif).

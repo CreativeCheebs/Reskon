@@ -97,7 +97,7 @@ function Day({ day, withYear, editing, onOpen }: { day: JournalDay; withYear: bo
               <span style={{ color: palette.muted, fontSize: 12, flex: "none" }}>{formatHM(s.hours)}</span>
             </div>
             {s.note && (
-              <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: palette.fg, fontSize: 12.5, margin: "2px 0 0 10px", paddingLeft: 8, borderLeft: `2px solid ${palette.border}` }}>
+              <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: palette.fg, fontSize: 12, margin: "2px 0 0 10px", paddingLeft: 8, borderLeft: `2px solid ${palette.border}` }}>
                 {s.note}
               </div>
             )}

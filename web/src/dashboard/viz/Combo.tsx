@@ -57,8 +57,8 @@ export function ComboViz({ res, options, narrow }: { res: MetricResult; options:
         {res.series.map((s, i) => (
           <div key={s.key} style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, background: colors[i], flex: "none" }} />
-            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.label}</span>
-            <span className="jb-number" style={{ fontSize: 18, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{show(s.total, i)}</span>
+            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13, fontWeight: 500 }}>{s.label}</span>
+            <span className="jb-number" style={{ fontSize: 22, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{show(s.total, i)}</span>
           </div>
         ))}
       </div>
