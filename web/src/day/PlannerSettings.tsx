@@ -4,7 +4,7 @@ import { api } from "../api";
 import { useApp } from "../store";
 import { message } from "../theme/feedback";
 import { palette } from "../theme/palette";
-import { minutesText, parseAvailable, readAvailable, WEEKDAYS } from "./plan";
+import { minutesText, parseAvailable, parseDayEnds, readAvailable, WEEKDAYS } from "./plan";
 import type { PlanTotals } from "./types";
 
 /**
@@ -16,11 +16,14 @@ export function PlannerSettings({ day, totals, dayOverride, onDone, onClose }: {
   const saved = readAvailable(boot.settings.planner_available);
   const [week, setWeek] = useState<Record<string, string>>(() => Object.fromEntries(WEEKDAYS.map(([k]) => [k, saved[k] === undefined ? "" : minutesText(saved[k])])));
   const [today, setToday] = useState(dayOverride === null ? "" : dayOverride === 0 ? "0" : minutesText(dayOverride));
+  const savedEnds = typeof boot.settings.day_ends_at === "string" ? (boot.settings.day_ends_at as string) : "22:30";
+  const [dayEnds, setDayEnds] = useState(savedEnds);
   const [busy, setBusy] = useState(false);
 
   const weekParsed = WEEKDAYS.map(([k]) => [k, parseAvailable(week[k])] as const);
   const dayParsed = parseAvailable(today);
-  const valid = weekParsed.every(([, v]) => v !== undefined) && dayParsed !== undefined;
+  const endsParsed = parseDayEnds(dayEnds);
+  const valid = weekParsed.every(([, v]) => v !== undefined) && dayParsed !== undefined && endsParsed !== undefined;
 
   const save = async () => {
     if (!valid || busy) return;
@@ -29,6 +32,7 @@ export function PlannerSettings({ day, totals, dayOverride, onDone, onClose }: {
       const value: Record<string, number> = {};
       for (const [k, v] of weekParsed) if (typeof v === "number") value[k] = v;
       await saveSetting("planner_available", value);
+      await saveSetting("day_ends_at", endsParsed);
       await api.patch(`/day/${day}`, { available_min: dayParsed ?? null });
       onDone();
       onClose();
@@ -55,6 +59,13 @@ export function PlannerSettings({ day, totals, dayOverride, onDone, onClose }: {
         ))}
       </div>
       <div style={{ borderTop: `1px solid ${palette.border}`, margin: "14px 0 10px" }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <label htmlFor="day-ends" style={{ minWidth: 90 }}>
+          Day ends at
+        </label>
+        {field("day-ends", dayEnds, setDayEnds, endsParsed === undefined ? undefined : 0, "22:30")}
+      </div>
+      <div style={{ color: palette.muted, fontSize: 12, marginTop: 6 }}>A stop point for the plan, never a goal.</div>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <label htmlFor="avail-day" style={{ minWidth: 90 }}>
           This day only

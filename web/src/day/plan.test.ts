@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableText, clock, elapsedNow, loggedOfEstimate, minutesText, parseAvailable, parseMinutes, readAvailable, reorderIds, dayFigure, addLineBody, editLineBody, stepIds, unestimatedText } from "./plan";
+import { availableText, clock, elapsedNow, loggedOfEstimate, minutesText, parseAvailable, parseDayEnds, parseMinutes, readAvailable, reorderIds, dayFigure, addLineBody, editLineBody, stepIds, unestimatedText } from "./plan";
 import type { PlanTotals } from "./types";
 
 const totals = (p: Partial<PlanTotals>): PlanTotals => ({ planned_min: 0, logged_min: 0, unestimated: 0, available_min: null, available_from: null, over: false, reserved_min: 0, unplanned_logged_min: 0, free_min: null, ...p });
@@ -14,6 +14,17 @@ describe("planner wording", () => {
     expect(availableText(totals({}))).toBe("Available time not set");
     expect(availableText(totals({ available_min: 480, available_from: "day" }))).toContain("set for this day");
     expect(availableText(totals({ available_min: 240, available_from: "weekday" }))).toContain("from the weekday");
+  });
+  it("reads a day-ends time", () => {
+    expect(parseDayEnds("22:30")).toBe("22:30");
+    expect(parseDayEnds(" 07:00 ")).toBe("07:00");
+    expect(parseDayEnds("late")).toBeUndefined();
+    expect(parseDayEnds("2230")).toBeUndefined();
+    expect(parseDayEnds("24:00")).toBeUndefined();
+    expect(parseDayEnds("22:60")).toBeUndefined();
+    expect(parseDayEnds("9:30")).toBeUndefined();
+    expect(parseDayEnds("00:00")).toBe("00:00");
+    expect(parseDayEnds("23:59")).toBe("23:59");
   });
   it("counts tasks with no estimate", () => {
     expect(unestimatedText(0)).toBe("");

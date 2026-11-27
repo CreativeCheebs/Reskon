@@ -57,6 +57,16 @@ export function timingOn(timers: TimerRow[], item: Pick<DayItem, "id" | "kind" |
   return timers.some((t) => !t.stopped && t.day === day && (item.kind === "event" ? t.day_item_id === item.id : t.task_id !== null && t.task_id === item.task_id));
 }
 
+/** A "day ends at" clock time ("22:30"), or undefined when it is not one. */
+export function parseDayEnds(value: string): string | undefined {
+  const t = value.trim();
+  if (!/^\d{2}:\d{2}$/.test(t)) return undefined;
+  const h = Number(t.slice(0, 2));
+  const m = Number(t.slice(3));
+  if (h > 23 || m > 59) return undefined;
+  return t;
+}
+
 /** Seconds as "12:03" or "1:02:03". */
 export function clock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
