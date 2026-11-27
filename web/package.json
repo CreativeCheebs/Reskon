@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "icons": "node scripts/icons.mjs",
-    "predev": "npm run icons",
+    "changelog": "node scripts/changelog.mjs",
+    "predev": "npm run icons && npm run changelog",
     "dev": "vite",
-    "prebuild": "npm run icons",
+    "prebuild": "npm run icons && npm run changelog",
     "build": "tsc -b && vite build && node -e \"require('fs').closeSync(require('fs').openSync('dist/.gitkeep', 'a'))\"",
     "typecheck": "tsc -b",
     "lint": "eslint .",
