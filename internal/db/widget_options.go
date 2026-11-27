@@ -15,6 +15,8 @@ import (
 //	show_average   true: draw the average (from the metric answer) as a dashed line
 //	layout         app tables only: "cards" draws 2-3 columns of cards, "table" (or absent) the table
 //	table_columns  app tables only: column keys to show, in order; absent or empty means all
+//	accent         a #rrggbb tint for the title dot and count pills
+//	chrome         "boxed" (or absent) or "flat" (no background, border or shadow)
 
 // paletteColorNames are the palette keys the web app's optionColor accepts
 // (web/src/theme/palette.ts PALETTE_KEYS).
@@ -59,6 +61,18 @@ func checkChartOptions(raw json.RawMessage) error {
 		var s string
 		if json.Unmarshal(v, &s) != nil || (s != "cards" && s != "table") {
 			return invalid("options.layout must be \"cards\" or \"table\"")
+		}
+	}
+	if v, ok := o["accent"]; ok && !isNull(v) {
+		var s string
+		if json.Unmarshal(v, &s) != nil || !hexColor.MatchString(s) {
+			return invalid("options.accent must be a #rrggbb colour")
+		}
+	}
+	if v, ok := o["chrome"]; ok && !isNull(v) {
+		var s string
+		if json.Unmarshal(v, &s) != nil || (s != "boxed" && s != "flat") {
+			return invalid("options.chrome must be \"boxed\" or \"flat\"")
 		}
 	}
 	if v, ok := o["table_columns"]; ok && !isNull(v) {

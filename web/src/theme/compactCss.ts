@@ -212,6 +212,9 @@ export function compactCss(): string {
     ${root} .jb-widget-short {
       padding-block: var(--jb-small-gap) !important;
     }
+    ${root} .jb-widget[data-chrome="flat"] {
+      padding: 4px 2px !important;
+    }
     ${root} .jb-widget-heading {
       margin-bottom: var(--jb-small-gap) !important;
       min-height: 0 !important;

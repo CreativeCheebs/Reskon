@@ -13,6 +13,8 @@ export type Motion = "still" | "subtle" | "lively";
 export type Corners = "style" | 0 | 2 | 4 | 8;
 /** Text: the style's own, monospace everywhere, or sans-serif everywhere. */
 export type AppFont = "style" | "mono" | "sans";
+/** Widget and card boxes: boxed (the current look) or flat (no box, cards keep their shadow). */
+export type Chrome = "boxed" | "flat";
 
 export interface AppearancePreferences {
   family: Family;
@@ -23,10 +25,13 @@ export interface AppearancePreferences {
   motion: Motion;
   corners: Corners;
   font: AppFont;
+  widgetChrome: Chrome;
+  cardChrome: Chrome;
 }
 export const defaultModern: AppearancePreferences = {
   family: "modern", layout: "default", style: "terminal", density: "compact", fontSize: 14,
   motion: "subtle", corners: "style", font: "style",
+  widgetChrome: "boxed", cardChrome: "boxed",
 };
 
 const FAMILIES: readonly Family[] = ["modern", "studio"];
@@ -62,6 +67,8 @@ export function normalizeAppearance(value: unknown): AppearancePreferences {
       ? (v.corners as Corners)
       : defaultModern.corners,
     font: typeof v.font === "string" && (FONTS as readonly string[]).includes(v.font) ? (v.font as AppFont) : defaultModern.font,
+    widgetChrome: v.widgetChrome === "flat" ? "flat" : "boxed",
+    cardChrome: v.cardChrome === "flat" ? "flat" : "boxed",
   };
 }
 

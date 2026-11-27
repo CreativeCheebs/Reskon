@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Alert, Checkbox, DatePicker, Form, Input, Modal, Segmented, Select } from "antd";
+import { Alert, Checkbox, DatePicker, Form, Input, Modal, Radio, Segmented, Select } from "antd";
 import { message } from "../theme/feedback";
 import { api } from "../api";
 import { useApp } from "../store";
@@ -16,6 +16,7 @@ import { ViewBoardEditor } from "./ViewBoardEditor";
 import { JournalEditor } from "./JournalEditor";
 import { StatesEditor } from "./StatesEditor";
 import { ChartColors } from "./ChartColors";
+import { ColorField } from "../theme/ColorField";
 import { RANGE_LABEL, VIZ_LABEL } from "./labels";
 import { CUSTOM_RANGE, rangeChoice, withDates, withRangeChoice } from "./customRange";
 import dayjs from "dayjs";
@@ -347,6 +348,21 @@ function MetricWidgetEditor({
           {CHART_VIZZES.includes(viz) && (
             <ChartColors series={preview.res?.series ?? []} options={options} onChange={setOptions} />
           )}
+          <Form.Item label="Appearance" {...item}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <span style={{ color: palette.muted, fontSize: 12 }}>Accent</span>
+              <ColorField value={options.accent ?? null} onChange={(hex) => setOptions({ ...options, accent: hex ?? undefined })} />
+            </div>
+            <Radio.Group
+              value={options.chrome ?? "account"}
+              onChange={(e) => setOptions({ ...options, chrome: e.target.value === "account" ? undefined : e.target.value })}
+              options={[
+                { value: "account", label: "Follow account" },
+                { value: "boxed", label: "Boxed" },
+                { value: "flat", label: "Flat" },
+              ]}
+            />
+          </Form.Item>
           {LABEL_VIZZES.includes(viz) && (
             <Form.Item label="On the chart" {...item}>
               <Checkbox checked={!!options.show_values} onChange={(e) => setOptions({ ...options, show_values: e.target.checked || undefined })}>

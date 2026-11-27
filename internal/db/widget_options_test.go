@@ -75,9 +75,26 @@ func TestWidgetTableLayoutOptions(t *testing.T) {
 		`{"table_columns":"done"}`,
 		`{"table_columns":[""]}`,
 		`{"table_columns":[3]}`,
+		`{"accent":"red"}`,
+		`{"accent":"#abc"}`,
+		`{"chrome":"none"}`,
 	} {
 		if err := checkChartOptions(json.RawMessage(bad)); err == nil {
 			t.Errorf("options %s accepted", bad)
+		}
+	}
+}
+
+func TestWidgetAccentChromeOptions(t *testing.T) {
+	for _, ok := range []string{
+		`{"accent":"#aabbcc"}`,
+		`{"accent":null}`,
+		`{"chrome":"flat"}`,
+		`{"chrome":"boxed"}`,
+		`{"chrome":null}`,
+	} {
+		if err := checkChartOptions(json.RawMessage(ok)); err != nil {
+			t.Errorf("options %s refused: %v", ok, err)
 		}
 	}
 }

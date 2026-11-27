@@ -41,6 +41,12 @@ describe("interface appearance", () => {
     expect(normalizeAppearance({ ...warm, density: "other" })).toEqual(warm);
   });
 
+  it("keeps boxes unless flat is picked, for widgets and cards", () => {
+    expect(normalizeAppearance({})).toMatchObject({ widgetChrome: "boxed", cardChrome: "boxed" });
+    expect(normalizeAppearance({ widgetChrome: "flat", cardChrome: "flat" })).toMatchObject({ widgetChrome: "flat", cardChrome: "flat" });
+    expect(normalizeAppearance({ widgetChrome: "none", cardChrome: 0 })).toMatchObject({ widgetChrome: "boxed", cardChrome: "boxed" });
+  });
+
   it("reads old Classic and Compact saves as Modern and Studio", () => {
     expect(normalizeAppearance({ mode: "compact", style: "warm" })).toEqual({ ...defaultModern, family: "studio", layout: "compact", style: "warm" });
     expect(normalizeAppearance({ mode: "classic" })).toEqual(defaultModern);
@@ -82,7 +88,7 @@ describe("interface appearance", () => {
   it("normalizes motion, corners and text and derives the corner size and text", () => {
     expect(normalizeAppearance({ family: "studio", layout: "default", style: "terminal", motion: "wild", corners: 3, font: "serif" })).toEqual({ ...defaultModern, family: "studio", layout: "default" });
     const custom = normalizeAppearance({ family: "studio", layout: "default", style: "quiet", density: "dense", fontSize: 13, motion: "lively", corners: 0, font: "mono" });
-    expect(custom).toEqual({ family: "studio", layout: "default", style: "quiet", density: "dense", fontSize: 13, motion: "lively", corners: 0, font: "mono" });
+    expect(custom).toEqual({ family: "studio", layout: "default", style: "quiet", density: "dense", fontSize: 13, motion: "lively", corners: 0, font: "mono", widgetChrome: "boxed", cardChrome: "boxed" });
     expect(effectiveRadius({ ...defaultModern, family: "studio", style: "terminal" })).toBe(0);
     expect(effectiveRadius({ ...defaultModern, family: "studio", style: "quiet" })).toBe(4);
     expect(effectiveRadius({ ...defaultModern, family: "studio", style: "quiet", corners: 8 })).toBe(8);

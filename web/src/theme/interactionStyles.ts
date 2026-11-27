@@ -45,6 +45,13 @@ export function interactionCss(): string {
       background: ${palette.panel};
       transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
     }
+    /* Global flat cards (Modern only; Studio's joined rows already are):
+       no box, but the soft shadow stays — and attention edges are untouched. */
+    html[data-ui="modern"][data-card-chrome="flat"] .jb-card:not([data-attention]) {
+      border-color: transparent !important;
+      background: ${palette.panel} !important;
+      box-shadow: 0 1px 2px ${palette.shadow}66 !important;
+    }
     /* Hover brightens the surface and the border a little; the card never
        moves or changes size. */
     .jb-card.jb-clickable:hover, .jb-card.jb-card-pinned {

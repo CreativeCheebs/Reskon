@@ -40,6 +40,10 @@ export interface WidgetOptions {
   layout?: "cards" | "table";
   /** App tables only: column keys to show, in order; absent or empty means all. */
   table_columns?: string[];
+  /** A #rrggbb tint: the title dot, the count-pill tint and (charts) the single-series fallback. */
+  accent?: string;
+  /** "flat" removes the box (transparent, no border or shadow); absent means boxed. */
+  chrome?: "boxed" | "flat";
 }
 
 /** Where a widget's content comes from: a metric, a connected app's data

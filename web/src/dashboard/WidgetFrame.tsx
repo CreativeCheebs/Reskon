@@ -3,6 +3,7 @@ import { Button, Empty, Popconfirm, Spin, Tooltip } from "antd";
 import { DeleteOutlined, EditOutlined, ExportOutlined, HolderOutlined, ReloadOutlined } from "@ant-design/icons";
 import { api } from "../api";
 import { useApp } from "../store";
+import { normalizeAppearance } from "../theme/appearance";
 import { palette } from "../theme/palette";
 import { MIN_WIDTH, type DateOverride, type MetricResult, type Widget } from "./types";
 import { VIZZES } from "./viz/registry";
@@ -153,6 +154,10 @@ export const WidgetFrame = memo(function WidgetFrame({
   onDelete?: (w: Widget) => void;
 }) {
   const { online, boot } = useApp();
+  const prefs = normalizeAppearance(boot.settings?.["appearance"]);
+  // Flat removes the box; a per-widget choice wins over the account-wide one.
+  const flat = widget.options.chrome === "flat" || (widget.options.chrome !== "boxed" && prefs.widgetChrome === "flat");
+  const accent = widget.options.accent && /^#[0-9a-fA-F]{6}$/.test(widget.options.accent) ? widget.options.accent : null;
   // The path carries only the widget's id, so a saved change to its query
   // refetches through dep.
   // Metric widgets, app data and app pages are built; one of a planned
@@ -219,20 +224,23 @@ export const WidgetFrame = memo(function WidgetFrame({
   return (
     <div
       className={widget.h <= 2 ? "jb-widget jb-widget-short" : "jb-widget"}
+      data-chrome={flat ? "flat" : undefined}
       style={{
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        background: palette.panel,
-        border: `1px solid ${editing ? palette.borderStrong : palette.border}`,
+        background: flat ? "transparent" : palette.panel,
+        border: flat ? "1px solid transparent" : `1px solid ${editing ? palette.borderStrong : palette.border}`,
+        boxShadow: "none",
         borderRadius: "var(--jb-radius)",
-        padding: widget.h <= 2 ? "4px 10px" : "8px 10px 10px",
+        padding: flat ? "4px 2px" : widget.h <= 2 ? "4px 10px" : "8px 10px 10px",
         fontSize: 13,
         cursor: editing ? "grab" : undefined,
       }}
     >
       <div className="jb-widget-heading" style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 2, minHeight: 28 }}>
         {editing && <HolderOutlined style={{ color: palette.subtle }} />}
+        {accent && <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: accent, flex: "none" }} />}
         <span className="jb-widget-title" style={{ flex: 1, fontWeight: 600, fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {widget.title || view?.name || (journal ? "Journal" : undefined) || (states ? "Buffs and debuffs" : undefined) || widget.query.metric || widget.query.widget}
         </span>
@@ -289,7 +297,7 @@ export const WidgetFrame = memo(function WidgetFrame({
       ) : board ? (
         boardTasks && view ? (
           <>
-            <ViewBoardBody view={view} tasks={boardTasks} editing={editing} refetch={tasks.refetch} />
+            <ViewBoardBody view={view} tasks={boardTasks} editing={editing} refetch={tasks.refetch} accent={accent} />
             {error && (
               <div role="alert" style={{ color: palette.muted, fontSize: 12, paddingTop: 6 }}>
                 Could not refresh: {error} <Button size="small" type="link" onClick={reload}>Retry</Button>

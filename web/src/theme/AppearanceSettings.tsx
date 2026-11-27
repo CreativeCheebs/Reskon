@@ -119,6 +119,18 @@ export function AppearanceSettings() {
           options={[{ label: "Default", value: "default" }, { label: "Compact", value: "compact" }]}
           value={appearance.layout} onChange={layout => void changeAppearance({ layout })} />
       </div>
+      <div style={{ marginBottom: 16 }}>
+        Widget style{" "}
+        <Segmented<AppearancePreferences["widgetChrome"]> aria-label="Widget style" disabled={!online || savingAppearance}
+          options={[{ label: "Boxed", value: "boxed" }, { label: "Flat", value: "flat" }]}
+          value={appearance.widgetChrome} onChange={widgetChrome => void changeAppearance({ widgetChrome })} />
+      </div>
+      <div style={{ marginBottom: 16 }}>
+        Cards{" "}
+        <Segmented<AppearancePreferences["cardChrome"]> aria-label="Cards" disabled={!online || savingAppearance}
+          options={[{ label: "Boxes", value: "boxed" }, { label: "Flat", value: "flat" }]}
+          value={appearance.cardChrome} onChange={cardChrome => void changeAppearance({ cardChrome })} />
+      </div>
       {appearance.family === "studio" ? <>
         <Space wrap style={{ marginBottom: 16 }}>
           <div>Density{" "}

@@ -4,6 +4,7 @@ import { message } from "../theme/feedback";
 import { api } from "../api";
 import { useApp } from "../store";
 import { palette } from "../theme/palette";
+import { ColorField } from "../theme/ColorField";
 import type { AppWidget, ConnectedApp } from "../apps/types";
 import type { Viz, Widget, WidgetOptions } from "./types";
 import { useMetric, VizBody } from "./WidgetFrame";
@@ -198,6 +199,21 @@ export function AppDataEditor({
             </div>
             <Form.Item label="Title" htmlFor="app-data-title" {...item}>
               <Input id="app-data-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={feed?.title} />
+            </Form.Item>
+            <Form.Item label="Appearance" {...item}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <span style={{ color: palette.muted, fontSize: 12 }}>Accent</span>
+                <ColorField value={options.accent ?? null} onChange={(hex) => setOptions({ ...options, accent: hex ?? undefined })} />
+              </div>
+              <Radio.Group
+                value={options.chrome ?? "account"}
+                onChange={(e) => setOptions({ ...options, chrome: e.target.value === "account" ? undefined : e.target.value })}
+                options={[
+                  { value: "account", label: "Follow account" },
+                  { value: "boxed", label: "Boxed" },
+                  { value: "flat", label: "Flat" },
+                ]}
+              />
             </Form.Item>
             {viz === "table" && shown?.table && (
               <>

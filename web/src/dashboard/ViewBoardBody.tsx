@@ -39,7 +39,7 @@ const CARD: CardConfig = {
   },
 };
 
-export function ViewBoardBody({ view, tasks, editing, refetch }: { view: View; tasks: Task[]; editing: boolean; refetch: () => void }) {
+export function ViewBoardBody({ view, tasks, editing, refetch, accent }: { view: View; tasks: Task[]; editing: boolean; refetch: () => void; accent?: string | null }) {
   const { boot, behaviourOf } = useApp();
   const columns = useMemo(() => openColumns(view, tasks, boot, behaviourOf), [view, tasks, boot, behaviourOf]);
   const [open, setOpen] = useState<number | null>(null);
@@ -69,7 +69,7 @@ export function ViewBoardBody({ view, tasks, editing, refetch }: { view: View; t
         // no-drag: in edit mode the columns' own scrollbars must work, not start a drag of the widget.
         <div className="no-drag" style={{ flex: 1, minHeight: 0, display: "flex", gap: 8, overflowX: "auto" }}>
           {columns.map((c) => (
-            <Column key={c.status.id} column={c} viewId={view.id} onOpen={onOpen} editing={editing} refetch={refetch} />
+            <Column key={c.status.id} column={c} viewId={view.id} onOpen={onOpen} editing={editing} refetch={refetch} accent={accent} />
           ))}
         </div>
       )}
@@ -101,17 +101,20 @@ function Column({
   onOpen,
   editing,
   refetch,
+  accent,
 }: {
   column: OpenColumn;
   viewId: number;
   onOpen?: (id: number, next?: NextMode) => void;
   editing: boolean;
   refetch: () => void;
+  accent?: string | null;
 }) {
   const T = useTerms();
   const { status, count, shown } = column;
   const color = status.color && /^#[0-9a-fA-F]{6}$/.test(status.color) ? status.color : palette.muted;
-  const pillBg = blend(color, palette.bg, 0.2);
+  const tint = accent && /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : color;
+  const pillBg = blend(tint, palette.bg, 0.2);
   const more = count - shown.length;
   // Looks like a column of the real board (board/Column.tsx), only smaller.
   return (
@@ -137,7 +140,7 @@ function Column({
         <span className="jb-board-column-name" style={{ fontWeight: 600, fontSize: 12.5, color: palette.fg, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={status.name}>
           {status.name}
         </span>
-        <span aria-hidden="true" className="jb-number" style={{ minWidth: 20, height: 16, padding: "0 6px", boxSizing: "border-box", borderRadius: 8, fontSize: 10.5, fontWeight: 600, lineHeight: "16px", textAlign: "center", background: pillBg, color: readable(color, pillBg) }}>
+        <span aria-hidden="true" className="jb-number" style={{ minWidth: 20, height: 16, padding: "0 6px", boxSizing: "border-box", borderRadius: 8, fontSize: 10.5, fontWeight: 600, lineHeight: "16px", textAlign: "center", background: pillBg, color: readable(tint, pillBg) }}>
           {count}
         </span>
       </div>

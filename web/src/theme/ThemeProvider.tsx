@@ -76,6 +76,8 @@ function applyGlobalStyles(prefs: AppearancePreferences) {
   root.dataset.density = prefs.density;
   root.dataset.layout = prefs.layout;
   root.dataset.motion = prefs.motion;
+  root.dataset.widgetChrome = prefs.widgetChrome;
+  root.dataset.cardChrome = prefs.cardChrome;
   const properties = {
     "--jb-font-size": prefs.fontSize + "px", "--jb-spacing": density.padding + "px",
     "--jb-radius": radius + "px", "--jb-gap": density.gap + "px",
