@@ -133,6 +133,18 @@ export function compactCss(): string {
     ${sized} .jb-card[data-card-density="compact"] {
       --jb-card-padding: max(2px, calc(var(--jb-small-gap) - 2px));
     }
+    /* The dashboard Kanban widget in Modern compact gets a denser card so
+       three columns fit without clipping the last card. Board cards and
+       Studio are untouched: same sizing source, only tighter gaps here. */
+    ${modernCompact} .jb-widget .jb-board-column {
+      min-width: 150px;
+    }
+    ${modernCompact} .jb-widget .jb-board-rows {
+      gap: 6px !important;
+    }
+    ${modernCompact} .jb-widget .jb-card-title {
+      line-height: 1.3 !important;
+    }
     /* Attention is a left edge, never the divider: the divider stays the
        neutral border colour so an overdue row is marked without an awkward
        coloured underline. The chip text ("Overdue", "Stalled") still says it
