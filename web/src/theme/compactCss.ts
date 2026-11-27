@@ -6,9 +6,18 @@ export function compactCss(): string {
   // Joined task rows (Studio's compact layout); the default layout keeps
   // separated, fully bordered cards.
   const joined = 'html[data-ui="studio"][data-layout="compact"]';
+  // Modern's compact layout keeps the classic separated cards, but they use
+  // the same sizing as Studio's rows (padding, row height, type sizes) so a
+  // column fits the same number of cards. The joined-row look (shared edges,
+  // transparent rows, hover wash) stays Studio-only below.
+  const modernCompact = 'html[data-ui="modern"][data-layout="compact"]';
+  const sized = `${joined}, ${modernCompact}`;
+  // Type sizing: Studio uses it in both layouts (as before); Modern only in
+  // its compact layout.
+  const sizedType = `${root}, ${modernCompact}`;
   const rowHover = blend(palette.hover, palette.panel, 0.75);
   return `
-    ${root} {
+    ${root}, ${modernCompact} {
       --jb-secondary-size: max(11px, calc(var(--jb-font-size) - 2px));
       --jb-small-gap: max(3px, calc(var(--jb-gap) / 2));
     }
@@ -91,35 +100,37 @@ export function compactCss(): string {
       border-radius: var(--jb-radius) !important;
       border-top-width: 1px !important;
     }
-    ${root} .jb-board-column-heading {
+    ${sizedType} .jb-board-column-heading {
       padding: var(--jb-small-gap) var(--jb-spacing) !important;
     }
-    ${root} .jb-board-column-name {
+    ${sizedType} .jb-board-column-name {
       font-size: var(--jb-font-size) !important;
     }
-    ${joined} .jb-board-column-body {
+    ${sized} .jb-board-column-body {
       padding: 0 var(--jb-small-gap) var(--jb-small-gap) !important;
     }
     ${joined} .jb-board-rows {
       gap: 0 !important;
     }
-    ${joined} .jb-card {
+    ${sized} .jb-card {
       --jb-card-padding: var(--jb-small-gap);
-      --jb-card-separator: ${palette.border};
       min-height: var(--jb-row);
       box-sizing: border-box;
       justify-content: center;
       gap: var(--jb-card-padding) !important;
       padding: var(--jb-card-padding) var(--jb-spacing) !important;
+      border-radius: var(--jb-radius) !important;
+    }
+    ${joined} .jb-card {
+      --jb-card-separator: ${palette.border};
       /* The row divider is an underline like the mock's, as thick as the
          attention edge (3px) so it reads as a division, not a hairline. */
       border-width: 0 0 3px !important;
       border-bottom-color: var(--jb-card-separator) !important;
-      border-radius: var(--jb-radius) !important;
       background: transparent;
       box-shadow: none !important;
     }
-    ${joined} .jb-card[data-card-density="compact"] {
+    ${sized} .jb-card[data-card-density="compact"] {
       --jb-card-padding: max(2px, calc(var(--jb-small-gap) - 2px));
     }
     /* Attention is a left edge, never the divider: the divider stays the
@@ -132,14 +143,14 @@ export function compactCss(): string {
     ${root} .jb-card[data-attention="overdue"] {
       box-shadow: inset 3px 0 0 ${palette.warn} !important;
     }
-    ${root} .jb-card-heading {
+    ${sizedType} .jb-card-heading {
       gap: var(--jb-small-gap) !important;
     }
-    ${root} .jb-card-title {
+    ${sizedType} .jb-card-title {
       font-size: var(--jb-font-size) !important;
       line-height: max(19px, 1.35em) !important;
     }
-    ${root} .jb-card-meta > span {
+    ${sizedType} .jb-card-meta > span {
       max-width: 100%;
       border-radius: var(--jb-radius) !important;
       font-size: var(--jb-secondary-size) !important;
@@ -149,12 +160,12 @@ export function compactCss(): string {
       white-space: normal !important;
       overflow-wrap: anywhere;
     }
-    ${root} .jb-card-details {
+    ${sizedType} .jb-card-details {
       gap: 2px var(--jb-spacing) !important;
       font-size: var(--jb-secondary-size) !important;
       line-height: 1.45 !important;
     }
-    ${root} .jb-card-details > span {
+    ${sizedType} .jb-card-details > span {
       max-width: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
