@@ -1,5 +1,5 @@
 import { theme, type ThemeConfig } from "antd";
-import { defaultClassic, effectiveFonts, effectiveRadius, type AppearancePreferences } from "./appearance";
+import { defaultModern, effectiveFonts, effectiveRadius, type AppearancePreferences } from "./appearance";
 import { densities } from "./compactStyles";
 import { blend, isDarkPalette, palette } from "./palette";
 
@@ -7,19 +7,21 @@ import { blend, isDarkPalette, palette } from "./palette";
 // theme, compact controls, rounded corners and no button shadows. Built from
 // the palette each time the theme changes. Motion is about a third of
 // Ant's default (0.1/0.2/0.3s), so panels and menus open without a wait.
-export function makeAntTheme(prefs: AppearancePreferences = defaultClassic): ThemeConfig {
-  const compact = prefs.mode === "compact";
+export function makeAntTheme(prefs: AppearancePreferences = defaultModern): ThemeConfig {
+  const compact = prefs.family === "studio";
+  // Modern's compact layout keeps the classic look with tighter measures.
+  const tight = !compact && prefs.layout === "compact";
+  const height = compact ? densities[prefs.density].height : tight ? densities.compact.height : 36;
   const motion = prefs.motion;
   const radius = effectiveRadius(prefs);
   const fonts = effectiveFonts(prefs);
-  const height = densities[prefs.density].height;
   const baseAlgorithm = isDarkPalette() ? theme.darkAlgorithm : theme.defaultAlgorithm;
   // Ant uses the previous algorithm's small text as its new base size,
   // and subtracts four pixels from the regular control height.
   const compactAlgorithm: typeof theme.compactAlgorithm = (seed, previous) =>
     theme.compactAlgorithm(seed, { ...(previous ?? baseAlgorithm(seed)), fontSizeSM: prefs.fontSize, controlHeight: height + 4 });
   return {
-    algorithm: [baseAlgorithm, compact ? compactAlgorithm : theme.compactAlgorithm],
+    algorithm: [baseAlgorithm, compact || tight ? compactAlgorithm : theme.compactAlgorithm],
     token: {
       colorBgBase: palette.bg,
       colorBgLayout: palette.bg,
@@ -46,11 +48,11 @@ export function makeAntTheme(prefs: AppearancePreferences = defaultClassic): The
       borderRadius: compact ? radius : 8,
       borderRadiusSM: compact ? radius : 6,
       borderRadiusLG: compact ? radius : 10,
-      controlHeight: compact ? height : 36,
-      controlHeightSM: compact ? Math.max(24, height - 4) : 32,
-      controlHeightLG: compact ? height + 4 : 40,
-      fontSize: compact ? prefs.fontSize : 13,
-      ...(compact && { fontSizeSM: Math.max(11, prefs.fontSize - 2) }),
+      controlHeight: height,
+      controlHeightSM: compact ? Math.max(24, height - 4) : tight ? Math.max(24, height - 4) : 32,
+      controlHeightLG: compact ? height + 4 : tight ? height + 4 : 40,
+      fontSize: compact || tight ? prefs.fontSize : 13,
+      ...((compact || tight) && { fontSizeSM: Math.max(11, prefs.fontSize - 2) }),
       fontFamily: compact ? fonts.font : "DM Sans, system-ui, sans-serif",
       // Still means no movement at all, including pop-ups and menus.
       motionDurationFast: motion === "still" ? "0s" : "0.05s",
@@ -83,7 +85,7 @@ export function makeAntTheme(prefs: AppearancePreferences = defaultClassic): The
         darkItemSelectedColor: palette.fg,
         darkGroupTitleColor: palette.subtle,
         darkItemDisabledColor: palette.subtle,
-        itemHeight: compact ? height : 38,
+        itemHeight: compact || tight ? height : 38,
         itemMarginInline: 12,
         itemMarginBlock: 2,
         itemBorderRadius: compact ? radius : 7,

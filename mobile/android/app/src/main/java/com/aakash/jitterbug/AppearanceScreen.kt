@@ -45,15 +45,28 @@ fun AppearanceScreen() {
             Card(pad = 16.dp) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.weight(1f)) {
-                        Pill("Classic", !Appearance.compact, action = true,
+                        Pill("Modern", !Appearance.compact, action = true,
                             description = "Use the original look") {
                             Appearance.compact = false; save()
                         }
                     }
                     Box(Modifier.weight(1f)) {
-                        Pill("Compact", Appearance.compact, action = true,
+                        Pill("Studio", Appearance.compact, action = true,
                             description = "Use the new styles") {
                             Appearance.compact = true; save()
+                        }
+                    }
+                }
+            }
+            SectionTitle("Layout")
+            Card(pad = 16.dp) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AppLayout.values().forEach { layout ->
+                        Box(Modifier.weight(1f)) {
+                            Pill(layout.label, layout == Appearance.layout, action = true,
+                                description = "Use the ${layout.label} layout") {
+                                Appearance.layout = layout; save()
+                            }
                         }
                     }
                 }
@@ -145,7 +158,7 @@ fun AppearanceScreen() {
                 )
             } else {
                 T(
-                    "Classic is the look the app always had. Compact offers the same five styles, spacing and text sizes as the web app.",
+                    "Modern is the look the app always had. Studio offers the same five styles, spacing and text sizes as the web app.",
                     Palette.muted, 13.sp,
                 )
             }

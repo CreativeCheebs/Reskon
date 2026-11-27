@@ -6,7 +6,7 @@ import { similarStyles } from "../task/SimilarTasks";
 // lift on hover; Lively adds a bigger lift, a soft shadow and nudging rows.
 // People who ask their computer for less movement always get Still.
 export function motionCss(): string {
-  const c = 'html[data-ui="compact"]';
+  const c = 'html[data-ui="studio"]';
   const animated = `:is(.jb-card, .jb-widget, .jb-settings-panel, .jb-task-panel .ant-descriptions, .ant-btn,
     .jb-menu .ant-dropdown-menu-item, .jb-snooze-row, .jb-rail-btn)`;
   return `

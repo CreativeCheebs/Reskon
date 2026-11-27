@@ -109,11 +109,17 @@ export function AppearanceSettings() {
     <div style={{ maxWidth: 980 }}>
       <div style={{ marginBottom: 16 }}>
         Interface{" "}
-        <Segmented<AppearancePreferences["mode"]> aria-label="Interface" disabled={!online || savingAppearance}
-          options={[{ label: "Classic", value: "classic" }, { label: "Compact beta", value: "compact" }]}
-          value={appearance.mode} onChange={mode => void changeAppearance({ mode })} />
+        <Segmented<AppearancePreferences["family"]> aria-label="Interface" disabled={!online || savingAppearance}
+          options={[{ label: "Modern", value: "modern" }, { label: "Studio", value: "studio" }]}
+          value={appearance.family} onChange={family => void changeAppearance({ family })} />
       </div>
-      {appearance.mode === "compact" ? <>
+      <div style={{ marginBottom: 16 }}>
+        Layout{" "}
+        <Segmented<AppearancePreferences["layout"]> aria-label="Layout" disabled={!online || savingAppearance}
+          options={[{ label: "Default", value: "default" }, { label: "Compact", value: "compact" }]}
+          value={appearance.layout} onChange={layout => void changeAppearance({ layout })} />
+      </div>
+      {appearance.family === "studio" ? <>
         <Space wrap style={{ marginBottom: 16 }}>
           <div>Density{" "}
             <Segmented<AppearancePreferences["density"]> aria-label="Density" disabled={!online || savingAppearance}

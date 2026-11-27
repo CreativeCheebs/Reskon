@@ -61,16 +61,20 @@ document.head.appendChild(style);
  *  hover and focus states of cards, toolbar and sidebar. */
 function applyGlobalStyles(prefs: AppearancePreferences) {
   const root = document.documentElement;
-  const compact = prefs.mode === "compact";
-  const density = densities[prefs.density];
-  // The corner and text tokens live on the page in both modes, so every
-  // component reads them instead of hard-coding its own. Classic keeps 8px
-  // corners and the reading font; Compact follows the chosen style and the
+  const compact = prefs.family === "studio";
+  // Modern's compact layout borrows the compact measures while keeping the
+  // classic look; Studio uses its chosen spacing in both layouts.
+  const density = compact ? densities[prefs.density] : prefs.layout === "compact" ? densities.compact : densities.comfortable;
+  const roomy = !compact && prefs.layout === "default";
+  // The corner and text tokens live on the page in both families, so every
+  // component reads them instead of hard-coding its own. Modern keeps 8px
+  // corners and the reading font; Studio follows the chosen style and the
   // person's own corners and font choices.
   const radius = compact ? effectiveRadius(prefs) : 8;
   const fonts = compact ? effectiveFonts(prefs) : { font: "DM Sans, sans-serif", numericFont: "DM Sans, sans-serif" };
-  root.dataset.ui = prefs.mode;
+  root.dataset.ui = prefs.family;
   root.dataset.density = prefs.density;
+  root.dataset.layout = prefs.layout;
   root.dataset.motion = prefs.motion;
   const properties = {
     "--jb-font-size": prefs.fontSize + "px", "--jb-spacing": density.padding + "px",
@@ -79,11 +83,11 @@ function applyGlobalStyles(prefs: AppearancePreferences) {
     "--jb-font": fonts.font, "--jb-numeric-font": fonts.numericFont,
   };
   for (const [key, value] of Object.entries(properties)) {
-    if (compact || key === "--jb-radius" || key === "--jb-font" || key === "--jb-numeric-font") root.style.setProperty(key, value);
+    if (!roomy || key === "--jb-radius" || key === "--jb-font" || key === "--jb-numeric-font") root.style.setProperty(key, value);
     else root.style.removeProperty(key);
   }
   document.body.style.fontFamily = compact ? fonts.font : "DM Sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-  document.body.style.fontSize = compact ? prefs.fontSize + "px" : "";
+  document.body.style.fontSize = roomy ? "" : prefs.fontSize + "px";
   document.body.style.background = palette.bg;
   document.body.style.color = palette.fg;
   style.textContent = `
@@ -114,7 +118,7 @@ export function ThemeProvider({ children }: { children: () => ReactNode }) {
     local.set("jitterbug.appearance", JSON.stringify(prefs));
     updateAppearance(prefs);
   }, []);
-  const theme = appearance.mode === "compact" ? compactThemes[appearance.style] : resolveTheme(choice, dark);
+  const theme = appearance.family === "studio" ? compactThemes[appearance.style] : resolveTheme(choice, dark);
   // The palette is set while rendering, before any child reads it. (Doing it
   // again for the same theme is harmless.)
   const antTheme = useMemo(() => {

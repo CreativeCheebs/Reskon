@@ -135,7 +135,7 @@ fun JbTheme(content: @Composable () -> Unit) {
     val corner = Appearance.cardRadius()
     val small = Appearance.smallRadius()
     val base = LocalDensity.current
-    val s = if (Appearance.compact) Appearance.density.scale else 1f
+    val s = if (Appearance.compact) Appearance.spacingScale() else if (Appearance.layout == AppLayout.COMPACT) 0.9f else 1f
     val t = if (Appearance.compact) Appearance.textScale() else 1f
     CompositionLocalProvider(LocalDensity provides Density(base.density * s, base.fontScale * t / s)) {
         MaterialTheme(

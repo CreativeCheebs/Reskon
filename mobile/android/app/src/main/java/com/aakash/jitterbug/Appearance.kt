@@ -108,6 +108,17 @@ enum class AppDensity(val label: String, val scale: Float) {
     }
 }
 
+/** The layout inside each family: the roomy default, or the tighter compact one. */
+enum class AppLayout(val label: String) {
+    DEFAULT("Default"),
+    COMPACT("Compact");
+
+    companion object {
+        fun fromName(name: String?): AppLayout =
+            values().firstOrNull { it.name == name } ?: DEFAULT
+    }
+}
+
 /** Text sizes on this phone: the same 13–16 choices as the web, 15 normal. */
 object AppText {
     val options = listOf(13, 14, 15, 16)
@@ -166,6 +177,7 @@ object Appearance {
     var corners by mutableStateOf(AppCorners.STYLE)
     var font by mutableStateOf(AppFont.STYLE)
     var motion by mutableStateOf(AppMotion.SUBTLE)
+    var layout by mutableStateOf(AppLayout.DEFAULT)
 
     private const val FILE = "appearance"
     fun load(ctx: Context) {
@@ -177,6 +189,7 @@ object Appearance {
         corners = AppCorners.fromName(p.getString("corners", null))
         font = AppFont.fromName(p.getString("font", null))
         motion = AppMotion.fromName(p.getString("motion", null))
+        layout = AppLayout.fromName(p.getString("layout", null))
     }
 
     fun save(ctx: Context) {
@@ -188,6 +201,7 @@ object Appearance {
             .putString("corners", corners.name)
             .putString("font", font.name)
             .putString("motion", motion.name)
+            .putString("layout", layout.name)
             .apply()
     }
 
@@ -199,15 +213,19 @@ object Appearance {
     fun cardRadius(): Dp = if (!compact) 16.dp else (corners.dp ?: style.card).dp
     fun smallRadius(): Dp = if (!compact) 6.dp else (corners.dp ?: style.small).dp
 
-    /** What Settings shows under Appearance, e.g. "Compact · Terminal". */
+    /** The spacing multiplier: the density's step, tightened in the compact layout. */
+    fun spacingScale(): Float = density.scale * if (layout == AppLayout.COMPACT) 0.9f else 1f
+
+    /** What Settings shows under Appearance, e.g. "Studio · Terminal". */
     fun summary(): String {
-        if (!compact) return "Classic"
+        if (!compact) return "Modern" + if (layout == AppLayout.COMPACT) " · Compact layout" else ""
         val extra = listOf(
+            layout.takeIf { it != AppLayout.DEFAULT }?.let { "Compact layout" },
             motion.takeIf { it != AppMotion.SUBTLE }?.label,
             corners.takeIf { it != AppCorners.STYLE }?.label,
             font.takeIf { it != AppFont.STYLE }?.label,
         ).filterNotNull()
-        return (listOf("Compact", style.label) + extra).joinToString(" · ")
+        return (listOf("Studio", style.label) + extra).joinToString(" · ")
     }
     fun textScale(): Float = AppText.scale(fontSize)
 }

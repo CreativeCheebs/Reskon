@@ -12,7 +12,18 @@ class AppearanceTest {
         assertEquals(AppCorners.STYLE, Appearance.corners)
         assertEquals(AppFont.STYLE, Appearance.font)
         assertEquals(AppMotion.SUBTLE, Appearance.motion)
-        assertEquals("Classic", Appearance.summary())
+        assertEquals(AppLayout.DEFAULT, Appearance.layout)
+        assertEquals("Modern", Appearance.summary())
+    }
+
+    @Test fun layoutTightensSpacingAndShowsInTheSummary() {
+        assertEquals(AppLayout.DEFAULT, AppLayout.fromName(null))
+        assertEquals(AppLayout.COMPACT, AppLayout.fromName("COMPACT"))
+        assertEquals(1f, Appearance.spacingScale())
+        Appearance.layout = AppLayout.COMPACT
+        assertEquals(0.9f, Appearance.spacingScale())
+        assertEquals("Modern · Compact layout", Appearance.summary())
+        Appearance.layout = AppLayout.DEFAULT
     }
 
     @Test fun everyStyleResolvesAndOnlyDaylightIsLight() {

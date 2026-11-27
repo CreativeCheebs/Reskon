@@ -21,6 +21,10 @@ The owner asked for the web's new look on Android too, as a switch that keeps th
 
 The choice is kept on the phone alone, not synced with the account, so the app still starts offline and the two devices can differ. Spacing scales every measure through the display density and text size scales on top of it, so the two settings stay independent exactly as on the web. Classic is guarded branch by branch in the shared components, so it cannot drift: every Compact branch has a Classic literal beside it.
 
+### Modern and Studio, each with Default and Compact layouts (owner request, 2026-11-27)
+
+The owner found Compact too different from Classic, so Classic becomes Modern and Compact becomes Studio, each with a Default (roomy) and a Compact (tighter) layout. Studio's Compact layout is the joined-row look Studio always had; its Default layout keeps separated cards. People who already used Compact keep the tighter look; everyone else starts roomy. Modern's Compact layout keeps the classic look with tighter measures. Old saved `mode` values read as the matching family. Density, text size, motion, corners and text choices are unchanged, as is the phone gaining the same family names plus a layout choice that tightens spacing a step. Grouped settings search results and the About page's build statistics shipped in the same release.
+
 ### Uniform corners, motion, corners and text options (owner request, 2026-11-27)
 
 The owner liked the uniformity review mock (`mockups/reskon/uniformity-mock.html`, now with six style variants, a corner switcher and a motion switcher) and asked to build it: one corner token owns every box in Compact and Classic, with dots staying circles, count pills staying pills, and tiny data marks (legend squares, timeline bars) keeping their shape. Compact gains three saved choices alongside style, spacing and text size: Motion (Still/Subtle/Lively, default Subtle; the computer's reduced-motion setting always means Still), Corners (the style's own, or Square 0 / Soft 2 / Round 4 / Classic 8) and Text (the style's own, monospace, or sans-serif). Fixed sizes were chosen over free numbers so every style keeps a small set of deliberate looks. The phone does not get these three choices yet; that is a separate step needing its own release.
@@ -676,7 +680,21 @@ Fireworks' catalogue does not describe each model's adjustable reasoning levels.
 
 The web quick-capture confirmation puts Area alongside Energy type and Level, wrapping when there is not enough room. The separate Note box is removed from this popup because Description already covers it. The original query goes into Description and the AI's short name goes into Title for a session without a linked task, so its list name stays short. A linked task keeps the normal task-title fallback. The full original query stays in Description, including long pasted text, and also remains in the capture record for checking the AI's answer later. Ordinary session logging and editing keep their notes, and existing notes are not changed.
 
+### ADHD panel decisions (owner, 2026-11-27)
+
+A research round with saved sources and a three-way panel debate ([`docs/research/`](research/README.md)) produced a plan; the owner answered the four questions it raised:
+
+- **Today screen replaces Home, Day screen merged in: yes.** All three panelists agreed. One fixed, no-scroll screen answers "what's next, what's waiting, does the day fit".
+- **Calendar: read-only link, switched on in week 2 of Phase 1.** Two-way sync and a separate calendar were both rejected (sync breakage, two sources of truth); a widget alone cannot see appointments. The panel was split on timing (first / week 2 / after a month); the owner chose week 2.
+- **Areas on Today: the owner picks which (max 6).** Quiet areas show one grey sentence, not empty bars, so the screen never becomes a wall of "last session 40 days ago".
+- **Forecast lines on the project chart: a switch, off by default.** The skeptic argued a line ending past the due date reads like a grade; the designer wanted them.
+- **"90% of ADHD solved" is not a goal.** No source measures it; the promise is testable instead: on a bad morning, one screen, ten seconds, know what to do next.
+- **Round 3, after the panel read the owner's anonymised notes** (`docs/research/sources/lived-experience/`): Phase 1 also gets a "Day ends at" line, a one-tap "Rest / Low day" mark (no points) and "worked, no task" sessions, because the notes showed sleep drift and blank logs on bad days in every batch. The evening "What I did" view and low-energy day mode (offered, never forced) go to Phase 2. Reminders: opt-in, each fires once, off by default (planned end, one break suggestion, one optional phone wind-down notice), because the notes asked for prompts but also said nagging made things worse.
+- Rules carried into this work: no streaks, scores or grades; no ratios between energy types; "on track" only against the person's own due date or estimate, written as facts; no red/amber/green on these screens; planned and unplanned shown side by side, never as a percent of each other.
+
 ## Open questions
+
+- **The ADHD panel's cuts (2026-11-27).** The panel proposed finishing the retirement of the hidden ceilings screens, seeding fewer dashboards, shipping or deleting half-built features (Drift metric, Stuck view and widget, Day label) and trimming the 12 chart types. The owner wants to go through these one by one; nothing is cut yet.
 
 - **A planner event's name on its session.** Logging time against an event line puts the line's name in the session's description. Now that sessions have a title, should it go in the title instead? Left as it was (2026-11-20).
 - **"Too low" on the ceiling question.** It only cancels a "too high" hold. Should it suggest more hours for the next days?

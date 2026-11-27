@@ -2,6 +2,13 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.12.0 (27 Nov 2026)
+
+- Classic is now Modern and Compact is now Studio, each with a Default (roomy) and a Compact (tighter) layout; Studio's Compact layout keeps the joined task rows, its Default layout has separated cards, and people who already used Compact keep the tighter look.
+- Settings search results are grouped under their menu headings instead of one flat list.
+- The About page shows what the app is made of: lines of code, AI chats behind it and the owner's words, recounted with a script.
+- The phone uses the same Modern and Studio names with a layout choice and matching style corners.
+
 ## 0.11.0 (27 Nov 2026)
 
 - Dashboard widgets share one text size scale: one hero number size, one row size, one label size.

@@ -5,7 +5,10 @@ import { palette } from "./palette";
 // Corners still read the corner token (square unless the person picked
 // otherwise in Settings > Appearance > Corners).
 export function terminalCss(): string {
-  const root = 'html[data-ui="compact"]';
+  const root = 'html[data-ui="studio"]';
+  // The joined card frame only applies in the compact layout; the default
+  // layout keeps separated cards (with borderless text and square bars).
+  const joined = 'html[data-ui="studio"][data-layout="compact"]';
   const r = "var(--jb-radius)";
   return `
     ${root} .jb-board-column {
@@ -44,7 +47,7 @@ export function terminalCss(): string {
     ${root} .jb-column-limit[data-tone="danger"] { color: ${palette.danger} !important; }
     ${root} .jb-board-column-body { padding: 0 !important; }
     ${root} .jb-board-rows { gap: 0 !important; }
-    ${root} .jb-card {
+    ${joined} .jb-card {
       --jb-card-padding: var(--jb-small-gap);
       border-width: 0 0 1px !important;
       border-bottom-color: ${palette.border} !important;

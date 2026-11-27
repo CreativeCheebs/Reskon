@@ -2,7 +2,10 @@ import { blend, palette } from "./palette";
 
 // Compact surfaces use the same markup and controls as Classic.
 export function compactCss(): string {
-  const root = 'html[data-ui="compact"]';
+  const root = 'html[data-ui="studio"]';
+  // Joined task rows (Studio's compact layout); the default layout keeps
+  // separated, fully bordered cards.
+  const joined = 'html[data-ui="studio"][data-layout="compact"]';
   const rowHover = blend(palette.hover, palette.panel, 0.75);
   return `
     ${root} {
@@ -94,13 +97,13 @@ export function compactCss(): string {
     ${root} .jb-board-column-name {
       font-size: var(--jb-font-size) !important;
     }
-    ${root} .jb-board-column-body {
+    ${joined} .jb-board-column-body {
       padding: 0 var(--jb-small-gap) var(--jb-small-gap) !important;
     }
-    ${root} .jb-board-rows {
+    ${joined} .jb-board-rows {
       gap: 0 !important;
     }
-    ${root} .jb-card {
+    ${joined} .jb-card {
       --jb-card-padding: var(--jb-small-gap);
       --jb-card-separator: ${palette.border};
       min-height: var(--jb-row);
@@ -116,7 +119,7 @@ export function compactCss(): string {
       background: transparent;
       box-shadow: none !important;
     }
-    ${root} .jb-card[data-card-density="compact"] {
+    ${joined} .jb-card[data-card-density="compact"] {
       --jb-card-padding: max(2px, calc(var(--jb-small-gap) - 2px));
     }
     /* Attention is a left edge, never the divider: the divider stays the
@@ -159,9 +162,9 @@ export function compactCss(): string {
     ${root} :is(.jb-sortable, .jb-card-wrap) {
       border-radius: var(--jb-radius);
     }
-    ${root} .jb-card.jb-clickable:hover,
-    ${root} .jb-card.jb-card-pinned,
-    ${root} .jb-card-wrap:hover .jb-card.jb-clickable {
+    ${joined} .jb-card.jb-clickable:hover,
+    ${joined} .jb-card.jb-card-pinned,
+    ${joined} .jb-card-wrap:hover .jb-card.jb-clickable {
       background: ${rowHover};
       border-bottom-color: var(--jb-card-separator) !important;
     }
@@ -170,7 +173,7 @@ export function compactCss(): string {
       outline-offset: -2px;
       box-shadow: none;
     }
-    ${root} .jb-sortable:focus-visible .jb-card {
+    ${joined} .jb-sortable:focus-visible .jb-card {
       border-bottom-color: var(--jb-card-separator) !important;
     }
     ${root} :is(.jb-card-rail, .jb-rail-btn, .jb-menu-panel),

@@ -188,7 +188,7 @@ export const groupsFor = (T: Terms): { label: string; sections: Section[] }[] =>
       {
         key: "appearance",
         label: "Appearance",
-        intro: "Choose Classic or Compact beta. Each keeps its own colours. Your appearance is saved to your account and follows you to other browsers.",
+        intro: "Choose Modern or Studio, each with a Default or Compact layout. Each keeps its own colours. Your appearance is saved to your account and follows you to other browsers.",
         render: () => <AppearanceSettings />,
         bare: true,
       },
