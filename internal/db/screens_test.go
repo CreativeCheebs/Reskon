@@ -38,3 +38,28 @@ func TestShowDayScreenIsAYesOrNo(t *testing.T) {
 		t.Errorf("stored %s, want true", got["show_day_screen"])
 	}
 }
+
+func TestDayEndsAtSetting(t *testing.T) {
+	ctx := context.Background()
+	d := openTest(t)
+
+	if ends, err := d.DayEndsAt(ctx); err != nil || ends != "22:30" {
+		t.Fatalf("default = %q, %v; want 22:30", ends, err)
+	}
+	for _, ok := range []string{`"22:30"`, `"07:00"`, `"00:00"`, `"23:59"`} {
+		if err := d.PutSetting(ctx, "day_ends_at", json.RawMessage(ok)); err != nil {
+			t.Errorf("%s refused: %v", ok, err)
+		}
+	}
+	for _, bad := range []string{`"late"`, `"2230"`, `"24:00"`, `"22:60"`, `"9:30"`, `22`, `null`, `{}`, `[]`} {
+		if err := d.PutSetting(ctx, "day_ends_at", json.RawMessage(bad)); err == nil {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+	if err := d.PutSetting(ctx, "day_ends_at", json.RawMessage(`"21:15"`)); err != nil {
+		t.Fatal(err)
+	}
+	if ends, err := d.DayEndsAt(ctx); err != nil || ends != "21:15" {
+		t.Errorf("stored = %q, %v; want 21:15", ends, err)
+	}
+}

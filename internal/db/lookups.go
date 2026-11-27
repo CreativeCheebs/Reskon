@@ -338,6 +338,11 @@ func (d *DB) PutSetting(ctx context.Context, key string, value json.RawMessage) 
 			return err
 		}
 	}
+	if key == "day_ends_at" {
+		if err := checkDayEndsAt(value); err != nil {
+			return err
+		}
+	}
 	if boolSettings[key] {
 		if err := checkBoolSetting(key, value); err != nil {
 			return err
