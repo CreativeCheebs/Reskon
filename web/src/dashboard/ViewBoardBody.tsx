@@ -132,16 +132,16 @@ function Column({
         minHeight: 0,
       }}
     >
-      <div className="jb-board-column-heading" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px 6px 12px", minHeight: 32, boxSizing: "border-box" }}>
+      <div className="jb-board-column-heading" style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 8px 2px 10px", minHeight: 28, boxSizing: "border-box" }}>
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: color, flex: "none" }} />
-        <span className="jb-board-column-name" style={{ fontWeight: 600, fontSize: 13, color: palette.fg, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={status.name}>
+        <span className="jb-board-column-name" style={{ fontWeight: 600, fontSize: 12.5, color: palette.fg, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={status.name}>
           {status.name}
         </span>
-        <span aria-hidden="true" className="jb-number" style={{ minWidth: 20, height: 18, padding: "0 6px", boxSizing: "border-box", borderRadius: 9, fontSize: 11, fontWeight: 600, lineHeight: "18px", textAlign: "center", background: pillBg, color: readable(color, pillBg) }}>
+        <span aria-hidden="true" className="jb-number" style={{ minWidth: 20, height: 16, padding: "0 6px", boxSizing: "border-box", borderRadius: 8, fontSize: 10.5, fontWeight: 600, lineHeight: "16px", textAlign: "center", background: pillBg, color: readable(color, pillBg) }}>
           {count}
         </span>
       </div>
-      <div className="no-drag jb-board-column-body jb-board-rows" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "2px 8px 8px", display: "flex", flexDirection: "column", gap: 8 }}>
+      <div className="no-drag jb-board-column-body jb-board-rows" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 6px 6px", display: "flex", flexDirection: "column", gap: 6 }}>
         {shown.map((t) => (
           <WidgetCard key={t.id} task={t} onOpen={onOpen} editing={editing} refetch={refetch} />
         ))}

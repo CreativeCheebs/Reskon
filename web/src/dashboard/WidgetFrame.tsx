@@ -226,14 +226,14 @@ export const WidgetFrame = memo(function WidgetFrame({
         background: palette.panel,
         border: `1px solid ${editing ? palette.borderStrong : palette.border}`,
         borderRadius: "var(--jb-radius)",
-        padding: widget.h <= 2 ? "4px 10px" : "12px 14px 14px",
+        padding: widget.h <= 2 ? "4px 10px" : "8px 10px 10px",
         fontSize: 13,
         cursor: editing ? "grab" : undefined,
       }}
     >
-      <div className="jb-widget-heading" style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: widget.h <= 2 ? 2 : 6, minHeight: 32 }}>
+      <div className="jb-widget-heading" style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 2, minHeight: 28 }}>
         {editing && <HolderOutlined style={{ color: palette.subtle }} />}
-        <span className="jb-widget-title" style={{ flex: 1, fontWeight: 600, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span className="jb-widget-title" style={{ flex: 1, fontWeight: 600, fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {widget.title || view?.name || (journal ? "Journal" : undefined) || (states ? "Buffs and debuffs" : undefined) || widget.query.metric || widget.query.widget}
         </span>
         <span className="no-drag" style={{ display: "inline-flex" }}>
