@@ -67,4 +67,13 @@ describe("Settings search", () => {
     expect(box.value).toBe("");
     expect(screen.getByText("body of Areas")).toBeTruthy();
   });
+
+  it("groups search results under their menu headings", () => {
+    render(<Host />);
+    fireEvent.change(screen.getByLabelText("Search settings"), { target: { value: "theme" } });
+    expect(screen.getByRole("heading", { name: "Search results" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "You" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Appearance" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Theme: System, Light or Dark" })).toBeTruthy();
+  });
 });

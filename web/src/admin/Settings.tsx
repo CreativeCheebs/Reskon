@@ -23,6 +23,7 @@ import { AboutSettings } from "./AboutSettings";
 import { AppsSettings } from "./AppsSettings";
 import { McpSettings } from "./McpSettings";
 import { searchSettings } from "./settingsIndex";
+import { palette } from "../theme/palette";
 
 // Settings: sections grouped in a menu on the left, or in a picker above
 // the section when the screen is too narrow for both. The open section is
@@ -264,6 +265,11 @@ export function Settings({ section, onSection }: { section?: string; onSection: 
     />
   );
 
+  // Search results keep the menu's groups, so a search reads like the
+  // menu narrowed down instead of one flat list.
+  const resultGroups = groups
+    .map((g) => ({ label: g.label, items: hits.filter((h) => g.sections.some((s) => s.key === h.section)) }))
+    .filter((g) => g.items.length > 0);
   const results = (
     <section className="jb-settings-body" aria-labelledby="jb-settings-title">
       <h2 id="jb-settings-title" className="jb-settings-title">
@@ -272,23 +278,29 @@ export function Settings({ section, onSection }: { section?: string; onSection: 
       {hits.length === 0 ? (
         <p className="jb-settings-intro">Nothing in Settings matches "{query.trim()}".</p>
       ) : (
-        <ul className="jb-settings-results" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {hits.map((h) => (
-            <li key={`${h.section}:${h.entry.title}`} style={{ marginBottom: 10 }}>
-              <a
-                href={`#/settings/${h.section}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  open(h.section);
-                }}
-              >
-                <strong>{h.entry.title}</strong>
-              </a>
-              <span style={{ opacity: 0.65 }}> in {h.sectionLabel}</span>
-              <div style={{ opacity: 0.85 }}>{h.entry.description}</div>
-            </li>
-          ))}
-        </ul>
+        resultGroups.map((g) => (
+          <div key={g.label} style={{ marginBottom: 14 }}>
+            <h3 style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.6, textTransform: "uppercase", color: palette.muted, margin: "0 0 6px" }}>
+              {g.label}
+            </h3>
+            <ul className="jb-settings-results" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {g.items.map((h) => (
+                <li key={`${h.section}:${h.entry.title}`} style={{ marginBottom: 10 }}>
+                  <a
+                    href={`#/settings/${h.section}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      open(h.section);
+                    }}
+                  >
+                    <strong>{h.entry.title}</strong>
+                  </a>
+                  <div style={{ opacity: 0.85 }}>{h.entry.description}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
       )}
     </section>
   );
