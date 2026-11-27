@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Button, Empty, Form, Input, Modal, Select, Spin } from "antd";
+import { Alert, Button, Checkbox, Empty, Form, Input, Modal, Radio, Select, Spin } from "antd";
 import { message } from "../theme/feedback";
 import { api } from "../api";
 import { useApp } from "../store";
 import { palette } from "../theme/palette";
 import type { AppWidget, ConnectedApp } from "../apps/types";
-import type { Viz, Widget } from "./types";
+import type { Viz, Widget, WidgetOptions } from "./types";
 import { useMetric, VizBody } from "./WidgetFrame";
 import { AppDataNote } from "./AppDataNote";
 import { RANGE_LABEL, VIZ_LABEL } from "./labels";
@@ -60,6 +60,7 @@ export function AppDataEditor({
   const [range, setRange] = useState<string | undefined>(editing?.query.range);
   const [group, setGroup] = useState<string | undefined>(editing?.query.group);
   const [title, setTitle] = useState(editing?.title ?? "");
+  const [options, setOptions] = useState<WidgetOptions>(editing?.options ?? {});
   const [busy, setBusy] = useState(false);
   const [tries, setTries] = useState(0);
 
@@ -114,7 +115,7 @@ export function AppDataEditor({
     if (!query || !viz || !feed) return;
     setBusy(true);
     try {
-      const body = { title: title.trim() || feed.title, viz, query };
+      const body = { title: title.trim() || feed.title, viz, query, options };
       const w = editing
         ? await api.patch<Widget>(`/widgets/${editing.id}`, body)
         : await api.post<Widget>("/widgets", { ...body, source: "app_data", dashboard_id: dashboardId, x: 0, w: feed.size.w, h: feed.size.h });
@@ -198,6 +199,42 @@ export function AppDataEditor({
             <Form.Item label="Title" htmlFor="app-data-title" {...item}>
               <Input id="app-data-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={feed?.title} />
             </Form.Item>
+            {viz === "table" && shown?.table && (
+              <>
+                <Form.Item label="Layout" {...item}>
+                  <Radio.Group
+                    value={options.layout ?? "table"}
+                    onChange={(e) => setOptions({ ...options, layout: e.target.value === "cards" ? "cards" : undefined })}
+                    options={[
+                      { value: "table", label: "Table" },
+                      { value: "cards", label: "Cards" },
+                    ]}
+                  />
+                </Form.Item>
+                <Form.Item label="Columns" {...item}>
+                  {shown.table.columns.map((c) => {
+                    const on = !options.table_columns?.length || options.table_columns.includes(c.key);
+                    return (
+                      <Checkbox
+                        key={c.key}
+                        style={{ marginLeft: 0, display: "flex" }}
+                        checked={on}
+                        onChange={() => {
+                          const all = shown.table!.columns.map((x) => x.key);
+                          const current = options.table_columns?.length ? options.table_columns : all;
+                          const next = on ? current.filter((k) => k !== c.key) : [...current, c.key];
+                          const ordered = all.filter((k) => next.includes(k));
+                          setOptions({ ...options, table_columns: ordered.length === all.length ? undefined : ordered });
+                        }}
+                      >
+                        {c.unit ? `${c.label} (${c.unit})` : c.label}
+                      </Checkbox>
+                    );
+                  })}
+                  <div style={{ color: palette.subtle, fontSize: 12 }}>Ticked columns draw, in the app&apos;s order. Unticking every column shows them all.</div>
+                </Form.Item>
+              </>
+            )}
             {editing && editing.query.app && !app && (
               <Alert
                 type="warning"
@@ -237,7 +274,7 @@ export function AppDataEditor({
                 <Alert type="warning" showIcon message={previewError} />
               ) : shown && viz ? (
                 <>
-                  <VizBody widget={{ viz, options: {} }} res={shown} />
+                  <VizBody widget={{ viz, options }} res={shown} />
                   <AppDataNote res={shown} />
                 </>
               ) : (

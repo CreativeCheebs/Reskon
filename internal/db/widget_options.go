@@ -13,6 +13,8 @@ import (
 //	series_colors  {series key: #rrggbb}, a colour picked per series
 //	show_values    true: write each value on its bar or line point
 //	show_average   true: draw the average (from the metric answer) as a dashed line
+//	layout         app tables only: "cards" draws 2-3 columns of cards, "table" (or absent) the table
+//	table_columns  app tables only: column keys to show, in order; absent or empty means all
 
 // paletteColorNames are the palette keys the web app's optionColor accepts
 // (web/src/theme/palette.ts PALETTE_KEYS).
@@ -50,6 +52,23 @@ func checkChartOptions(raw json.RawMessage) error {
 			var b bool
 			if json.Unmarshal(v, &b) != nil {
 				return invalid("options.%s must be true or false", k)
+			}
+		}
+	}
+	if v, ok := o["layout"]; ok && !isNull(v) {
+		var s string
+		if json.Unmarshal(v, &s) != nil || (s != "cards" && s != "table") {
+			return invalid("options.layout must be \"cards\" or \"table\"")
+		}
+	}
+	if v, ok := o["table_columns"]; ok && !isNull(v) {
+		var cols []string
+		if json.Unmarshal(v, &cols) != nil {
+			return invalid("options.table_columns must be a list of column keys")
+		}
+		for _, c := range cols {
+			if c == "" || len(c) > 100 {
+				return invalid("options.table_columns must be a list of column keys")
 			}
 		}
 	}

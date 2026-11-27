@@ -53,6 +53,31 @@ describe("app data widgets", () => {
     expect(screen.getByText("No")).toBeTruthy();
   });
 
+  it("draws cards when asked, with only the chosen columns", () => {
+    const res = {
+      ...base,
+      shape: "table" as const,
+      label: "Habits",
+      table: {
+        columns: [
+          { key: "habit", label: "Habit" },
+          { key: "longest", label: "Longest", unit: "days" },
+          { key: "ok", label: "OK" },
+        ],
+        rows: [{ habit: "Meditate", longest: 6.25, ok: true }],
+      },
+    };
+    const { unmount } = render(<AppTableViz res={res} options={{ layout: "cards" }} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText("Meditate")).toBeTruthy();
+    expect(screen.getByText("Longest: 6.3")).toBeTruthy();
+    unmount();
+    render(<AppTableViz res={res} options={{ layout: "cards", table_columns: ["habit"] }} />);
+    expect(screen.getByText("Meditate")).toBeTruthy();
+    expect(screen.queryByText("Longest: 6.3")).toBeNull();
+    expect(screen.queryByText("OK: Yes")).toBeNull();
+  });
+
   it("shows a number with the app's own unit, not Reskon's", () => {
     render(<NumberViz res={{ ...base, shape: "number", unit: "hours", total: 50 }} />);
     expect(screen.getByText("50 hours")).toBeTruthy();

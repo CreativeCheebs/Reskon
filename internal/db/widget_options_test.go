@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -50,6 +51,33 @@ func TestWidgetColorOption(t *testing.T) {
 	for _, bad := range []string{`"red"`, `"#abc"`, `"url(x)"`, `""`} {
 		if _, err := d.CreateWidget(ctx, fields(t, `{"dashboard_id":1,"viz":"bar","query":{"metric":"points"},"options":{"color":`+bad+`}}`)); err == nil {
 			t.Errorf("color %s accepted", bad)
+		}
+	}
+}
+
+// App tables draw as a table or as cards, with a chosen column set.
+func TestWidgetTableLayoutOptions(t *testing.T) {
+	for _, ok := range []string{
+		`{"layout":"cards"}`,
+		`{"layout":"table"}`,
+		`{"layout":null}`,
+		`{"table_columns":["done","note"]}`,
+		`{"table_columns":[]}`,
+		`{"table_columns":null}`,
+	} {
+		if err := checkChartOptions(json.RawMessage(ok)); err != nil {
+			t.Errorf("options %s refused: %v", ok, err)
+		}
+	}
+	for _, bad := range []string{
+		`{"layout":"grid"}`,
+		`{"layout":3}`,
+		`{"table_columns":"done"}`,
+		`{"table_columns":[""]}`,
+		`{"table_columns":[3]}`,
+	} {
+		if err := checkChartOptions(json.RawMessage(bad)); err == nil {
+			t.Errorf("options %s accepted", bad)
 		}
 	}
 }

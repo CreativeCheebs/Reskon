@@ -36,6 +36,10 @@ export interface WidgetOptions {
   show_axis?: boolean;
   /** Narrower than this, the widget shows its number instead of a squashed chart. */
   min_width_px?: number;
+  /** App tables only: "cards" draws 2-3 columns of cards, "table" (or absent) the table. */
+  layout?: "cards" | "table";
+  /** App tables only: column keys to show, in order; absent or empty means all. */
+  table_columns?: string[];
 }
 
 /** Where a widget's content comes from: a metric, a connected app's data

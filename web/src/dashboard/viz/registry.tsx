@@ -42,7 +42,7 @@ export const VIZZES: Record<Viz, VizEntry> = {
   number: { draw: ({ res }) => <NumberViz res={res} />, drawsEmpty: true },
   list: { draw: ({ res }) => <ListViz res={res} />, scrolls: true },
   // An app's table brings its own columns; a metric's is drawn from points.
-  table: { draw: ({ res }) => (res.table ? <AppTableViz res={res} /> : <TableViz res={res} />), scrolls: true },
+  table: { draw: ({ res, options }) => (res.table ? <AppTableViz res={res} options={options} /> : <TableViz res={res} />), scrolls: true },
   bands: { draw: ({ res }) => <BandsViz res={res} />, drawsEmpty: true },
   pie: { draw: ({ res, options, narrow }) => <PieViz res={res} options={options} narrow={narrow} />, keepsWhenNarrow: true },
   // Small multiples fall back per type, never to one summed number.

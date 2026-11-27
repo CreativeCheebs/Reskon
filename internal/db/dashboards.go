@@ -262,7 +262,7 @@ func checkWidget(f Fields, cur *Widget) error {
 			return err
 		}
 	}
-	if raw, ok := f["options"]; ok && source == SourceMetric && !isNull(raw) {
+	if raw, ok := f["options"]; ok && (source == SourceMetric || source == SourceAppData) && !isNull(raw) {
 		if err := checkChartOptions(raw); err != nil {
 			return err
 		}
