@@ -7,6 +7,8 @@ What changed in each version of Reskon, newest first: one line per change, in pl
 - Compact settings gain Motion (Still, Subtle or Lively movement on hover and press), Corners (each style's own, or Square, Soft, Round, Classic) and Text (each style's own, monospace or sans-serif).
 - One corner setting now owns every box in Compact and Classic, so square styles stay square everywhere; dots stay circles and count pills stay pills.
 - People who ask their computer for less movement always get no movement, whatever Motion says.
+- The phone matches: its style corners now equal the web's, and Compact gains the same Motion, Corners and Text choices (swipe and scroll animations follow Motion). A widget's Refresh icon now appears on hover or keyboard focus instead of always showing.
+- Reskon-0.10.0.apk is published to the owner's F-Droid repo (replacing the earlier file of the same name).
 
 ## 0.9.4 (26 Nov 2026)
 

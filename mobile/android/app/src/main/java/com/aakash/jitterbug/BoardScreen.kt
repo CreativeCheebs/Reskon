@@ -258,7 +258,9 @@ private fun ListLayout(view: ViewRef, allTasks: List<JSONObject>, host: TaskActi
     val listState = rememberLazyListState()
     LaunchedEffect(pending, groups.size) {
         val key = pending ?: return@LaunchedEffect
-        groups.indexOfFirst { it.key == key }.takeIf { it >= 0 }?.let { listState.animateScrollToItem(it) }
+        groups.indexOfFirst { it.key == key }.takeIf { it >= 0 }?.let {
+            if (Appearance.motion == AppMotion.STILL) listState.scrollToItem(it) else listState.animateScrollToItem(it)
+        }
         pending = null
     }
 

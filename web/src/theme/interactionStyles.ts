@@ -194,6 +194,16 @@ export function interactionCss(): string {
     }
     .jb-active.ant-input-affix-wrapper .anticon { color: ${palette.fg}; }
 
+    /* A widget's Refresh is an icon button that appears on hover or
+       keyboard focus, so headers read clean instead of a wall of icons.
+       It stays visible while it spins, and always shows on touch screens,
+       which have no hover. */
+    .jb-widget .jb-refresh { opacity: 0; }
+    .jb-widget:hover .jb-refresh, .jb-widget:focus-within .jb-refresh,
+    .jb-widget .jb-refresh:has(.anticon-spin) { opacity: 1; }
+    @media (hover: none) {
+      .jb-widget .jb-refresh { opacity: 1; }
+    }
     /* Sessions tables: each row's Delete is an icon button that appears
        on hover or keyboard focus, so rows read as data instead of a wall
        of red. Red stays on the confirmation's Delete button. Touch

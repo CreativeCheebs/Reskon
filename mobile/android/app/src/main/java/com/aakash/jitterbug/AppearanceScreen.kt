@@ -94,6 +94,51 @@ fun AppearanceScreen() {
                         }
                     }
                 }
+                SectionTitle("Motion")
+                Card(pad = 16.dp) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AppMotion.values().forEach { motion ->
+                            Box(Modifier.weight(1f)) {
+                                Pill(motion.label, motion == Appearance.motion, action = true,
+                                    description = "Use ${motion.label} motion") {
+                                    Appearance.motion = motion; save()
+                                }
+                            }
+                        }
+                    }
+                }
+                SectionTitle("Corners")
+                Card(pad = 16.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            AppCorners.values().take(3).forEach { corners ->
+                                Box(Modifier.weight(1f)) {
+                                    CornerPill(corners) { Appearance.corners = corners; save() }
+                                }
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            AppCorners.values().drop(3).forEach { corners ->
+                                Box(Modifier.weight(1f)) {
+                                    CornerPill(corners) { Appearance.corners = corners; save() }
+                                }
+                            }
+                        }
+                    }
+                }
+                SectionTitle("Text")
+                Card(pad = 16.dp) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AppFont.values().forEach { font ->
+                            Box(Modifier.weight(1f)) {
+                                Pill(font.label, font == Appearance.font, action = true,
+                                    description = "Use ${font.label} text") {
+                                    Appearance.font = font; save()
+                                }
+                            }
+                        }
+                    }
+                }
                 T(
                     "Applies on this phone only. Compact spacing shrinks buttons and rows a little; Dense is the smallest.",
                     Palette.muted, 13.sp,
@@ -106,6 +151,13 @@ fun AppearanceScreen() {
             }
         }
     }
+}
+
+/** One corners choice as a button. */
+@Composable
+private fun CornerPill(corners: AppCorners, onClick: () -> Unit) {
+    Pill(corners.label, corners == Appearance.corners, action = true,
+        description = "Use ${corners.label} corners", onClick = onClick)
 }
 
 /** One style: colour dots, name, description and a tick when chosen. */

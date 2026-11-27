@@ -252,7 +252,7 @@ export const WidgetFrame = memo(function WidgetFrame({
             </Tooltip>
           )}
           {(known || page || journal || (board && view)) && <Tooltip title="Refresh">
-            <Button size="small" type="text" aria-label="Refresh widget" icon={<ReloadOutlined spin={loading} />} onClick={reload} />
+            <Button size="small" type="text" className="jb-refresh" aria-label="Refresh widget" icon={<ReloadOutlined spin={loading} />} onClick={reload} />
           </Tooltip>}
           {editing && onEdit && (known || page || board || journal || states) && (
             <Tooltip title="Edit widget">

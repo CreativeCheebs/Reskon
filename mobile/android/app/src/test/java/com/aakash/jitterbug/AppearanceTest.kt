@@ -9,6 +9,9 @@ class AppearanceTest {
         assertEquals(AppStyle.TERMINAL, Appearance.style)
         assertEquals(AppDensity.COMFORTABLE, Appearance.density)
         assertEquals(15, Appearance.fontSize)
+        assertEquals(AppCorners.STYLE, Appearance.corners)
+        assertEquals(AppFont.STYLE, Appearance.font)
+        assertEquals(AppMotion.SUBTLE, Appearance.motion)
         assertEquals("Classic", Appearance.summary())
     }
 
@@ -32,6 +35,29 @@ class AppearanceTest {
         assertEquals(1f, AppDensity.COMFORTABLE.scale)
         assertEquals(AppDensity.COMFORTABLE, AppDensity.fromName(null))
         assertEquals(AppDensity.COMFORTABLE, AppDensity.fromName("unknown"))
+    }
+
+    @Test fun styleCornersMatchTheWebTokens() {
+        assertEquals(0, AppStyle.TERMINAL.card)
+        assertEquals(0, AppStyle.TERMINAL.small)
+        assertEquals(4, AppStyle.QUIET.card)
+        assertEquals(4, AppStyle.QUIET.small)
+        assertEquals(0, AppStyle.PRECISION.card)
+        assertEquals(0, AppStyle.PRECISION.small)
+        assertEquals(2, AppStyle.WARM.card)
+        assertEquals(2, AppStyle.WARM.small)
+        assertEquals(2, AppStyle.DAYLIGHT.card)
+        assertEquals(2, AppStyle.DAYLIGHT.small)
+    }
+
+    @Test fun cornersFontAndMotionResolveWithFallbacks() {
+        assertEquals(AppCorners.STYLE, AppCorners.fromName(null))
+        assertEquals(AppCorners.STYLE, AppCorners.fromName("unknown"))
+        assertEquals(AppCorners.ROUND, AppCorners.fromName("ROUND"))
+        assertEquals(AppFont.STYLE, AppFont.fromName(null))
+        assertEquals(AppFont.MONO, AppFont.fromName("MONO"))
+        assertEquals(AppMotion.SUBTLE, AppMotion.fromName(null))
+        assertEquals(AppMotion.STILL, AppMotion.fromName("STILL"))
     }
 
     @Test fun textSizesMatchTheWebChoices() {

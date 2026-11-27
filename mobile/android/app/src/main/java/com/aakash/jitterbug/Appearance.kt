@@ -62,7 +62,7 @@ enum class AppStyle(
         0xFFF87168, 0xFFFFC386, 0xFF4BCE97, 0xFF9F8FEF,
     ),
     QUIET(
-        "Quiet", "Sans serif · charcoal with soft sage", true, false, 12, 4,
+        "Quiet", "Sans serif · charcoal with soft sage", true, false, 4, 4,
         0xFF1B1D1D, 0xFF222424, 0xFF292E2C, 0xFF333936, 0xFF1B1D1D,
         0xFF353939, 0xFF4F5A56, 0xFFE8EAE8, 0xFFADB5B2,
         0xFFB4C9B9, 0xFFB4C9B9, 0xFF3F4542, 0xFF1B1D1D,
@@ -76,14 +76,14 @@ enum class AppStyle(
         0xFFF87168, 0xFFFFC599, 0xFF4BCE97, 0xFF9F8FEF,
     ),
     WARM(
-        "Warm", "Sans serif · brown charcoal with amber", true, false, 8, 4,
+        "Warm", "Sans serif · brown charcoal with amber", true, false, 2, 2,
         0xFF201C19, 0xFF29241F, 0xFF362E26, 0xFF42372D, 0xFF201C19,
         0xFF4C4136, 0xFF6B5A48, 0xFFF0E8DF, 0xFFC7B7A7,
         0xFFF1C082, 0xFFF1C082, 0xFF514333, 0xFF201C19,
         0xFFF87168, 0xFFFFC5A1, 0xFF4BCE97, 0xFF9F8FEF,
     ),
     DAYLIGHT(
-        "Daylight", "Light neutrals with deep teal", false, false, 12, 6,
+        "Daylight", "Light neutrals with deep teal", false, false, 2, 2,
         0xFFF1F3F4, 0xFFFFFFFF, 0xFFE9F0F0, 0xFFDDE6E7, 0xFFE4EAEB,
         0xFFC6CED0, 0xFF9AA6AA, 0xFF182629, 0xFF4F6064,
         0xFF175C63, 0xFFFFFFFF, 0xFFD1DEE0, 0xFFFFFFFF,
@@ -120,11 +120,52 @@ object AppText {
     fun valid(size: Int): Int = if (size in options) size else 15
 }
 
+/** Box corners on this phone: the style's own, or a fixed size like the web's Corners. */
+enum class AppCorners(val label: String, val dp: Int?) {
+    STYLE("Style", null),
+    SQUARE("Square", 0),
+    SOFT("Soft", 2),
+    ROUND("Round", 4),
+    CLASSIC("Classic", 8);
+
+    companion object {
+        fun fromName(name: String?): AppCorners =
+            values().firstOrNull { it.name == name } ?: STYLE
+    }
+}
+
+/** Text on this phone: the style's own, monospace everywhere, or sans-serif everywhere. */
+enum class AppFont(val label: String) {
+    STYLE("Style"),
+    MONO("Mono"),
+    SANS("Sans");
+
+    companion object {
+        fun fromName(name: String?): AppFont =
+            values().firstOrNull { it.name == name } ?: STYLE
+    }
+}
+
+/** How much the interface moves: no animation, the usual short motion, or a springier feel. */
+enum class AppMotion(val label: String) {
+    STILL("Still"),
+    SUBTLE("Subtle"),
+    LIVELY("Lively");
+
+    companion object {
+        fun fromName(name: String?): AppMotion =
+            values().firstOrNull { it.name == name } ?: SUBTLE
+    }
+}
+
 object Appearance {
     var compact by mutableStateOf(false)
     var style by mutableStateOf(AppStyle.TERMINAL)
     var density by mutableStateOf(AppDensity.COMFORTABLE)
     var fontSize by mutableIntStateOf(15)
+    var corners by mutableStateOf(AppCorners.STYLE)
+    var font by mutableStateOf(AppFont.STYLE)
+    var motion by mutableStateOf(AppMotion.SUBTLE)
 
     private const val FILE = "appearance"
     fun load(ctx: Context) {
@@ -133,6 +174,9 @@ object Appearance {
         style = AppStyle.fromName(p.getString("style", null))
         density = AppDensity.fromName(p.getString("density", null))
         fontSize = AppText.valid(p.getInt("fontSize", 15))
+        corners = AppCorners.fromName(p.getString("corners", null))
+        font = AppFont.fromName(p.getString("font", null))
+        motion = AppMotion.fromName(p.getString("motion", null))
     }
 
     fun save(ctx: Context) {
@@ -141,15 +185,29 @@ object Appearance {
             .putString("style", style.name)
             .putString("density", density.name)
             .putInt("fontSize", fontSize)
+            .putString("corners", corners.name)
+            .putString("font", font.name)
+            .putString("motion", motion.name)
             .apply()
     }
 
-    fun font(): FontFamily? = if (compact && style.mono) FontFamily.Monospace else null
-    fun cardRadius(): Dp = if (compact) style.card.dp else 16.dp
-    fun smallRadius(): Dp = if (compact) style.small.dp else 6.dp
+    fun font(): FontFamily? = if (!compact) null else when (font) {
+        AppFont.MONO -> FontFamily.Monospace
+        AppFont.SANS -> null
+        AppFont.STYLE -> if (style.mono) FontFamily.Monospace else null
+    }
+    fun cardRadius(): Dp = if (!compact) 16.dp else (corners.dp ?: style.card).dp
+    fun smallRadius(): Dp = if (!compact) 6.dp else (corners.dp ?: style.small).dp
 
     /** What Settings shows under Appearance, e.g. "Compact · Terminal". */
-    fun summary(): String =
-        if (!compact) "Classic" else "Compact · ${style.label}"
+    fun summary(): String {
+        if (!compact) return "Classic"
+        val extra = listOf(
+            motion.takeIf { it != AppMotion.SUBTLE }?.label,
+            corners.takeIf { it != AppCorners.STYLE }?.label,
+            font.takeIf { it != AppFont.STYLE }?.label,
+        ).filterNotNull()
+        return (listOf("Compact", style.label) + extra).joinToString(" · ")
+    }
     fun textScale(): Float = AppText.scale(fontSize)
 }

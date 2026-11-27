@@ -1,6 +1,10 @@
 package com.aakash.jitterbug
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -141,6 +145,13 @@ class PlanSwipe(val buttons: List<Pair<String, String>>, val all: List<Pair<Stri
  * Every action is also a custom accessibility action on the row, so a screen-reader user needs no
  * swipe. With no [host] the row is a plain tappable one.
  */
+/** How a swiped row settles, from Settings → Appearance → Motion. */
+private fun swipeSpec(): FiniteAnimationSpec<Float> = when (Appearance.motion) {
+    AppMotion.STILL -> snap()
+    AppMotion.LIVELY -> spring(stiffness = Spring.StiffnessLow)
+    else -> tween(150)
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SwipeRow(
@@ -160,7 +171,7 @@ fun SwipeRow(
     val scope = rememberCoroutineScope()
     val open = host.openId == id
     // Closed from outside (another row opened, a scroll, a tap elsewhere, an action ran): slide back.
-    LaunchedEffect(open) { if (!open && x.value != 0f) x.animateTo(0f, tween(150)) }
+    LaunchedEffect(open) { if (!open && x.value != 0f) x.animateTo(0f, swipeSpec()) }
     val showButtons by remember { derivedStateOf { x.value != 0f } }
     val drag = rememberDraggableState { d -> scope.launch { x.snapTo((x.value + d).coerceIn(-reveal, 0f)) } }
 
@@ -173,7 +184,7 @@ fun SwipeRow(
                 onDragStopped = { v ->
                     val opening = if (v < -FLICK) true else if (v > FLICK) false else x.value < -reveal / 2
                     host.openId = if (opening) id else null
-                    scope.launch { x.animateTo(if (opening) -reveal else 0f, tween(150)) }
+                    scope.launch { x.animateTo(if (opening) -reveal else 0f, swipeSpec()) }
                 },
             ),
     ) {
