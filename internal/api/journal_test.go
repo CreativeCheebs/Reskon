@@ -90,3 +90,39 @@ func TestJournal(t *testing.T) {
 		t.Errorf("metric widget as a journal = %d %s", code, body)
 	}
 }
+
+// One session, for the journal widget's pop-up: its own, never another
+// person's, never signed out, never a missing one.
+func TestGetSession(t *testing.T) {
+	srv, _ := newServerWith(t)
+	alice := newClient(t, srv)
+	alice.do("POST", "/api/auth/setup", m{"username": "alice", "password": "first password"}, nil)
+	alice.do("POST", "/api/users", m{"username": "bob", "password": "bobs password"}, nil)
+	bob := newClient(t, srv)
+	bob.do("POST", "/api/auth/login", m{"username": "bob", "password": "bobs password"}, nil)
+
+	code, body := alice.raw("POST", "/api/sessions", `{"kind":"event","label":"Reading","hours":0.75,"energy_type_id":1,"logged_for":"2026-11-15"}`)
+	if code != 200 {
+		t.Fatalf("log = %d %s", code, body)
+	}
+	var s struct {
+		ID    int64
+		Label *string
+	}
+	if err := json.Unmarshal([]byte(body), &s); err != nil || s.ID == 0 {
+		t.Fatalf("log body = %s", body)
+	}
+	code, body = alice.raw("GET", "/api/sessions/"+itoa(s.ID), "")
+	if code != 200 || !strings.Contains(body, "Reading") {
+		t.Errorf("own session = %d %s", code, body)
+	}
+	if code, _ := bob.raw("GET", "/api/sessions/"+itoa(s.ID), ""); code != 404 {
+		t.Errorf("bob reading alice's session = %d, want 404", code)
+	}
+	if code, _ := newClient(t, srv).raw("GET", "/api/sessions/"+itoa(s.ID), ""); code != 401 {
+		t.Errorf("signed out = %d, want 401", code)
+	}
+	if code, _ := alice.raw("GET", "/api/sessions/999999", ""); code != 404 {
+		t.Errorf("missing session = %d, want 404", code)
+	}
+}

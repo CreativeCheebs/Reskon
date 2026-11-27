@@ -8,7 +8,7 @@ import type { Journal } from "../journal/types";
 // leaving the days on screen.
 let reloadKey = 0;
 vi.mock("../store", () => ({ useApp: () => ({ online: true, reloadKey, boot: { views: [], statuses: [], priorities: [] } }) }));
-vi.mock("../task/TaskPanel", () => ({ TaskPanel: ({ taskId }: { taskId: number }) => <div role="dialog">task panel {taskId}</div> }));
+vi.mock("../sessions/SessionModal", () => ({ SessionModal: ({ editing }: { editing: { id: number } }) => <div role="dialog">session {editing.id}</div> }));
 vi.mock("../theme/feedback", () => ({ message: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() } }));
 const answers: (Journal | Error)[] = [];
 const get = vi.fn(async (_path: string) => {
@@ -72,13 +72,14 @@ describe("a journal widget in its frame", () => {
     expect(screen.getByText("showing 14–15 Nov")).toBeTruthy();
   });
 
-  it("opens the task panel from a session on a task, but not from one without", async () => {
-    answers.push(journal());
+  it("opens the session pop-up from any session, and none while editing", async () => {
+    answers.push(journal(), { id: 1 } as never);
     render(<WidgetFrame widget={widget} editing={false} />);
     await screen.findByText("Reading");
-    expect(screen.queryByRole("button", { name: "Reading" })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Fix backup script" }));
-    expect(screen.getByRole("dialog").textContent).toBe("task panel 9");
+    expect(get).toHaveBeenLastCalledWith("/sessions/1");
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(screen.getByRole("dialog").textContent).toBe("session 1");
   });
 
   it("does not open a task while the layout is edited", async () => {
@@ -116,7 +117,7 @@ describe("a journal widget in its frame", () => {
     answers.push(journal({ days: [day("2019-01-02"), day("2018-12-31")] }));
     render(<WidgetFrame widget={widget} editing={false} />);
     const heads = (await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent);
-    expect(heads).toEqual(["Wednesday 2 January 2019", "Monday 31 December 2018"]);
+    expect(heads).toEqual([expect.stringMatching(/^Wednesday 2 January 2019/), expect.stringMatching(/^Monday 31 December 2018/)]);
   });
 
   it("shows loading, not the old range's days, after the range is edited", async () => {

@@ -9,6 +9,7 @@ import (
 func (s *Server) sessionRoutes() {
 	m := s.mux
 	m.HandleFunc("GET /api/sessions", s.listSessions)
+	m.HandleFunc("GET /api/sessions/{id}", s.getSession)
 	m.HandleFunc("POST /api/sessions", s.createSession)
 	m.HandleFunc("POST /api/sessions/bulk", s.bulkSessions)
 	m.HandleFunc("PATCH /api/sessions/{id}", s.patchSession)
@@ -75,6 +76,17 @@ func (s *Server) bulkSessions(w http.ResponseWriter, r *http.Request) {
 	}
 	n, err := dbOf(r.Context()).BulkSessions(r.Context(), body.IDs, body.Set, body.Delete, body.AddTags)
 	respond(w, map[string]int{"changed": n}, err)
+}
+
+// getSession reads one session for the journal widget's pop-up.
+func (s *Server) getSession(w http.ResponseWriter, r *http.Request) {
+	id, err := pathID(r)
+	if err != nil {
+		respond(w, nil, err)
+		return
+	}
+	v, err := dbOf(r.Context()).GetSession(r.Context(), id)
+	respond(w, v, err)
 }
 
 func (s *Server) createSession(w http.ResponseWriter, r *http.Request) {

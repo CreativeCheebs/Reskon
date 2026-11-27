@@ -50,12 +50,15 @@ export function CopyMarkdownButton({
   day,
   markdown,
   fetchMarkdown,
+  iconOnly,
 }: {
   day: string;
   /** The day's text, when it is already known. */
   markdown?: string;
   /** Asks the server for the day's text (null when it cannot), used when it is not known yet. */
   fetchMarkdown?: () => Promise<string | null>;
+  /** Icon only, for tight widget headers (the Sessions screen keeps the text label). */
+  iconOnly?: boolean;
 }) {
   const [byHand, setByHand] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,7 +85,7 @@ export function CopyMarkdownButton({
         {/* A disabled button swallows the tooltip's events, so the span carries them. */}
         <span style={{ display: "inline-flex" }}>
           <Button size="small" type="text" icon={<CopyOutlined />} disabled={unavailable} loading={busy} onClick={click} aria-label={`Copy as Markdown, ${when}`}>
-            Copy as Markdown
+            {iconOnly ? null : "Copy as Markdown"}
           </Button>
         </span>
       </Tooltip>
