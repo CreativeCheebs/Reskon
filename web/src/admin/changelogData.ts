@@ -6,6 +6,24 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.13.0",
+    "date": "28 Nov 2026",
+    "lines": [
+      "Settings › Appearance is one panel for Modern and Studio: the same options in the same order, in four labelled sections with a line of help under each option; only the theme or style list differs.",
+      "Density, Text size, Corners, Text and Motion now work in Modern too, not only in Studio.",
+      "Every option marks its default with a dot and \"Default: …\", a changed option gets a Reset link, and \"Reset to defaults\" puts them all back (your theme stays).",
+      "Picking a layout resets Density and Text size to that layout's own; switching between Modern and Studio starts on that look's own layout and sizes.",
+      "Modern compact really uses the tighter card sizing now (it was only switched on for Studio), and the dashboard Kanban widget fits as many cards as Studio's.",
+      "Cards: Flat now also works in Studio's Default layout.",
+      "Widgets take their own accent colour and a boxed or flat style; Settings gains Widget style and Cards switches for all of them at once.",
+      "Dashboard widgets lose some chrome: shorter headings, tighter padding, and the range bar has no box.",
+      "The journal widget keeps each day's date, hours and points on one line, shows sessions as table rows, and opens the session pop-up when you click one.",
+      "An app's table can be drawn as cards in two or three columns, with a choice of columns.",
+      "The About page gains stat blocks, a Releases tab built from this change log, and a list of decisions waiting on the owner.",
+      "Planner settings gain a \"Day ends at\" time (22:30 when not set), a stop point for the plan, never a goal."
+    ]
+  },
+  {
     "version": "0.12.0",
     "date": "27 Nov 2026",
     "lines": [

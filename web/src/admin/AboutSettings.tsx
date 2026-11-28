@@ -22,18 +22,14 @@ interface Decision {
 // Open choices waiting on the owner (from the debate notes and the open
 // questions list). Edit this list as they are answered.
 const DECISIONS: Decision[] = [
-  { q: "Plugin card layout: the Habits-style app table, or the Day screen surface?" },
-  { q: "Releases below: is this list enough, or do you want it served live?" },
-  { q: "Mock pictures: redraw them with each release?" },
-  { q: "Journal entries: open the session pop-up, or jump to the full Sessions screen?" },
   { q: "Widget colours: a preset set with custom colour, or a free picker?" },
 ];
 
 const STATS: { value: string; label: string }[] = [
-  { value: "76,176", label: "Lines of code people wrote" },
-  { value: "19,480", label: "Tests" },
-  { value: "303", label: "Chats with helpers" },
-  { value: "58,529", label: "Words of your guidance" },
+  { value: "77,025", label: "Lines of code people wrote" },
+  { value: "19,678", label: "Tests" },
+  { value: "328", label: "Chats with helpers" },
+  { value: "61,819", label: "Words of your guidance" },
 ];
 
 export function AboutSettings() {
