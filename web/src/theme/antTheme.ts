@@ -1,5 +1,5 @@
 import { theme, type ThemeConfig } from "antd";
-import { defaultModern, effectiveFonts, effectiveRadius, type AppearancePreferences } from "./appearance";
+import { defaultModern, effectiveFonts, effectiveRadius, isRoomy, type AppearancePreferences } from "./appearance";
 import { densities } from "./compactStyles";
 import { blend, isDarkPalette, palette } from "./palette";
 
@@ -9,9 +9,12 @@ import { blend, isDarkPalette, palette } from "./palette";
 // Ant's default (0.1/0.2/0.3s), so panels and menus open without a wait.
 export function makeAntTheme(prefs: AppearancePreferences = defaultModern): ThemeConfig {
   const compact = prefs.family === "studio";
-  // Modern's compact layout keeps the classic look with tighter measures.
-  const tight = !compact && prefs.layout === "compact";
-  const height = compact ? densities[prefs.density].height : tight ? densities.compact.height : 36;
+  // Modern away from its roomy look keeps the classic look with the chosen
+  // spacing and text size.
+  const tight = !compact && !isRoomy(prefs);
+  const height = compact || tight ? densities[prefs.density].height : 36;
+  // Modern's own corners are 8 (6 small, 10 large); a fixed choice is used everywhere.
+  const ownCorners = !compact && prefs.corners === "style";
   const motion = prefs.motion;
   const radius = effectiveRadius(prefs);
   const fonts = effectiveFonts(prefs);
@@ -45,15 +48,15 @@ export function makeAntTheme(prefs: AppearancePreferences = defaultModern): Them
       controlItemBgHover: palette.hover,
       controlItemBgActive: palette.selected,
       controlItemBgActiveHover: palette.selected,
-      borderRadius: compact ? radius : 8,
-      borderRadiusSM: compact ? radius : 6,
-      borderRadiusLG: compact ? radius : 10,
+      borderRadius: radius,
+      borderRadiusSM: ownCorners ? 6 : radius,
+      borderRadiusLG: ownCorners ? 10 : radius,
       controlHeight: height,
       controlHeightSM: compact ? Math.max(24, height - 4) : tight ? Math.max(24, height - 4) : 32,
       controlHeightLG: compact ? height + 4 : tight ? height + 4 : 40,
       fontSize: compact || tight ? prefs.fontSize : 13,
       ...((compact || tight) && { fontSizeSM: Math.max(11, prefs.fontSize - 2) }),
-      fontFamily: compact ? fonts.font : "DM Sans, system-ui, sans-serif",
+      fontFamily: fonts.font,
       // Still means no movement at all, including pop-ups and menus.
       motionDurationFast: motion === "still" ? "0s" : "0.05s",
       motionDurationMid: motion === "still" ? "0s" : "0.08s",
@@ -88,7 +91,7 @@ export function makeAntTheme(prefs: AppearancePreferences = defaultModern): Them
         itemHeight: compact || tight ? height : 38,
         itemMarginInline: 12,
         itemMarginBlock: 2,
-        itemBorderRadius: compact ? radius : 7,
+        itemBorderRadius: ownCorners ? 7 : radius,
         iconSize: 16,
         collapsedIconSize: 16,
         iconMarginInlineEnd: 10,

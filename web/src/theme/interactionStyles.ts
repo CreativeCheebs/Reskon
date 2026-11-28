@@ -1,12 +1,12 @@
 import { blend, palette } from "./palette";
 import { similarStyles } from "../task/SimilarTasks";
 
-// How much the interface moves (Settings > Appearance > Motion, Compact
-// only). Still means no movement at all; Subtle is quiet fades with a small
+// How much the interface moves (Settings > Appearance > Motion, both
+// families). Still means no movement at all; Subtle is quiet fades with a small
 // lift on hover; Lively adds a bigger lift, a soft shadow and nudging rows.
 // People who ask their computer for less movement always get Still.
 export function motionCss(): string {
-  const c = 'html[data-ui="studio"]';
+  const c = "html";
   const animated = `:is(.jb-card, .jb-widget, .jb-settings-panel, .jb-task-panel .ant-descriptions, .ant-btn,
     .jb-menu .ant-dropdown-menu-item, .jb-snooze-row, .jb-rail-btn)`;
   return `
@@ -45,9 +45,10 @@ export function interactionCss(): string {
       background: ${palette.panel};
       transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
     }
-    /* Global flat cards (Modern only; Studio's joined rows already are):
-       no box, but the soft shadow stays — and attention edges are untouched. */
-    html[data-ui="modern"][data-card-chrome="flat"] .jb-card:not([data-attention]) {
+    /* Global flat cards, in both looks (Studio's joined rows already are
+       flat, so they keep their own dividers): no box, but the soft shadow
+       stays — and attention edges are untouched. */
+    html[data-card-chrome="flat"]:not([data-ui="studio"][data-layout="compact"]) .jb-card:not([data-attention]) {
       border-color: transparent !important;
       background: ${palette.panel} !important;
       box-shadow: 0 1px 2px ${palette.shadow}66 !important;

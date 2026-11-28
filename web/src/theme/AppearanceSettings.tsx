@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { Alert, Button, Popconfirm, Segmented, Space, Tooltip, Upload } from "antd";
+import { useRef, useState } from "react";
+import { Alert, Button, Divider, Form, Popconfirm, Space, Tooltip, Upload } from "antd";
 import { CheckOutlined, DownloadOutlined, UploadOutlined } from "@ant-design/icons";
-import type { AppearancePreferences } from "./appearance";
-import { compactThemes, densities, styleNames } from "./compactStyles";
+import { appearanceDefaults, layoutDefaults, type AppearancePreferences } from "./appearance";
+import { heading, OPTION_SECTIONS, OptionFormRow, type OptionKey, type OptionSection } from "./appearanceOptions";
+import { compactThemes, styleNames } from "./compactStyles";
 import { useApp } from "../store";
 import { WriteButton } from "../offline";
 import { autosave, confirm, message } from "./feedback";
@@ -19,25 +20,27 @@ import { useTerms } from "../terms";
 export function AppearanceSettings() {
   const { boot, online, saveSetting } = useApp();
   const { theme: shown, choice: active, setTheme, appearance, setAppearance } = useTheme();
-  const [savingAppearance, setSavingAppearance] = useState(false);
   const [custom, setCustom] = useState<Theme[]>(() =>
     Array.isArray(boot.settings.custom_themes)
       ? (boot.settings.custom_themes as unknown[]).flatMap((t) => parseTheme(JSON.stringify(t)).theme ?? [])
       : [],
   );
 
-  const changeAppearance = async (patch: Partial<AppearancePreferences>) => {
-    if (!online || savingAppearance) return;
+  // Saves run one after another, newest last, so a quick second change is
+  // never dropped. Controls stay enabled while saving: disabling them would
+  // throw keyboard focus back to the top of the page after every change.
+  const saving = useRef(Promise.resolve());
+  const changeAppearance = (patch: Partial<AppearancePreferences>) => {
+    if (!online) return;
     const next = { ...appearance, ...patch };
     setAppearance(next);
-    setSavingAppearance(true);
-    try {
-      await autosave(saveSetting("appearance", next));
-    } catch (e) {
-      message.error(`Appearance applied here but not saved to your account: ${(e as Error).message}`);
-    } finally {
-      setSavingAppearance(false);
-    }
+    saving.current = saving.current.then(async () => {
+      try {
+        await autosave(saveSetting("appearance", next));
+      } catch (e) {
+        message.error(`Appearance applied here but not saved to your account: ${(e as Error).message}`);
+      }
+    });
   };
 
   const choose = async (t: Theme) => {
@@ -105,63 +108,52 @@ export function AppearanceSettings() {
     }
   };
 
+  const family = appearance.family;
+  const disabled = !online;
+  const defaultOf = (key: OptionKey) =>
+    key === "family" ? "modern" : key === "layout" ? appearanceDefaults(family).layout : appearanceDefaults(family, appearance.layout)[key];
+  const change = (key: OptionKey, value: AppearancePreferences[OptionKey]) => {
+    if (key === "layout") {
+      const layout = value as AppearancePreferences["layout"];
+      changeAppearance({ layout, ...layoutDefaults(family, layout) });
+    } else if (key === "family") {
+      // A family starts on its own layout, spacing and text size, so Studio
+      // looks like Studio (and Modern like Modern) straight away.
+      const next = value as AppearancePreferences["family"];
+      const layout = appearanceDefaults(next).layout;
+      changeAppearance({ family: next, layout, ...layoutDefaults(next, layout) });
+    } else changeAppearance({ [key]: value });
+  };
+  const allDefaults = { ...appearanceDefaults(family), style: appearance.style };
+  const atDefaults = OPTION_SECTIONS.every(s => s.rows.every(r => appearance[r.key] === (r.key === "family" ? "modern" : allDefaults[r.key])));
+  const rows = (section: OptionSection) => section.rows.map(row => (
+    <OptionFormRow key={row.key} row={row} value={appearance[row.key]} defaultValue={defaultOf(row.key)}
+      disabled={disabled} onChange={v => change(row.key, v)} />
+  ));
+  const [look, ...others] = OPTION_SECTIONS;
+
   return (
-    <div style={{ maxWidth: 980 }}>
-      <div style={{ marginBottom: 16 }}>
-        Interface{" "}
-        <Segmented<AppearancePreferences["family"]> aria-label="Interface" disabled={!online || savingAppearance}
-          options={[{ label: "Modern", value: "modern" }, { label: "Studio", value: "studio" }]}
-          value={appearance.family} onChange={family => void changeAppearance({ family })} />
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        Layout{" "}
-        <Segmented<AppearancePreferences["layout"]> aria-label="Layout" disabled={!online || savingAppearance}
-          options={[{ label: "Default", value: "default" }, { label: "Compact", value: "compact" }]}
-          value={appearance.layout} onChange={layout => void changeAppearance({ layout })} />
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        Widget style{" "}
-        <Segmented<AppearancePreferences["widgetChrome"]> aria-label="Widget style" disabled={!online || savingAppearance}
-          options={[{ label: "Boxed", value: "boxed" }, { label: "Flat", value: "flat" }]}
-          value={appearance.widgetChrome} onChange={widgetChrome => void changeAppearance({ widgetChrome })} />
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        Cards{" "}
-        <Segmented<AppearancePreferences["cardChrome"]> aria-label="Cards" disabled={!online || savingAppearance}
-          options={[{ label: "Boxes", value: "boxed" }, { label: "Flat", value: "flat" }]}
-          value={appearance.cardChrome} onChange={cardChrome => void changeAppearance({ cardChrome })} />
-      </div>
-      {appearance.family === "studio" ? <>
-        <Space wrap style={{ marginBottom: 16 }}>
-          <div>Density{" "}
-            <Segmented<AppearancePreferences["density"]> aria-label="Density" disabled={!online || savingAppearance}
-              options={(["comfortable", "compact", "dense"] as const).map(value => ({ value, label: densities[value].label }))}
-              value={appearance.density} onChange={density => void changeAppearance({ density })} />
-          </div>
-          <div>Text size{" "}
-            <Segmented<AppearancePreferences["fontSize"]> aria-label="Text size" disabled={!online || savingAppearance}
-              options={[13, 14, 15, 16]} value={appearance.fontSize} onChange={fontSize => void changeAppearance({ fontSize })} />
-          </div>
-          <div>Motion{" "}
-            <Segmented<AppearancePreferences["motion"]> aria-label="Motion" disabled={!online || savingAppearance}
-              options={[{ value: "still", label: "Still" }, { value: "subtle", label: "Subtle" }, { value: "lively", label: "Lively" }]}
-              value={appearance.motion} onChange={motion => void changeAppearance({ motion })} />
-          </div>
-          <div>Corners{" "}
-            <Segmented<AppearancePreferences["corners"]> aria-label="Corners" disabled={!online || savingAppearance}
-              options={[{ value: "style", label: "Style" }, { value: 0, label: "Square" }, { value: 2, label: "Soft" },
-                { value: 4, label: "Round" }, { value: 8, label: "Classic" }]}
-              value={appearance.corners} onChange={corners => void changeAppearance({ corners })} />
-          </div>
-          <div>Text{" "}
-            <Segmented<AppearancePreferences["font"]> aria-label="Text" disabled={!online || savingAppearance}
-              options={[{ value: "style", label: "Style" }, { value: "mono", label: "Mono" }, { value: "sans", label: "Sans" }]}
-              value={appearance.font} onChange={font => void changeAppearance({ font })} />
-          </div>
-        </Space>
+    <Form layout="horizontal" colon={false} labelCol={{ flex: "160px" }} wrapperCol={{ flex: 1 }} labelAlign="left" style={{ maxWidth: 820 }}>
+      <h3 style={heading}>{look.title}</h3>
+      {rows(look)}
+      {others.map(section => <div key={section.title}>
+        <Divider />
+        <h3 style={heading}>{section.title}</h3>
+        {rows(section)}
+      </div>)}
+      <Divider />
+      <Popconfirm title="Put every option on this page back to its default? Your theme stays." disabled={atDefaults || disabled}
+        okText="Reset" onConfirm={() => changeAppearance(allDefaults)}>
+        <Button disabled={atDefaults || disabled}>Reset to defaults</Button>
+      </Popconfirm>
+      {/* The colours come last, so every option row above sits together. */}
+      <Divider />
+      <h3 style={heading}>{family === "studio" ? "Style" : "Theme"}</h3>
+      {family === "studio" ? <>
+        <p style={{ fontSize: 12, color: palette.muted, margin: "0 0 8px" }}>Each Studio style has its own colours.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))", gap: 12 }}>
           {styleNames.map(style => <ThemeCard key={style} theme={compactThemes[style]} active={appearance.style === style}
-            disabled={!online || savingAppearance} onChoose={() => void changeAppearance({ style })} />)}
+            disabled={disabled} onChoose={() => changeAppearance({ style })} />)}
         </div>
       </> : <>
         <Space style={{ marginBottom: 12 }} wrap>
@@ -193,7 +185,7 @@ export function AppearanceSettings() {
           description="Download any theme above, edit the colours in the JSON file (each one is explained inside), and upload it. Uploads are checked: every colour must be #rrggbb, and you are warned if text would be hard to read."
         />
       </>}
-    </div>
+    </Form>
   );
 }
 

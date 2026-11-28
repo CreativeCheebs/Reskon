@@ -6,14 +6,15 @@ export function compactCss(): string {
   // Joined task rows (Studio's compact layout); the default layout keeps
   // separated, fully bordered cards.
   const joined = 'html[data-ui="studio"][data-layout="compact"]';
-  // Modern's compact layout keeps the classic separated cards, but they use
+  // Modern away from its roomy look (the compact layout, or any other
+  // spacing or text size) keeps the classic separated cards, but they use
   // the same sizing as Studio's rows (padding, row height, type sizes) so a
   // column fits the same number of cards. The joined-row look (shared edges,
   // transparent rows, hover wash) stays Studio-only below.
-  const modernCompact = 'html[data-ui="modern"][data-layout="compact"]';
+  const modernCompact = 'html[data-ui="modern"]:not([data-roomy])';
   const sized = `${joined}, ${modernCompact}`;
-  // Type sizing: Studio uses it in both layouts (as before); Modern only in
-  // its compact layout.
+  // Type sizing: Studio uses it in both layouts (as before); Modern only
+  // away from its roomy look.
   const sizedType = `${root}, ${modernCompact}`;
   const rowHover = blend(palette.hover, palette.panel, 0.75);
   return `
@@ -140,10 +141,23 @@ export function compactCss(): string {
       min-width: 150px;
     }
     ${modernCompact} .jb-widget .jb-board-rows {
-      gap: 6px !important;
+      gap: 4px !important;
     }
     ${modernCompact} .jb-widget .jb-card-title {
       line-height: 1.3 !important;
+    }
+    /* Narrow widget columns: slimmer chips keep a card's chips on one line
+       (Studio's Terminal draws them flat, so its cards stay one row lower).
+       Measured 2026-11-28 at text 15: four cards fit, as in Studio. */
+    ${modernCompact} .jb-widget .jb-card {
+      padding-inline: 8px !important;
+    }
+    ${modernCompact} .jb-widget .jb-card-meta {
+      gap: 3px !important;
+    }
+    ${modernCompact} .jb-widget .jb-card-meta > span {
+      padding: 1px 4px !important;
+      line-height: 1.35 !important;
     }
     /* Attention is a left edge, never the divider: the divider stays the
        neutral border colour so an overdue row is marked without an awkward

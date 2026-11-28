@@ -28,13 +28,15 @@ afterEach(() => {
   applyPalette(DEFAULT_COLORS);
 });
 
-const warm = { ...defaultModern, family: "studio", layout: "compact", style: "warm" } as const;
+const studioBase = { ...defaultModern, family: "studio", layout: "compact", density: "compact", fontSize: 14 } as const;
+const warm = { ...studioBase, style: "warm" } as const;
 function Probe() {
   const { appearance, choice, theme } = useTheme();
   return <output>{[appearance.family, choice.id, theme.id].join("/")}</output>;
 }
 
-describe("interface appearance", () => {
+// The panel tests render the whole Appearance page; under a full parallel run they need more than the 5s default.
+describe("interface appearance", { timeout: 20000 }, () => {
   it("normalizes missing and malformed account settings", () => {
     expect(normalizeAppearance(null)).toEqual(defaultModern);
     expect(normalizeAppearance({ family: true, style: "constructor", density: {}, fontSize: "100" })).toEqual(defaultModern);
@@ -48,11 +50,11 @@ describe("interface appearance", () => {
   });
 
   it("reads old Classic and Compact saves as Modern and Studio", () => {
-    expect(normalizeAppearance({ mode: "compact", style: "warm" })).toEqual({ ...defaultModern, family: "studio", layout: "compact", style: "warm" });
+    expect(normalizeAppearance({ mode: "compact", style: "warm" })).toEqual(warm);
     expect(normalizeAppearance({ mode: "classic" })).toEqual(defaultModern);
-    expect(normalizeAppearance({ family: "studio" })).toEqual({ ...defaultModern, family: "studio", layout: "compact" });
-    expect(normalizeAppearance({ family: "studio", layout: "weird" })).toEqual({ ...defaultModern, family: "studio", layout: "compact" });
-    expect(normalizeAppearance({ family: "modern", layout: "compact" })).toEqual({ ...defaultModern, layout: "compact" });
+    expect(normalizeAppearance({ family: "studio" })).toEqual(studioBase);
+    expect(normalizeAppearance({ family: "studio", layout: "weird" })).toEqual(studioBase);
+    expect(normalizeAppearance({ family: "modern", layout: "compact" })).toEqual({ ...defaultModern, layout: "compact", density: "compact", fontSize: 14 });
   });
 
   it("provides five readable palettes and the requested Ant sizes at every density", () => {
@@ -86,9 +88,9 @@ describe("interface appearance", () => {
   });
 
   it("normalizes motion, corners and text and derives the corner size and text", () => {
-    expect(normalizeAppearance({ family: "studio", layout: "default", style: "terminal", motion: "wild", corners: 3, font: "serif" })).toEqual({ ...defaultModern, family: "studio", layout: "default" });
+    expect(normalizeAppearance({ family: "studio", layout: "default", style: "terminal", motion: "wild", corners: 3, font: "serif" })).toEqual({ ...studioBase, layout: "default" });
     const custom = normalizeAppearance({ family: "studio", layout: "default", style: "quiet", density: "dense", fontSize: 13, motion: "lively", corners: 0, font: "mono" });
-    expect(custom).toEqual({ family: "studio", layout: "default", style: "quiet", density: "dense", fontSize: 13, motion: "lively", corners: 0, font: "mono", widgetChrome: "boxed", cardChrome: "boxed" });
+    expect(custom).toEqual({ family: "studio", layout: "default", style: "quiet", density: "dense", fontSize: 13, motion: "lively", corners: 0, font: "mono", widgetChrome: "boxed", cardChrome: "boxed", v: 2 });
     expect(effectiveRadius({ ...defaultModern, family: "studio", style: "terminal" })).toBe(0);
     expect(effectiveRadius({ ...defaultModern, family: "studio", style: "quiet" })).toBe(4);
     expect(effectiveRadius({ ...defaultModern, family: "studio", style: "quiet", corners: 8 })).toBe(8);
@@ -100,10 +102,11 @@ describe("interface appearance", () => {
     expect(normalizeAppearance(undefined)).toEqual(defaultModern);
   });
 
-  it("keeps Modern at 8px corners with no movement when Still, whatever Corners says", () => {
-    const classic = ant.getDesignToken(makeAntTheme({ ...defaultModern, family: "modern", corners: 0, motion: "still" }));
+  it("gives Modern its own 8px corners unless Corners says otherwise, and no movement when Still", () => {
+    const classic = ant.getDesignToken(makeAntTheme({ ...defaultModern, family: "modern", corners: "style", motion: "still" }));
     expect(classic.borderRadius).toBe(8);
     expect(classic.motionDurationFast).toBe("0s");
+    expect(ant.getDesignToken(makeAntTheme({ ...defaultModern, family: "modern", corners: 0 })).borderRadius).toBe(0);
     const subtle = ant.getDesignToken(makeAntTheme({ ...defaultModern, family: "studio", style: "quiet", corners: 4, motion: "subtle" }));
     expect(subtle.borderRadius).toBe(4);
     expect(subtle.motionDurationFast).not.toBe("0s");
@@ -111,9 +114,9 @@ describe("interface appearance", () => {
 
   it("gives Modern's compact layout tighter measures with the classic look", () => {
     const roomy = makeAntTheme({ ...defaultModern, family: "modern", layout: "default" });
-    const tight = makeAntTheme({ ...defaultModern, family: "modern", layout: "compact" });
+    const tight = makeAntTheme({ ...defaultModern, family: "modern", layout: "compact", density: "compact", fontSize: 14 });
     expect(roomy.token?.controlHeight).toBe(36);
-    expect(tight.token?.controlHeight).toBe(32);
+    expect(tight.token?.controlHeight).toBe(densities.compact.height);
     expect(roomy.token?.fontSize).toBe(13);
     expect(tight.token?.fontSize).toBe(14);
     expect((roomy.components?.Menu as { itemHeight: number }).itemHeight).toBe(38);
@@ -129,6 +132,14 @@ describe("interface appearance", () => {
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
+  it("resets what Modern never showed in older saves, and keeps version 2 and Studio saves", () => {
+    const old = { family: "modern", layout: "default", density: "dense", fontSize: 16, corners: 0, font: "mono", motion: "lively" };
+    expect(normalizeAppearance(old)).toMatchObject({ density: "comfortable", fontSize: 13, corners: "style", font: "style", motion: "lively", v: 2 });
+    expect(normalizeAppearance({ ...old, v: 2 })).toMatchObject({ density: "dense", fontSize: 16, corners: 0, font: "mono" });
+    const studio = { family: "studio", layout: "compact", density: "dense", fontSize: 16, corners: 0, font: "mono" };
+    expect(normalizeAppearance(studio)).toMatchObject({ density: "dense", fontSize: 16, corners: 0, font: "mono" });
+  });
+
   it("saves motion, corners and text from the Studio controls", async () => {
     app.boot.settings = {};
     render(<ThemeProvider>{() => <><ThemeSync /><AppearanceSettings /></>}</ThemeProvider>);
@@ -140,16 +151,20 @@ describe("interface appearance", () => {
       const radio = within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", { name });
       fireEvent.click(radio.closest("label")!);
     };
+    // Studio starts on its own layout, spacing and text size, with no Reset links.
     choose("Studio");
-    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...defaultModern, family: "studio" }));
+    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", studioBase));
+    expect(screen.queryByRole("button", { name: /^Reset .* to default$/ })).toBeNull();
+    chooseIn("Layout", "Default");
+    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...studioBase, layout: "default" }));
     chooseIn("Layout", "Compact");
-    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...defaultModern, family: "studio", layout: "compact" }));
+    await waitFor(() => expect(app.saveSetting).toHaveBeenLastCalledWith("appearance", studioBase));
     choose("Lively");
-    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...defaultModern, family: "studio", layout: "compact", motion: "lively" }));
+    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...studioBase, motion: "lively" }));
     choose("Round");
-    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...defaultModern, family: "studio", layout: "compact", motion: "lively", corners: 4 }));
+    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...studioBase, motion: "lively", corners: 4 }));
     choose("Mono");
-    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...defaultModern, family: "studio", layout: "compact", motion: "lively", corners: 4, font: "mono" }));
+    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...studioBase, motion: "lively", corners: 4, font: "mono" }));
   });
 
   it("saves the two choices separately and remembers Studio when switching back", async () => {
@@ -159,15 +174,49 @@ describe("interface appearance", () => {
     const label = studio.closest("label")!;
     expect(label.parentElement?.closest("label")).toBeNull();
     fireEvent.click(label);
-    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...defaultModern, family: "studio" }));
-    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Layout" })).getByText("Compact"));
-    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", { ...defaultModern, family: "studio", layout: "compact" }));
+    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", studioBase));
     fireEvent.click(screen.getByRole("button", { name: "Use the Warm theme" }));
     await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", warm));
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "Interface" })).getByText("Modern"));
     await waitFor(() => expect(screen.getByText("modern/light/light")).toBeTruthy());
+    await waitFor(() => expect(app.saveSetting).toHaveBeenLastCalledWith("appearance", { ...warm, family: "modern", layout: "default", density: "comfortable", fontSize: 13 }));
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "Interface" })).getByText("Studio"));
     await waitFor(() => expect(screen.getByText("studio/light/warm")).toBeTruthy());
     expect(app.saveSetting.mock.calls.every(([key]) => key === "appearance")).toBe(true);
+  });
+
+  it("shows the same rows in both families and marks the defaults", async () => {
+    const labels = () => screen.getAllByRole("radiogroup").map(g => g.getAttribute("aria-label"));
+    render(<ThemeProvider>{() => <><ThemeSync /><AppearanceSettings /></>}</ThemeProvider>);
+    const modernRows = labels();
+    expect(modernRows).toEqual(["Interface", "Layout", "Density", "Text size", "Widget style", "Cards", "Corners", "Text", "Motion"]);
+    expect(screen.getAllByTitle("Default")).toHaveLength(9);
+    expect(screen.getByText(/Modern is the classic look\..* Default: Modern\./)).toBeTruthy();
+    expect(screen.getByText(/How tightly rows.* Default: Comfortable\./)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Reset .* to default$/ })).toBeNull();
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Interface" })).getByText("Studio"));
+    await waitFor(() => expect(screen.getByText(/Each Studio style has its own colours\./)).toBeTruthy());
+    expect(labels()).toEqual(modernRows);
+  });
+
+  it("Layout resets Density and Text size, and a Reset link restores one option", async () => {
+    render(<ThemeProvider>{() => <><ThemeSync /><AppearanceSettings /></>}</ThemeProvider>);
+    const pick = (group: string, name: string) => fireEvent.click(within(screen.getByRole("radiogroup", { name: group })).getByText(name));
+    pick("Density", "Dense");
+    await waitFor(() => expect(app.saveSetting).toHaveBeenLastCalledWith("appearance", { ...defaultModern, density: "dense" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Reset Density to default" }));
+    await waitFor(() => expect(app.saveSetting).toHaveBeenLastCalledWith("appearance", defaultModern));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Reset .* to default$/ })).toBeNull());
+    pick("Layout", "Compact");
+    await waitFor(() => expect(app.saveSetting).toHaveBeenLastCalledWith("appearance", { ...defaultModern, layout: "compact", density: "compact", fontSize: 14 }));
+  });
+
+  it("puts every option back with Reset to defaults and keeps the style", async () => {
+    app.boot.settings = { appearance: { ...warm, motion: "lively", corners: 2, widgetChrome: "flat" } };
+    render(<ThemeProvider>{() => <><ThemeSync /><AppearanceSettings /></>}</ThemeProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }));
+    const buttons = await screen.findAllByRole("button", { name: "Reset" });
+    fireEvent.click(buttons[buttons.length - 1]);
+    await waitFor(() => expect(app.saveSetting).toHaveBeenCalledWith("appearance", warm));
   });
 });

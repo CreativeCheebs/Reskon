@@ -4,7 +4,7 @@ import { local } from "../offline";
 import { makeAntTheme } from "./antTheme";
 import { applyPalette, isDarkPalette, palette } from "./palette";
 import { BUILTIN_THEMES, parseTheme, resolveTheme, SYSTEM_THEME, type Theme } from "./themes";
-import { effectiveFonts, effectiveRadius, normalizeAppearance, type AppearancePreferences } from "./appearance";
+import { effectiveFonts, effectiveRadius, isRoomy, normalizeAppearance, type AppearancePreferences } from "./appearance";
 import { compactThemes, densities } from "./compactStyles";
 import { compactCss } from "./compactCss";
 import { terminalCss } from "./terminalCss";
@@ -62,22 +62,21 @@ document.head.appendChild(style);
 function applyGlobalStyles(prefs: AppearancePreferences) {
   const root = document.documentElement;
   const compact = prefs.family === "studio";
-  // Modern's compact layout borrows the compact measures while keeping the
-  // classic look; Studio uses its chosen spacing in both layouts.
-  const density = compact ? densities[prefs.density] : prefs.layout === "compact" ? densities.compact : densities.comfortable;
-  const roomy = !compact && prefs.layout === "default";
-  // The corner and text tokens live on the page in both families, so every
-  // component reads them instead of hard-coding its own. Modern keeps 8px
-  // corners and the reading font; Studio follows the chosen style and the
-  // person's own corners and font choices.
-  const radius = compact ? effectiveRadius(prefs) : 8;
-  const fonts = compact ? effectiveFonts(prefs) : { font: "DM Sans, sans-serif", numericFont: "DM Sans, sans-serif" };
+  // Both families use the chosen spacing, text size, corners and font.
+  // Modern's Default layout at its own spacing and text size is the roomy
+  // look: Ant's own sizes, with no spacing tokens on the page.
+  const density = densities[prefs.density];
+  const roomy = isRoomy(prefs);
+  const radius = effectiveRadius(prefs);
+  const fonts = effectiveFonts(prefs);
   root.dataset.ui = prefs.family;
   root.dataset.density = prefs.density;
   root.dataset.layout = prefs.layout;
   root.dataset.motion = prefs.motion;
   root.dataset.widgetChrome = prefs.widgetChrome;
   root.dataset.cardChrome = prefs.cardChrome;
+  if (roomy) root.dataset.roomy = "";
+  else delete root.dataset.roomy;
   const properties = {
     "--jb-font-size": prefs.fontSize + "px", "--jb-spacing": density.padding + "px",
     "--jb-radius": radius + "px", "--jb-gap": density.gap + "px",
@@ -88,7 +87,7 @@ function applyGlobalStyles(prefs: AppearancePreferences) {
     if (!roomy || key === "--jb-radius" || key === "--jb-font" || key === "--jb-numeric-font") root.style.setProperty(key, value);
     else root.style.removeProperty(key);
   }
-  document.body.style.fontFamily = compact ? fonts.font : "DM Sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  document.body.style.fontFamily = fonts.font;
   document.body.style.fontSize = roomy ? "" : prefs.fontSize + "px";
   document.body.style.background = palette.bg;
   document.body.style.color = palette.fg;
@@ -101,7 +100,10 @@ function applyGlobalStyles(prefs: AppearancePreferences) {
     ::-webkit-scrollbar-thumb { background: ${palette.borderStrong}; border-radius: 6px; border: 2px solid ${palette.bg}; }
     ::-webkit-scrollbar-thumb:hover { background: ${palette.muted}; }
     ::-webkit-scrollbar-corner { background: transparent; }
-  ` + interactionCss() + motionCss() + (compact ? compactCss() + (prefs.style === "terminal" ? terminalCss() : "") : "");
+  ` + interactionCss() + motionCss() +
+    // Always loaded: its rules name the family (and Modern's sized look)
+    // themselves. Loading it for Studio only left Modern compact unsized.
+    compactCss() + (compact && prefs.style === "terminal" ? terminalCss() : "");
 }
 
 /** `children` is a render function, called on every theme change, so the

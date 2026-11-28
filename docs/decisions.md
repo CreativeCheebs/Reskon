@@ -696,6 +696,18 @@ A research round with saved sources and a three-way panel debate ([`docs/researc
 - **Round 3, after the panel read the owner's anonymised notes** (`docs/research/sources/lived-experience/`): Phase 1 also gets a "Day ends at" line, a one-tap "Rest / Low day" mark (no points) and "worked, no task" sessions, because the notes showed sleep drift and blank logs on bad days in every batch. The evening "What I did" view and low-energy day mode (offered, never forced) go to Phase 2. Reminders: opt-in, each fires once, off by default (planned end, one break suggestion, one optional phone wind-down notice), because the notes asked for prompts but also said nagging made things worse.
 - Rules carried into this work: no streaks, scores or grades; no ratios between energy types; "on track" only against the person's own due date or estimate, written as facts; no red/amber/green on these screens; planned and unplanned shown side by side, never as a percent of each other.
 
+### One Appearance panel for Modern and Studio (owner requested, 2026-11-28)
+
+- Density, Text size, Corners, Text and Motion now work in Modern too, so both looks show the same panel; only the theme or style list differs. The layout follows the UI/UX designer's proposal: four sections, a fixed label column, a help line per option, a dot and "Default: …" for each default, a Reset link per changed option, and "Reset to defaults".
+- Layout and Density overlap; the owner chose "Layout sets density": picking a layout resets Density and Text size to the layout's own (Modern Default = Comfortable at 13, the old roomy look; everything else Compact at 14). Modern Default at exactly those values keeps the roomy Ant sizes with no spacing tokens.
+- Saves before this change (no `"v": 2` in `appearance`) held Modern values that never showed (Density compact, Text 14, and Corners/Text left over from Studio). They are read as what Modern showed, so nobody's screen changes on update.
+- The compact style sheet was only loaded for Studio, so the earlier "Modern compact cards match Studio sizing" rules never took effect. It is now always loaded (its rules name the look themselves). Modern compact board cards therefore get the Studio row sizing that was intended.
+- The dashboard Kanban widget in Modern compact: chips 1px 4px with a 3px gap, cards 8px side padding, a 4px gap between cards. Measured on the test server at text 15, density compact: 4 of 4 cards fit (Studio Terminal: 4), where Modern showed 3 before. The chips stay boxed (Modern's look); only their padding shrinks.
+- Motion in Modern: Subtle adds the same 1px hover lift Studio has.
+- Switching look (Modern ↔ Studio) starts on that look's own layout, spacing and text size (Studio: Compact, Compact, 14; Modern: Default, Comfortable, 13), so Studio looks like Studio straight away. Interface has no per-row Reset (it is a choice of look, not a tweak).
+- Cards: Flat now works in Studio's Default layout too (Studio's Compact rows are already flat).
+- Options stay usable while a save is running; saves go one after another, newest last (disabling them threw keyboard focus to the top of the page).
+
 ## Open questions
 
 - **The ADHD panel's cuts (2026-11-27).** The panel proposed finishing the retirement of the hidden ceilings screens, seeding fewer dashboards, shipping or deleting half-built features (Drift metric, Stuck view and widget, Day label) and trimming the 12 chart types. The owner wants to go through these one by one; nothing is cut yet.
