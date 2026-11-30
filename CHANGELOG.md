@@ -2,6 +2,10 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.13.1 (30 Nov 2026)
+
+- Dashboard task cards are the same size in Studio as in Modern at the same density, so both fit the same number of cards.
+
 ## 0.13.0 (28 Nov 2026)
 
 - Settings › Appearance is one panel for Modern and Studio: the same options in the same order, in four labelled sections with a line of help under each option; only the theme or style list differs.

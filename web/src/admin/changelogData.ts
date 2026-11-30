@@ -6,6 +6,13 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.13.1",
+    "date": "30 Nov 2026",
+    "lines": [
+      "Dashboard task cards are the same size in Studio as in Modern at the same density, so both fit the same number of cards."
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "28 Nov 2026",
     "lines": [

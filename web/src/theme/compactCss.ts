@@ -12,10 +12,14 @@ export function compactCss(): string {
   // column fits the same number of cards. The joined-row look (shared edges,
   // transparent rows, hover wash) stays Studio-only below.
   const modernCompact = 'html[data-ui="modern"]:not([data-roomy])';
-  const sized = `${joined}, ${modernCompact}`;
+  // One descendant for both branches. A plain `${joined}, ${modernCompact}`
+  // prefix would leave the first branch without the descendant (a selector
+  // list splits into complete selectors), silently styling <html> instead
+  // of the cards and un-sizing Studio. Every shared rule goes through here.
+  const both = (tail: string) => `${joined} ${tail}, ${modernCompact} ${tail}`;
   // Type sizing: Studio uses it in both layouts (as before); Modern only
   // away from its roomy look.
-  const sizedType = `${root}, ${modernCompact}`;
+  const bothType = (tail: string) => `${root} ${tail}, ${modernCompact} ${tail}`;
   const rowHover = blend(palette.hover, palette.panel, 0.75);
   return `
     ${root}, ${modernCompact} {
@@ -101,19 +105,19 @@ export function compactCss(): string {
       border-radius: var(--jb-radius) !important;
       border-top-width: 1px !important;
     }
-    ${sizedType} .jb-board-column-heading {
+    ${bothType(".jb-board-column-heading")} {
       padding: var(--jb-small-gap) var(--jb-spacing) !important;
     }
-    ${sizedType} .jb-board-column-name {
+    ${bothType(".jb-board-column-name")} {
       font-size: var(--jb-font-size) !important;
     }
-    ${sized} .jb-board-column-body {
+    ${both(".jb-board-column-body")} {
       padding: 0 var(--jb-small-gap) var(--jb-small-gap) !important;
     }
     ${joined} .jb-board-rows {
       gap: 0 !important;
     }
-    ${sized} .jb-card {
+    ${both(".jb-card")} {
       --jb-card-padding: var(--jb-small-gap);
       min-height: var(--jb-row);
       box-sizing: border-box;
@@ -131,31 +135,34 @@ export function compactCss(): string {
       background: transparent;
       box-shadow: none !important;
     }
-    ${sized} .jb-card[data-card-density="compact"] {
+    ${both('.jb-card[data-card-density="compact"]')} {
       --jb-card-padding: max(2px, calc(var(--jb-small-gap) - 2px));
     }
-    /* The dashboard Kanban widget in Modern compact gets a denser card so
-       three columns fit without clipping the last card. Board cards and
-       Studio are untouched: same sizing source, only tighter gaps here. */
-    ${modernCompact} .jb-widget .jb-board-column {
+    /* The dashboard Kanban widget uses one denser card in both families so
+       the same column fits the same number of cards, whatever the family:
+       Modern compact once had these rules to itself, and Studio cards came
+       out a row taller (fewer fit). Board cards are untouched: same sizing
+       source, only tighter gaps here. Studio's joined rows keep their zero
+       gap from the rule above. */
+    ${both(".jb-widget .jb-board-column")} {
       min-width: 150px;
     }
     ${modernCompact} .jb-widget .jb-board-rows {
       gap: 4px !important;
     }
-    ${modernCompact} .jb-widget .jb-card-title {
+    ${both(".jb-widget .jb-card-title")} {
       line-height: 1.3 !important;
     }
     /* Narrow widget columns: slimmer chips keep a card's chips on one line
-       (Studio's Terminal draws them flat, so its cards stay one row lower).
-       Measured 2026-11-28 at text 15: four cards fit, as in Studio. */
-    ${modernCompact} .jb-widget .jb-card {
+       in both families (Terminal's flat chips wrapped sooner, which is what
+       made Studio cards taller). */
+    ${both(".jb-widget .jb-card")} {
       padding-inline: 8px !important;
     }
-    ${modernCompact} .jb-widget .jb-card-meta {
+    ${both(".jb-widget .jb-card-meta")} {
       gap: 3px !important;
     }
-    ${modernCompact} .jb-widget .jb-card-meta > span {
+    ${both(".jb-widget .jb-card-meta > span")} {
       padding: 1px 4px !important;
       line-height: 1.35 !important;
     }
@@ -169,14 +176,14 @@ export function compactCss(): string {
     ${root} .jb-card[data-attention="overdue"] {
       box-shadow: inset 3px 0 0 ${palette.warn} !important;
     }
-    ${sizedType} .jb-card-heading {
+    ${bothType(".jb-card-heading")} {
       gap: var(--jb-small-gap) !important;
     }
-    ${sizedType} .jb-card-title {
+    ${bothType(".jb-card-title")} {
       font-size: var(--jb-font-size) !important;
       line-height: max(19px, 1.35em) !important;
     }
-    ${sizedType} .jb-card-meta > span {
+    ${bothType(".jb-card-meta > span")} {
       max-width: 100%;
       border-radius: var(--jb-radius) !important;
       font-size: var(--jb-secondary-size) !important;
@@ -186,12 +193,12 @@ export function compactCss(): string {
       white-space: normal !important;
       overflow-wrap: anywhere;
     }
-    ${sizedType} .jb-card-details {
+    ${bothType(".jb-card-details")} {
       gap: 2px var(--jb-spacing) !important;
       font-size: var(--jb-secondary-size) !important;
       line-height: 1.45 !important;
     }
-    ${sizedType} .jb-card-details > span {
+    ${bothType(".jb-card-details > span")} {
       max-width: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
