@@ -84,13 +84,20 @@ func (s *Server) bringForwardCandidates(w http.ResponseWriter, r *http.Request) 
 	respond(w, v, err)
 }
 
-// bringForward: {"task_ids": [...]}. Returns the day.
+// bringForward: {"task_ids": [...], "move": true}. Returns the day.
+// move=true moves the lines (earlier days lose them); default copies them.
 func (s *Server) bringForward(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		TaskIDs []int64 `json:"task_ids"`
+		Move    bool    `json:"move"`
 	}
 	if err := decodeBody(r, &body); err != nil {
 		respond(w, nil, err)
+		return
+	}
+	if body.Move {
+		v, err := dbOf(r.Context()).MoveForward(r.Context(), r.PathValue("date"), body.TaskIDs)
+		respond(w, v, err)
 		return
 	}
 	v, err := dbOf(r.Context()).BringForward(r.Context(), r.PathValue("date"), body.TaskIDs)

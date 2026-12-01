@@ -177,10 +177,9 @@ fun TodayScreen(r: Route) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.note, Palette.muted, 18)
                         T(" Day note", Palette.fg, 15.sp, FontWeight.SemiBold, Modifier.weight(1f))
-                        TextLink("Edit") { open = Open.Note }
                     }
                     val note = d.optJSONObject("plan")?.str("note").orEmpty()
-                    Card(pad = 12.dp) { T(note.ifBlank { "No note for this day." }, Palette.muted, 13.sp) }
+                    Card(modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Edit day note") { open = Open.Note }, pad = 12.dp) { T(note.ifBlank { "No note for this day. Tap to add one." }, Palette.muted, 13.sp) }
                 }
             }
         }
@@ -283,15 +282,14 @@ private fun DateBar(date: LocalDate, set: (LocalDate) -> Unit, onPick: () -> Uni
     }
 }
 
-/** The day's own totals (never a task's all-time ones): planned, logged, available. Tap Available to set this day's time. */
+/** The day's own totals (never a task's all-time ones): Planned, Logged, Available on every day. Tap Available to set this day's time. */
 @Composable
 private fun Totals(t: JSONObject, shown: LocalDate, onAvailable: () -> Unit) {
     val over = isOver(t)
     val unest = t.optInt("unestimated")
-    val today = LocalDate.now()
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.panel)) {
-        Cell(totalLabel("Planned", shown, today), minText(t.optLong("planned_min")), Palette.fg, Modifier.weight(1f), if (unest > 0) "$unest without planned time" else null)
-        Cell(totalLabel("Logged", shown, today), minText(t.optLong("logged_min")), Palette.green, Modifier.weight(1f))
+        Cell("Planned", minText(t.optLong("planned_min")), Palette.fg, Modifier.weight(1f), if (unest > 0) "$unest without planned time" else null)
+        Cell("Logged", minText(t.optLong("logged_min")), Palette.green, Modifier.weight(1f))
         // Free time as the server works it out; a negative one is shown as "over" in the warning colour.
         Cell("Available", freeText(t), if (over) Palette.yellow else Palette.fg,
             Modifier.weight(1f).clickable(onClickLabel = "Set the time available") { onAvailable() }, availableNote(t))

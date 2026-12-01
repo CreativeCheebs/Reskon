@@ -122,7 +122,7 @@ fun EventSheet(existing: JSONObject?, onSave: (title: String, minutes: Long, are
     }
 }
 
-/** Pick the day to move a line to. */
+/** Pick the day to move a line to, with one-tap shortcuts. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RescheduleDialog(from: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
@@ -133,7 +133,16 @@ fun RescheduleDialog(from: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: ()
             TextButton(onClick = { state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) } }) { T("Move here", Palette.accent, 15.sp, FontWeight.SemiBold) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { T("Cancel", Palette.muted, 15.sp) } },
-    ) { DatePicker(state = state) }
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Tomorrow" to from.plusDays(1), "Day after" to from.plusDays(2), "Next week" to from.plusDays(7)).forEach { (label, date) ->
+                    TextButton(onClick = { onPick(date) }) { T(label, Palette.accent, 14.sp, FontWeight.Medium) }
+                }
+            }
+            DatePicker(state = state)
+        }
+    }
 }
 
 /** The day's note. */

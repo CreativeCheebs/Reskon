@@ -2,6 +2,13 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.15.0 (2 Dec 2026)
+
+- Bringing unfinished days forward now moves them with one Move button; the earlier days are cleared and logged hours stay in Sessions.
+- The day's boxes always read Planned, Logged and Available, and the day note opens when you tap its text.
+- The reschedule box offers Tomorrow, Day after and Next week as one-tap choices.
+- Making a task on the phone asks for energy type, level, epic and priority too; the epic list has a search box instead of a wall of chips.
+
 ## 0.14.0 (1 Dec 2026)
 
 - The dashboard has a Today widget: the whole day planner on a card, fully editable, always showing today.

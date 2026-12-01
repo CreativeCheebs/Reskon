@@ -55,9 +55,6 @@ fun availableNote(totals: JSONObject): String? {
 /** Is the day over? The server's `over` (free time below zero). */
 fun isOver(totals: JSONObject) = totals.optBoolean("over") || (totals.minutes("free_min") ?: 0L) < 0
 
-/** "Logged today" / "Planned today" for today, plain "Logged" / "Planned" for any other day. */
-fun totalLabel(word: String, shown: LocalDate, today: LocalDate) = if (shown == today) "$word today" else word
-
 /** "3 tasks · 1 event". */
 fun planCountText(items: List<JSONObject>): String {
     val events = items.count { it.optString("kind") == "event" }

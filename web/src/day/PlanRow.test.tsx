@@ -76,7 +76,7 @@ describe("Totals", () => {
     render(<Totals totals={t({ available_min: 240, available_from: "day", over: true, free_min: -60 })} day="2026-11-18" />);
     expect(screen.getByRole("status")).toHaveTextContent("1h over");
   });
-  it("shows free time from the server, and only says today on today", () => {
+  it("shows free time from the server with fixed Planned, Logged and Available labels", () => {
     render(<Totals totals={t({ available_min: 480, available_from: "day", free_min: 240 })} day="2026-11-18" />);
     expect(screen.getByText("4h")).toBeInTheDocument();
     expect(screen.queryByText(/free of/)).toBeNull();

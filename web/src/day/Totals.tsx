@@ -1,18 +1,17 @@
 import { Tag } from "antd";
 import { WarningOutlined } from "@ant-design/icons";
 import { palette } from "../theme/palette";
-import { today } from "../format";
 import { minutesText, unestimatedText } from "./plan";
 import type { PlanTotals } from "./types";
 
 /**
  * The day's own totals, all from the server (free time included, with no sums
  * here). These are for this day only; a task row shows that task's all-time
- * figures. "today" is only said on today.
+ * figures. The boxes read Planned, Logged and Available on every day.
  */
 export function Totals({ totals, day }: { totals: PlanTotals; day: string }) {
   const unest = unestimatedText(totals.unestimated);
-  const when = day === today() ? " today" : "";
+  void day;
   const free = totals.free_min;
   return (
     <div>
@@ -31,8 +30,8 @@ export function Totals({ totals, day }: { totals: PlanTotals; day: string }) {
             </dd>
           )}
         </div>
-        <Stat label={`Planned${when}`} value={minutesText(totals.planned_min)} />
-        <Stat label={`Logged${when}`} value={minutesText(totals.logged_min)} />
+        <Stat label="Planned" value={minutesText(totals.planned_min)} />
+        <Stat label="Logged" value={minutesText(totals.logged_min)} />
         {totals.over && (
           <Tag color="warning" icon={<WarningOutlined />} style={{ alignSelf: "center", marginInlineEnd: 0 }}>
             Planned is more than available

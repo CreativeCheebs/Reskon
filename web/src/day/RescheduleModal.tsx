@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { DatePicker, Modal } from "antd";
-import { type Dayjs } from "dayjs";
+import { Button, DatePicker, Modal } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
 import { api } from "../api";
 import { message } from "../theme/feedback";
 import type { DayItem } from "./types";
@@ -16,11 +16,11 @@ export function RescheduleModal({ item, onDone, onClose }: { item: DayItem; onDo
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ready = !!to && to.format("YYYY-MM-DD") !== item.day;
-  const save = async () => {
-    if (!to || !ready || busy) return;
+  const moveTo = async (date: string) => {
+    if (busy || date === item.day) return;
     setBusy(true);
     try {
-      await api.patch(`/day-items/${item.id}`, { day: to.format("YYYY-MM-DD") });
+      await api.patch(`/day-items/${item.id}`, { day: date });
       onDone();
       onClose();
     } catch (e) {
@@ -28,6 +28,16 @@ export function RescheduleModal({ item, onDone, onClose }: { item: DayItem; onDo
       setBusy(false);
     }
   };
+  const save = async () => {
+    if (!to || !ready || busy) return;
+    await moveTo(to.format("YYYY-MM-DD"));
+  };
+  const today = dayjs(item.day);
+  const quick: Array<[string, string]> = [
+    ["Tomorrow", today.add(1, "day").format("YYYY-MM-DD")],
+    ["Day after", today.add(2, "day").format("YYYY-MM-DD")],
+    ["Next week", today.add(7, "day").format("YYYY-MM-DD")],
+  ];
   return (
     <Modal open centered width={360} title={`Reschedule “${item.title}”`} okText="Move" onOk={save} onCancel={onClose} okButtonProps={{ disabled: !ready, loading: busy }}>
       <label htmlFor="resched-date" style={{ display: "block", marginBottom: 6 }}>
@@ -41,6 +51,13 @@ export function RescheduleModal({ item, onDone, onClose }: { item: DayItem; onDo
       >
         <DatePicker id="resched-date" autoFocus allowClear={false} value={to} placeholder="Pick a day" format="ddd D MMM YYYY" onChange={setTo} onOpenChange={setCalendarOpen} style={{ width: "100%" }} />
       </form>
+      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+        {quick.map(([label, date]) => (
+          <Button key={label} size="small" disabled={busy || date === item.day} onClick={() => void moveTo(date)}>
+            {label}
+          </Button>
+        ))}
+      </div>
     </Modal>
   );
 }

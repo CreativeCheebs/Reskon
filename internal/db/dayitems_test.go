@@ -211,3 +211,53 @@ func TestBringForwardCopiesAndNeverAutomatic(t *testing.T) {
 		t.Errorf("candidates after bringing forward: %+v", c)
 	}
 }
+
+func TestMoveForwardMovesLinesAndKeepsSessions(t *testing.T) {
+	d := openTest(t)
+	ctx := context.Background()
+	a := mustArea(t, d, "Home", "HM")
+	open1, open2 := mustTask(t, d, a.ID, "Unfinished"), mustTask(t, d, a.ID, "Also open")
+	planTask(t, d, "2026-11-08", open1.ID)
+	l9 := planTask(t, d, "2026-11-09", open1.ID)
+	planTask(t, d, "2026-11-09", open2.ID)
+	if _, err := d.PatchDayItem(ctx, l9.ID, fields(t, `{"planned_min":90}`)); err != nil {
+		t.Fatal(err)
+	}
+	logHours(t, d, open1.ID, "2026-11-08", 1.5)
+
+	got, err := d.MoveForward(ctx, "2026-11-11", []int64{open1.ID, open2.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 2 {
+		t.Fatalf("the 11th has %d lines, want 2", len(got.Items))
+	}
+	// The earlier days lose the moved lines, but sessions stay.
+	d8, _ := d.GetDay(ctx, "2026-11-08")
+	d9, _ := d.GetDay(ctx, "2026-11-09")
+	if len(d8.Items) != 0 {
+		t.Errorf("the 8th has %d lines, want 0 after move", len(d8.Items))
+	}
+	if len(d9.Items) != 0 {
+		t.Errorf("the 9th has %d lines, want 0 after move", len(d9.Items))
+	}
+	// The moved line carries its planned minutes; logged hours are unchanged.
+	found := false
+	for _, it := range got.Items {
+		if it.TaskID != nil && *it.TaskID == open1.ID {
+			found = true
+			if it.PlannedMin == nil || *it.PlannedMin != 90 {
+				t.Errorf("moved line planned_min = %v, want 90", it.PlannedMin)
+			}
+			if it.LoggedH != 1.5 {
+				t.Errorf("moved line logged = %v, want 1.5 (sessions kept)", it.LoggedH)
+			}
+		}
+	}
+	if !found {
+		t.Error("moved task missing on the 11th")
+	}
+	if c, _ := d.BringForwardCandidates(ctx, "2026-11-11"); len(c) != 0 {
+		t.Errorf("candidates after moving: %+v", c)
+	}
+}

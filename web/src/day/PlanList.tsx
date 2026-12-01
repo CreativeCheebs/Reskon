@@ -112,12 +112,55 @@ export function PlanList({
 function DayNote({ note, onSave, disabled }: { note: string; onSave: (n: string) => void; disabled: boolean }) {
   // Its parent gives it a new key whenever the saved note changes, so it starts from the saved text.
   const [text, setText] = useState(note);
+  const [editing, setEditing] = useState(false);
+  if (!editing) {
+    return (
+      <div style={{ marginTop: 14 }}>
+        <div style={{ color: palette.subtle, fontSize: 11, textTransform: "uppercase", letterSpacing: 0.6 }}>Day notes</div>
+        <div
+          role="button"
+          tabIndex={disabled ? -1 : 0}
+          aria-label={note ? "Edit day note" : "Add a day note"}
+          onClick={() => !disabled && setEditing(true)}
+          onKeyDown={(e) => {
+            if (!disabled && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              setEditing(true);
+            }
+          }}
+          style={{ marginTop: 4, whiteSpace: "pre-wrap", cursor: disabled ? "default" : "pointer", color: note ? undefined : palette.muted }}
+        >
+          {note || "Add a note for this day…"}
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ marginTop: 14 }}>
       <label htmlFor="day-note" style={{ color: palette.subtle, fontSize: 11, textTransform: "uppercase", letterSpacing: 0.6 }}>
         Day notes
       </label>
-      <Input.TextArea id="day-note" rows={2} value={text} disabled={disabled} maxLength={4000} placeholder="Add a note for this day…" onChange={(e) => setText(e.target.value)} onBlur={() => text !== note && onSave(text.trim())} style={{ marginTop: 4 }} />
+      <Input.TextArea
+        id="day-note"
+        rows={2}
+        autoFocus
+        value={text}
+        disabled={disabled}
+        maxLength={4000}
+        placeholder="Add a note for this day…"
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => {
+          setEditing(false);
+          if (text !== note) onSave(text.trim());
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setText(note);
+            setEditing(false);
+          }
+        }}
+        style={{ marginTop: 4 }}
+      />
     </div>
   );
 }

@@ -6,6 +6,16 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.15.0",
+    "date": "2 Dec 2026",
+    "lines": [
+      "Bringing unfinished days forward now moves them with one Move button; the earlier days are cleared and logged hours stay in Sessions.",
+      "The day's boxes always read Planned, Logged and Available, and the day note opens when you tap its text.",
+      "The reschedule box offers Tomorrow, Day after and Next week as one-tap choices.",
+      "Making a task on the phone asks for energy type, level, epic and priority too; the epic list has a search box instead of a wall of chips."
+    ]
+  },
+  {
     "version": "0.14.0",
     "date": "1 Dec 2026",
     "lines": [

@@ -48,14 +48,6 @@ class PlannerLogicTest {
         assertTrue(!isOver(obj("""{"free_min":null}""")))
     }
 
-    @Test fun theTotalsSayTodayOnlyOnToday() {
-        val today = LocalDate.of(2026, 11, 19)
-        assertEquals("Logged today", totalLabel("Logged", today, today))
-        assertEquals("Planned today", totalLabel("Planned", today, today))
-        assertEquals("Logged", totalLabel("Logged", today.minusDays(1), today))
-        assertEquals("Planned", totalLabel("Planned", today.plusDays(1), today))
-    }
-
     @Test fun theCountNamesTasksAndEvents() {
         val task = obj("""{"kind":"task"}""")
         val event = obj("""{"kind":"event"}""")

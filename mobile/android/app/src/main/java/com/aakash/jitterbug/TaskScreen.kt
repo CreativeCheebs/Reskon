@@ -357,8 +357,6 @@ fun NewTaskScreen(r: Route) {
     var creating by remember { mutableStateOf(false) }
     val canSnooze = status == null || boot.status(status)?.behaviour in setOf("todo", "in_progress")
     val scope = rememberCoroutineScope()
-    var epics by remember { mutableStateOf(EpicNames.all()) }
-    LaunchedEffect(Unit) { runCatching { EpicNames.load(); epics = EpicNames.all() } }
     Column(Modifier.fillMaxSize()) {
         TopBar("New ${Terms.task}", onBack = { App.back() })
         Column(
@@ -382,9 +380,7 @@ fun NewTaskScreen(r: Route) {
                 boot.statuses.filter { it.onBoard || it.id == startStatus }.forEach { s -> Pill(s.name, status == s.id, s.color, height = 32, dense = true) { status = if (status == s.id) null else s.id } }
             }
             Chips("Area") { boot.areas.forEach { a -> Pill(a.name, area == a.id, height = 32, dense = true) { area = a.id } } }
-            if (!epic && epics.isNotEmpty()) Chips(Terms.capEpic) {
-                epics.forEach { (id, name) -> Pill(name, epicId == id, height = 32, dense = true) { epicId = if (epicId == id) null else id } }
-            }
+            if (!epic) EpicSearchPicker(epicId) { epicId = it }
             Chips("Energy type") { boot.energyTypes.forEach { t -> Pill(t.name, type == t.id, t.color, height = 32, dense = true) { type = if (type == t.id) null else t.id } } }
             Chips("Priority") { boot.priorities.forEach { p -> Pill(p.name, priority == p.id, p.color, height = 32, dense = true) { priority = if (priority == p.id) null else p.id } } }
             Chips("Level") {

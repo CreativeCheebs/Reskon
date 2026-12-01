@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Checkbox } from "antd";
+import { Button } from "antd";
 import dayjs from "dayjs";
 import { api } from "../api";
 import { message } from "../theme/feedback";
@@ -11,29 +11,29 @@ import type { BringCandidate } from "./types";
 
 /**
  * Bring forward: on request only, the unfinished tasks from earlier days.
- * Choosing some copies them onto this day; the earlier days keep their lines.
- * Nothing here ever happens by itself.
+ * One action moves them all (the earlier days lose those lines) or copies
+ * them all (the earlier days keep their lines). Sessions stay wherever they
+ * are either way. Nothing here ever happens by itself.
  */
 export function BringForward({ day, run }: { day: string; run: Run }) {
   const { online, boot } = useApp();
   const [list, setList] = useState<BringCandidate[] | null>(null);
-  const [picked, setPicked] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
 
   const open = async () => {
     setBusy(true);
     try {
       setList(await api.get<BringCandidate[]>(`/day/${day}/bring-forward`));
-      setPicked([]);
     } catch (e) {
       message.error((e as Error).message);
     } finally {
       setBusy(false);
     }
   };
-  const bring = async () => {
-    if (!picked.length) return;
-    const ok = await run(() => api.post(`/day/${day}/bring-forward`, { task_ids: picked }));
+  const bring = async (move: boolean) => {
+    if (!list || list.length === 0) return;
+    const ids = list.map((c) => c.task_id);
+    const ok = await run(() => api.post(`/day/${day}/bring-forward`, { task_ids: ids, move }));
     if (ok) setList(null);
   };
 
@@ -56,22 +56,26 @@ export function BringForward({ day, run }: { day: string; run: Run }) {
           <div style={{ color: palette.muted, fontSize: 12, marginTop: 8 }}>Nothing unfinished from earlier days.</div>
         ) : (
           <>
+            <div style={{ color: palette.muted, fontSize: 12, marginTop: 8 }}>
+              {list.length} unfinished from earlier days
+            </div>
             <ul aria-label="Unfinished tasks from earlier days" style={{ margin: "8px 0", padding: 0, display: "flex", flexDirection: "column", gap: 4 }}>
               {list.map((c) => (
                 <li key={c.task_id} style={{ listStyle: "none" }}>
-                  <Checkbox checked={picked.includes(c.task_id)} onChange={(e) => setPicked(e.target.checked ? [...picked, c.task_id] : picked.filter((x) => x !== c.task_id))}>
-                    <span>{c.title}</span>
-                    <span style={{ display: "block", color: palette.muted, fontSize: 11 }}>
-                      {boot.areas.find((a) => a.id === c.area_id)?.name ?? ""} · last planned {dayjs(c.from_day).format("D MMM")}
-                      {c.days > 1 ? ` (${c.days} days)` : ""} · {formatHM(c.logged_h)} / {c.estimate_h === null ? "no estimate" : formatHM(c.estimate_h)}
-                    </span>
-                  </Checkbox>
+                  <span>{c.title}</span>
+                  <span style={{ display: "block", color: palette.muted, fontSize: 11 }}>
+                    {boot.areas.find((a) => a.id === c.area_id)?.name ?? ""} · last planned {dayjs(c.from_day).format("D MMM")}
+                    {c.days > 1 ? ` (${c.days} days)` : ""} · {formatHM(c.logged_h)} / {c.estimate_h === null ? "no estimate" : formatHM(c.estimate_h)}
+                  </span>
                 </li>
               ))}
             </ul>
-            <Button size="small" type="primary" disabled={!picked.length || !online} onClick={bring}>
-              Bring {picked.length || ""} to this day
+            <Button size="small" type="primary" disabled={!online} onClick={() => bring(true)}>
+              Move {list.length} here
             </Button>
+            <div style={{ color: palette.muted, fontSize: 11, marginTop: 6 }}>
+              Move clears the earlier days. Logged hours stay in Sessions.
+            </div>
           </>
         ))}
     </section>

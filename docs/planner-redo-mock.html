@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner redo mock — for owner review (static, no backend)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f5f5f5; color: #1d2125; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
+  .day-header { display: flex; gap: 8px; margin: 12px 0; }
+  .box { flex: 1; background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 10px; text-align: center; }
+  .box span { display: block; font-size: 12px; color: #666; }
+  .box b { font-size: 18px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 12px; margin: 8px 0; }
+  .row { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .row:last-child { border-bottom: none; }
+  .title { flex: 1; font-weight: 600; }
+  .fig { color: #666; font-size: 13px; white-space: nowrap; }
+  .bring p { margin: 6px 0; }
+  .primary { background: #1677ff; color: #fff; border: none; border-radius: 8px; padding: 12px; width: 100%; font-size: 15px; font-weight: 700; }
+  .hint { font-size: 12px; color: #666; }
+  .note-text { color: #333; padding: 8px; border-radius: 8px; }
+  .note-text:hover { background: #eee; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Today</h2>
+  <header class="day-header">
+    <div class="box"><span>Planned</span><b>3h 30m</b></div>
+    <div class="box"><span>Logged</span><b>1h 15m</b></div>
+    <div class="box"><span>Available</span><b>2h 00m</b></div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="row"><span class="title">Write report</span><span class="fig">60m planned</span></div>
+      <div class="row"><span class="title">Fix tap-hold bars</span><span class="fig">45m planned</span></div>
+      <p class="hint">No buttons on rows. Press and hold a row, choose Reschedule, then pick Tomorrow, Day after, Next week or a date.</p>
+    </div>
+
+    <section class="card bring">
+      <p><b>5 unfinished from earlier days</b></p>
+      <button class="primary">Move 5 here</button>
+      <p class="hint">Move removes lines from earlier days. Logs stay in Sessions. No per-item tick boxes.</p>
+    </section>
+
+    <section class="card">
+      <p><b>Day note</b></p>
+      <p class="note-text">Tap this text to edit the day note… (no separate Edit button)</p>
+    </section>
+
+    <p class="hint">Deferred to a later phase: percent done, time-left bar, working-hours markers, phone calendar link, custom date ranges.</p>
+  </main>
+</div>
+</body>
+</html>

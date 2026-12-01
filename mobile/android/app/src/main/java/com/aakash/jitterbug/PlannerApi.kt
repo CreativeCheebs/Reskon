@@ -42,7 +42,7 @@ object Planner {
 
     suspend fun candidates(day: String): List<JSONObject> = Api.arr("/day/$day/bring-forward").objs()
 
-    suspend fun bringForward(day: String, taskIds: List<Long>) = Api.post("/day/$day/bring-forward", jsonOf("task_ids" to JSONArray(taskIds)))
+    suspend fun bringForward(day: String, taskIds: List<Long>, move: Boolean = true) = Api.post("/day/$day/bring-forward", jsonOf("task_ids" to JSONArray(taskIds), "move" to move))
 
     /** What starting a timer did: it started, or another one is already running (with the running ones). */
     sealed class Start {
