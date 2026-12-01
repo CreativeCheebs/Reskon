@@ -114,6 +114,24 @@ export function DashboardScreen({ id, onOpen }: { id?: number; onOpen: (id: numb
       await api.del(`/widgets/${w.id}`);
       setDashboards((all) => all?.map((d) => (d.id === w.dashboard_id ? { ...d, widgets: d.widgets.filter((x) => x.id !== w.id) } : d)) ?? all);
     });
+  // A copy of the widget below the rest: the same source, drawing, query and
+  // settings, with " copy" on the title so the two can be told apart.
+  const duplicateWidget = (w: Widget) =>
+    run(async () => {
+      const copy = await api.post<Widget>("/widgets", {
+        dashboard_id: w.dashboard_id,
+        title: w.title ? `${w.title} copy` : null,
+        source: w.source,
+        viz: w.viz,
+        query: w.query,
+        options: w.options,
+        x: 0,
+        w: w.w,
+        h: w.h,
+      });
+      replaceWidget(copy);
+      message.success(`Duplicated "${w.title || "widget"}" below.`);
+    });
   const saveLayout = (layout: Layout[]) =>
     run(async () => {
       if (!current) return;
@@ -222,6 +240,7 @@ export function DashboardScreen({ id, onOpen }: { id?: number; onOpen: (id: numb
           onLayout={saveLayout}
           onEdit={(widget) => setEditor({ widget })}
           onDelete={deleteWidget}
+          onDuplicate={duplicateWidget}
         />
       )}
       </div>
@@ -239,6 +258,7 @@ function DashboardGrid({
   onLayout,
   onEdit,
   onDelete,
+  onDuplicate,
 }: {
   dashboard: Dashboard;
   editing: boolean;
@@ -246,6 +266,7 @@ function DashboardGrid({
   onLayout: (l: Layout[]) => void;
   onEdit: (w: Widget) => void;
   onDelete: (w: Widget) => void;
+  onDuplicate: (w: Widget) => void;
 }) {
   const layout: Layout[] = useMemo(
     () => dashboard.widgets.map((w) => ({ i: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: 2, minH: 2 })),
@@ -275,7 +296,7 @@ function DashboardGrid({
       >
         {layout.map((l) => (
           <div key={l.i}>
-            <WidgetFrame widget={byId.get(l.i)!} editing={editing} dates={dates} onEdit={onEdit} onDelete={onDelete} />
+            <WidgetFrame widget={byId.get(l.i)!} editing={editing} dates={dates} onEdit={onEdit} onDelete={onDelete} onDuplicate={onDuplicate} />
           </div>
         ))}
       </Grid>

@@ -2,6 +2,12 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.14.0 (1 Dec 2026)
+
+- The dashboard has a Today widget: the whole day planner on a card, fully editable, always showing today.
+- Dashboard widgets can be duplicated: a copy with the same content and settings is added below.
+- Typing a new area or epic name while adding or editing a task offers to create it on the spot; a new area asks for its short code first.
+
 ## 0.13.1 (30 Nov 2026)
 
 - Dashboard task cards are the same size in Studio as in Modern at the same density, so both fit the same number of cards.

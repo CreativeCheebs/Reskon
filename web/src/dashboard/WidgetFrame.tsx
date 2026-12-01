@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Button, Empty, Popconfirm, Spin, Tooltip } from "antd";
-import { DeleteOutlined, EditOutlined, ExportOutlined, HolderOutlined, ReloadOutlined } from "@ant-design/icons";
+import { CopyOutlined, DeleteOutlined, EditOutlined, ExportOutlined, HolderOutlined, ReloadOutlined } from "@ant-design/icons";
 import { api } from "../api";
+import { today } from "../format";
 import { useApp } from "../store";
 import { normalizeAppearance } from "../theme/appearance";
 import { palette } from "../theme/palette";
@@ -11,6 +12,7 @@ import { AppPageBody } from "./AppPageBody";
 import { AppDataNote } from "./AppDataNote";
 import { DatesNote } from "./DatesNote";
 import { ViewBoardBody } from "./ViewBoardBody";
+import { DayPlanBody } from "./DayPlanBody";
 import { JournalBody } from "./JournalBody";
 import { StatesBody } from "./StatesBody";
 import type { Journal } from "../journal/types";
@@ -146,12 +148,14 @@ export const WidgetFrame = memo(function WidgetFrame({
   dates,
   onEdit,
   onDelete,
+  onDuplicate,
 }: {
   widget: Widget;
   editing: boolean;
   dates?: DateOverride | null;
   onEdit?: (w: Widget) => void;
   onDelete?: (w: Widget) => void;
+  onDuplicate?: (w: Widget) => void;
 }) {
   const { online, boot } = useApp();
   const prefs = normalizeAppearance(boot.settings?.["appearance"]);
@@ -168,6 +172,7 @@ export const WidgetFrame = memo(function WidgetFrame({
   const board = widget.source === "view";
   const journal = widget.source === "journal";
   const states = widget.source === "states";
+  const day = widget.source === "day";
   const appData = widget.source === "app_data";
   const known = widget.source === undefined || widget.source === "metric" || appData;
   // App data with no range of its own ignores the dashboard's dates, so
@@ -193,13 +198,18 @@ export const WidgetFrame = memo(function WidgetFrame({
   useEffect(() => (appId ? onAppChanged(appId, refetch) : undefined), [appId, refetch]);
   // An app's page reloads, with a fresh sign-in ticket, on Refresh.
   const [pageLoads, setPageLoads] = useState(0);
+  // A Today widget reads its day itself (the Day screen's own read); the frame only triggers its reload.
+  const dayLoad = useRef<(() => void) | null>(null);
+  const captureDayLoad = useCallback((fn: () => void) => {
+    dayLoad.current = fn;
+  }, []);
   // After an edit that changed an app widget's data or chart type, the old
   // answer is not drawn the new way: the widget shows it is loading instead.
   const res = appData && metric.forDep !== dep ? null : metric.res;
   // A page widget's Refresh spins while its page is being launched.
   const [pageLoading, setPageLoading] = useState(false);
-  const loading = page ? pageLoading : journal ? days.loading : board ? tasks.loading : metric.loading;
-  const reload = page ? () => setPageLoads((n) => n + 1) : journal ? days.reload : board ? tasks.reload : metric.reload;
+  const loading = page ? pageLoading : day ? false : journal ? days.loading : board ? tasks.loading : metric.loading;
+  const reload = page ? () => setPageLoads((n) => n + 1) : day ? () => dayLoad.current?.() : journal ? days.reload : board ? tasks.reload : metric.reload;
   const error = journal
     ? days.forDep === dep
       ? days.error
@@ -208,7 +218,7 @@ export const WidgetFrame = memo(function WidgetFrame({
     ? view
       ? tasks.error
       : "This view is not available any more. Edit the widget to pick another."
-    : !known && !page && !states
+    : !known && !page && !states && !day
       ? "This widget needs a newer version of Reskon."
       : appData && metric.forDep !== dep
         ? null
@@ -242,7 +252,7 @@ export const WidgetFrame = memo(function WidgetFrame({
         {editing && <HolderOutlined style={{ color: palette.subtle }} />}
         {accent && <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: accent, flex: "none" }} />}
         <span className="jb-widget-title" style={{ flex: 1, fontWeight: 600, fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {widget.title || view?.name || (journal ? "Journal" : undefined) || (states ? "Buffs and debuffs" : undefined) || widget.query.metric || widget.query.widget}
+          {widget.title || view?.name || (journal ? "Journal" : undefined) || (states ? "Buffs and debuffs" : undefined) || (day ? "Today" : undefined) || widget.query.metric || widget.query.widget}
         </span>
         <span className="no-drag" style={{ display: "inline-flex" }}>
           {board && view && (
@@ -259,12 +269,31 @@ export const WidgetFrame = memo(function WidgetFrame({
               />
             </Tooltip>
           )}
-          {(known || page || journal || (board && view)) && <Tooltip title="Refresh">
+          {day && (
+            <Tooltip title="Open Day">
+              {/* An icon, so the title keeps its room in a narrow widget. */}
+              <Button
+                size="small"
+                type="text"
+                href={editing ? undefined : `#/day/${widget.query.date && widget.query.date !== "today" ? widget.query.date : today()}`}
+                disabled={editing}
+                aria-label="Open Day"
+                icon={<ExportOutlined />}
+                style={{ color: palette.muted }}
+              />
+            </Tooltip>
+          )}
+          {(known || page || journal || day || (board && view)) && <Tooltip title="Refresh">
             <Button size="small" type="text" className="jb-refresh" aria-label="Refresh widget" icon={<ReloadOutlined spin={loading} />} onClick={reload} />
           </Tooltip>}
-          {editing && onEdit && (known || page || board || journal || states) && (
+          {editing && onEdit && (known || page || board || journal || states || day) && (
             <Tooltip title="Edit widget">
               <Button size="small" type="text" aria-label="Edit widget" icon={<EditOutlined />} onClick={() => onEdit(widget)} disabled={!online} />
+            </Tooltip>
+          )}
+          {editing && onDuplicate && (known || page || board || journal || states || day) && (
+            <Tooltip title="Duplicate widget">
+              <Button size="small" type="text" aria-label="Duplicate widget" icon={<CopyOutlined />} onClick={() => onDuplicate(widget)} disabled={!online} />
             </Tooltip>
           )}
           {editing && onDelete && (
@@ -276,6 +305,8 @@ export const WidgetFrame = memo(function WidgetFrame({
       </div>
       {states ? (
         <StatesBody editing={editing} />
+      ) : day ? (
+        <DayPlanBody date={widget.query.date} editing={editing} onLoad={captureDayLoad} />
       ) : page ? (
         <AppPageBody widget={widget} loads={pageLoads} editing={editing} onLoading={setPageLoading} />
       ) : error && !(board && boardTasks) && !journalDays ? (

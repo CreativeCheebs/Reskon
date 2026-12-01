@@ -10,6 +10,8 @@ import { today } from "../format";
 import { palette } from "../theme/palette";
 import { useTerms } from "../terms";
 import { useEpics } from "../task/useEpics";
+import { CREATE_EPIC, epicToCreate, postEpic } from "../task/epicCreate";
+import { AreaSelect } from "../areas/AreaSelect";
 import { DifficultySlider } from "../task/DifficultySlider";
 import { priorityOptions } from "../task/LevelIcons";
 import { SnoozeField } from "../task/SnoozeField";
@@ -53,6 +55,29 @@ export function AddTaskModal({
   const [status, setStatus] = useState<number | null>(boot.statuses.some((s) => s.id === statusId) ? statusId : null);
   const [area, setArea] = useState<number | undefined>(num("area_id") ?? viewAreas?.[0] ?? boot.areas[0]?.id);
   const [epicId, setEpicId] = useState<number | null>(num("epic_id"));
+  // The epic picker: typing a title no epic has offers to create it, in this
+  // area. Two calls (create it, then pick it); busy stops a second click
+  // making a second epic, the ref is for a click before the screen redraws.
+  const [epicSearch, setEpicSearch] = useState("");
+  const epicNew = online ? epicToCreate(epicSearch, epics) : null;
+  const [creatingEpic, setCreatingEpic] = useState(false);
+  const creatingRef = useRef(false);
+  const createEpic = async () => {
+    if (!epicNew || area === undefined || creatingRef.current) return;
+    creatingRef.current = true;
+    setCreatingEpic(true);
+    setEpicSearch("");
+    try {
+      const e = await postEpic(epicNew, area);
+      refreshEpics();
+      setEpicId(e.id);
+    } catch (err) {
+      message.error((err as Error).message);
+    } finally {
+      creatingRef.current = false;
+      setCreatingEpic(false);
+    }
+  };
   const [energy, setEnergy] = useState<number | null>(num("energy_type_id"));
   const [priority, setPriority] = useState<number | null>(num("priority_id"));
   const [level, setLevel] = useState<number | null>(num("difficulty"));
@@ -171,24 +196,29 @@ export function AddTaskModal({
           />,
           "add-task-status",
         )}
-        {field(
-          "Area",
-          <Select id="add-task-area" value={area} onChange={setArea} options={boot.areas.map((a) => ({ value: a.id, label: a.name }))} />,
-          "add-task-area",
-        )}
+        {field("Area", <AreaSelect id="add-task-area" value={area} onChange={setArea} />, "add-task-area")}
         {!isEpic &&
-          epics.length > 0 &&
+          (epics.length > 0 || online) &&
           field(
             T.Epic,
             <Select
               id="add-task-epic"
               allowClear
               showSearch
-              optionFilterProp="label"
               placeholder={`No ${T.epic}`}
+              loading={creatingEpic}
               value={epicId ?? undefined}
-              onChange={(v) => setEpicId(v ?? null)}
-              options={epics.map((e) => ({ value: e.id, label: e.title }))}
+              popupMatchSelectWidth={260}
+              searchValue={epicSearch}
+              onSearch={setEpicSearch}
+              onOpenChange={(open) => !open && setEpicSearch("")}
+              // The Create option always stays in the list; epics match the typed text.
+              filterOption={(input, o) => o?.value === CREATE_EPIC || String(o?.search ?? "").includes(input.trim().toLowerCase())}
+              onChange={(v) => (v === CREATE_EPIC ? void createEpic() : setEpicId(v ?? null))}
+              options={[
+                ...epics.map((e) => ({ value: e.id, search: e.title.toLowerCase(), label: e.title })),
+                ...(epicNew ? [{ value: CREATE_EPIC, search: "", label: <span>Create {T.epic} “{epicNew}”</span> }] : []),
+              ]}
             />,
             "add-task-epic",
           )}

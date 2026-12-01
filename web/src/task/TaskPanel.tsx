@@ -17,6 +17,7 @@ import { TaskExtras } from "./TaskExtras";
 import { TypeIcon, TypeLabel } from "./TypeIcon";
 import { useEpics } from "./useEpics";
 import { CREATE_EPIC, epicToCreate } from "./epicCreate";
+import { AreaSelect } from "../areas/AreaSelect";
 import { priorityOptions } from "./LevelIcons";
 import { TagSelect } from "../tags/TagSelect";
 import { useTags } from "../tags/tags";
@@ -312,7 +313,7 @@ export function TaskPanel({ taskId, initial, onClose, onChanged, onDeleted, open
               <Select size="small" style={{ width: 150 }} disabled={ro} value={task.status_id} onChange={move} options={opt(boot.statuses)} />
             </Descriptions.Item>
             <Descriptions.Item label="Area">
-              <Select size="small" style={{ width: 150 }} disabled={ro} value={task.area_id} onChange={(v) => patch({ area_id: v })} options={opt(boot.areas)} />
+              <AreaSelect size="small" disabled={ro} value={task.area_id} onChange={(v) => patch({ area_id: v })} />
             </Descriptions.Item>
             <Descriptions.Item label="Priority">
               <Select

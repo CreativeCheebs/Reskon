@@ -171,10 +171,10 @@ const (
 	SourceAppPage = "app_page"
 )
 
-var WidgetSources = []string{SourceMetric, SourceView, SourceAppData, SourceAppPage, SourceJournal, SourceStates}
+var WidgetSources = []string{SourceMetric, SourceView, SourceAppData, SourceAppPage, SourceJournal, SourceStates, SourceDay}
 
 // builtSources can be saved today.
-var builtSources = []string{SourceMetric, SourceView, SourceAppPage, SourceAppData, SourceJournal, SourceStates}
+var builtSources = []string{SourceMetric, SourceView, SourceAppPage, SourceAppData, SourceJournal, SourceStates, SourceDay}
 
 // checkWidget rejects a source or viz that does not exist and a query the
 // metrics API would refuse, so a saved widget never fails for its shape.
@@ -219,6 +219,8 @@ func checkWidget(f Fields, cur *Widget) error {
 		return invalid("a journal widget's viz is %q", VizJournal)
 	} else if ok && source == SourceStates && v != VizStates {
 		return invalid("a states widget's viz is %q", VizStates)
+	} else if ok && source == SourceDay && v != VizDayPlan {
+		return invalid("a day widget's viz is %q", VizDayPlan)
 	} else if ok && source == SourceAppData && !appDataVizAny(v) {
 		// Which of these suits the app's shape is checked by the API.
 		return invalid("an app data widget's viz must be one of number, bar, line, cumulative, split_bar, table, list, checklist")
@@ -241,6 +243,10 @@ func checkWidget(f Fields, cur *Widget) error {
 			}
 		case SourceStates:
 			if err := ParseStatesQuery(raw); err != nil {
+				return err
+			}
+		case SourceDay:
+			if _, err := ParseDayQuery(raw); err != nil {
 				return err
 			}
 		case SourceAppData:
@@ -298,6 +304,8 @@ func (d *DB) CreateWidget(ctx context.Context, f Fields) (*Widget, error) {
 			f["viz"], _ = json.Marshal(VizJournal)
 		case SourceStates:
 			f["viz"], _ = json.Marshal(VizStates)
+		case SourceDay:
+			f["viz"], _ = json.Marshal(VizDayPlan)
 		}
 	}
 	for _, req := range []string{"dashboard_id", "viz", "query"} {

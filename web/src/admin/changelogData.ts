@@ -6,6 +6,15 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.14.0",
+    "date": "1 Dec 2026",
+    "lines": [
+      "The dashboard has a Today widget: the whole day planner on a card, fully editable, always showing today.",
+      "Dashboard widgets can be duplicated: a copy with the same content and settings is added below.",
+      "Typing a new area or epic name while adding or editing a task offers to create it on the spot; a new area asks for its short code first."
+    ]
+  },
+  {
     "version": "0.13.1",
     "date": "30 Nov 2026",
     "lines": [

@@ -22,6 +22,8 @@ export interface WidgetQuery {
   widget?: string;
   /** Board widgets only (source "view"): the saved view whose open tasks it shows. */
   view_id?: number;
+  /** Today widgets only (source "day"): always "today" (or absent). */
+  date?: string;
 }
 
 export interface WidgetOptions {
@@ -50,8 +52,9 @@ export interface WidgetOptions {
  *  ("app_data", drawn by Reskon's charts), its own page ("app_page", whose
  *  viz is always "page"), or a saved view's open tasks ("view", a small
  *  board; its viz is always "board"), or the days' session notes ("journal",
- *  its viz is always "journal"; its query is only a range), or the buffs and debuffs in force ("states", viz always "states", query {}). */
-export type WidgetSource = "metric" | "view" | "app_data" | "app_page" | "journal" | "states";
+ *  its viz is always "journal"; its query is only a range), or the buffs and debuffs in force ("states", viz always "states", query {}),
+ *  or today's day plan ("day", viz always "day_plan"; its query is only the date "today"). */
+export type WidgetSource = "metric" | "view" | "app_data" | "app_page" | "journal" | "states" | "day";
 
 export interface Widget {
   id: number;
