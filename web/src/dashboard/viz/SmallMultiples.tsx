@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { palette } from "../../theme/palette";
 import { formatValue, keyLabel, seriesColors } from "../format";
+import { useChartAnim } from "./Charts";
 import type { MetricResult, WidgetOptions } from "../types";
 
 // small_multiples: one small chart per split value (per energy type, by
@@ -17,6 +18,7 @@ const CELL_HEIGHT = 120;
 
 export function SmallMultiplesViz({ res, narrow, options }: { res: MetricResult; narrow: boolean; options?: WidgetOptions }) {
   const chosen = options?.series_colors;
+  const anim = useChartAnim();
   const colors = useMemo(() => seriesColors(res.series, chosen), [res.series, chosen]);
   const bySeries = useMemo(() => {
     const out = new Map<string, { key: string; name: string; long: string; value: number }[]>();
@@ -84,9 +86,9 @@ export function SmallMultiplesViz({ res, narrow, options }: { res: MetricResult;
                   formatter={(v: number) => [formatValue(v, res.unit, res.metric), s.label]}
                 />
                 {res.cumulative ? (
-                  <Area dataKey="value" stroke={colors[i]} fill={colors[i]} fillOpacity={0.18} strokeWidth={2} isAnimationActive={false} />
+                  <Area dataKey="value" stroke={colors[i]} fill={colors[i]} fillOpacity={0.18} strokeWidth={2} isAnimationActive={anim} />
                 ) : (
-                  <Bar dataKey="value" fill={colors[i]} maxBarSize={24} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="value" fill={colors[i]} maxBarSize={24} radius={[2, 2, 0, 0]} isAnimationActive={anim} />
                 )}
               </Chart>
             </ResponsiveContainer>

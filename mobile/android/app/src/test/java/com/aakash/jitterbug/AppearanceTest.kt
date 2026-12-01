@@ -7,6 +7,7 @@ class AppearanceTest {
     @Test fun classicStaysTheDefault() {
         assertFalse(Appearance.compact)
         assertEquals(AppStyle.TERMINAL, Appearance.style)
+        assertEquals(AppTheme.CLASSIC, Appearance.theme)
         assertEquals(AppDensity.COMFORTABLE, Appearance.density)
         assertEquals(15, Appearance.fontSize)
         assertEquals(AppCorners.STYLE, Appearance.corners)
@@ -21,9 +22,43 @@ class AppearanceTest {
         assertEquals(AppLayout.COMPACT, AppLayout.fromName("COMPACT"))
         assertEquals(1f, Appearance.spacingScale())
         Appearance.layout = AppLayout.COMPACT
-        assertEquals(0.9f, Appearance.spacingScale())
+        assertEquals(0.78f, Appearance.spacingScale())
         assertEquals("Modern · Compact layout", Appearance.summary())
         Appearance.layout = AppLayout.DEFAULT
+    }
+
+    @Test fun modernThemesResolveWithFallbacks() {
+        assertEquals(9, AppTheme.values().size)
+        AppTheme.values().forEach { theme ->
+            assertEquals(theme, AppTheme.fromName(theme.name))
+        }
+        assertEquals(AppTheme.CLASSIC, AppTheme.fromName(null))
+        assertEquals(AppTheme.CLASSIC, AppTheme.fromName("unknown"))
+        assertEquals(AppTheme.DARK, AppTheme.fromName("DARK"))
+        assertFalse(AppTheme.LIGHT.dark)
+        assertTrue(AppTheme.values().filter { it != AppTheme.LIGHT }.all { it.dark })
+        // System follows the phone.
+        Appearance.theme = AppTheme.SYSTEM
+        Appearance.systemDark = true
+        assertEquals(AppTheme.DARK, Appearance.modernColors().let { it as AppTheme })
+        Appearance.systemDark = false
+        assertEquals(AppTheme.LIGHT, Appearance.modernColors().let { it as AppTheme })
+        // Expressive falls back to System's colours without wallpaper data.
+        val was = Appearance.theme
+        Appearance.expressiveDark = null
+        Appearance.expressiveLight = null
+        Appearance.theme = AppTheme.EXPRESSIVE
+        Appearance.systemDark = true
+        assertEquals(AppTheme.DARK, Appearance.modernColors().let { it as AppTheme })
+        Appearance.systemDark = false
+        assertEquals(AppTheme.LIGHT, Appearance.modernColors().let { it as AppTheme })
+        Appearance.theme = was
+        Appearance.systemDark = true
+        // Modern shows the theme name unless it is Classic.
+        Appearance.theme = AppTheme.DARK
+        assertEquals("Modern · Dark", Appearance.summary())
+        Appearance.theme = AppTheme.CLASSIC
+        assertEquals("Modern", Appearance.summary())
     }
 
     @Test fun everyStyleResolvesAndOnlyDaylightIsLight() {

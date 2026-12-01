@@ -2,6 +2,7 @@ package com.aakash.jitterbug
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -222,7 +225,15 @@ fun StateFormScreen(r: Route) {
 
 // ---------------------------------------------------------------- Dashboards
 
-private val DASH_RANGES = listOf("Each widget's own dates" to 0L, "Today" to 1L, "Last 7 days" to 7L, "Last 30 days" to 30L)
+/** Dashboard date choices: label plus how far back the range starts and ends (days before today). */
+private val DASH_RANGES = listOf(
+    Triple("Each widget's own dates", -1L, -1L),
+    Triple("Today", 0L, 0L),
+    Triple("Yesterday", 1L, 1L),
+    Triple("Last 7 days", 6L, 0L),
+    Triple("Last 14 days", 13L, 0L),
+    Triple("Last 30 days", 29L, 0L),
+)
 
 /**
  * Dashboards: widgets stacked in their saved order. A metric widget comes from
@@ -236,7 +247,9 @@ fun DashboardsScreen() {
     var range by remember { mutableStateOf(DASH_RANGES[0]) }
     val list = dashboards.orEmpty()
     val d = list.firstOrNull { it.getLong("id") == current } ?: list.firstOrNull()
-    val (from, to) = LocalDate.now().minusDays(range.second - 1) to LocalDate.now()
+    val (from, to) = LocalDate.now().minusDays(range.second) to LocalDate.now().minusDays(range.third)
+    // Days covered by the dashboard choice (0 keeps each widget's own dates).
+    val days = if (range.second < 0) 0L else range.second - range.third + 1
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
@@ -249,7 +262,7 @@ fun DashboardsScreen() {
             }
         }
         Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
-            Pill(if (range.second > 0) "${range.first} · ${shortDate(from.toString())} – ${shortDate(to.toString())}" else range.first, true, trailing = Icons.down) { choosing = "range" }
+            Pill(if (range.second < 0) range.first else "${range.first} · ${shortDate(from.toString())} – ${shortDate(to.toString())}", true, trailing = Icons.down) { choosing = "range" }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val widgets = d?.objs("widgets").orEmpty().sortedWith(compareBy({ it.optInt("y") }, { it.optInt("x") }))
@@ -260,12 +273,12 @@ fun DashboardsScreen() {
                 val next = widgets.getOrNull(i + 1)
                 if (w.optString("viz") == "number" && next?.optString("viz") == "number") {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.weight(1f)) { DashWidget(w, range.second, from, to) }
-                        Box(Modifier.weight(1f)) { DashWidget(next, range.second, from, to) }
+                        Box(Modifier.weight(1f)) { DashWidget(w, days, from, to) }
+                        Box(Modifier.weight(1f)) { DashWidget(next, days, from, to) }
                     }
                     i += 2
                 } else {
-                    DashWidget(w, range.second, from, to); i++
+                    DashWidget(w, days, from, to); i++
                 }
             }
             if (d != null && widgets.isEmpty()) Empty("This dashboard has no widgets.")
@@ -313,12 +326,21 @@ private fun Widget(w: JSONObject, days: Long, from: LocalDate, to: LocalDate) {
         Api.obj("/metrics?widget=${w.getLong("id")}" + if (days > 0) "&from=$from&to=$to" else "")
     }
     val viz = w.optString("viz")
+    // Tap-and-hold details for one bar: its title and lines, shown in a dialog.
+    var detail by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
     Card(pad = 16.dp) {
         T(w.optString("title"), Palette.muted, 13.sp, FontWeight.SemiBold)
         Gap(6)
         val r = res ?: run { T("…", Palette.subtle); return@Card }
         val unit = r.optString("unit")
         fun fmt(v: Double?) = if (unit == "hours") hrs(v) else num(v)
+        val total = r.num("total")
+        fun shareOf(v: Double?): String? {
+            val t = total
+            if (v == null || t == null || t <= 0) return null
+            return "Share ${(v / t * 100).let { num(Math.round(it * 10) / 10.0) }}%"
+        }
+        val avg = r.num("average")
         val points = r.objs("points")
         when {
             viz == "number" -> T(fmt(r.num("total") ?: points.lastOrNull()?.num("value")), Palette.fg, 30.sp, FontWeight.SemiBold)
@@ -344,8 +366,22 @@ private fun Widget(w: JSONObject, days: Long, from: LocalDate, to: LocalDate) {
                 val stackMax = keys.maxOf { k -> points.filter { it.optString("key") == k }.sumOf { it.optDouble("value").coerceAtLeast(0.0) } }
                 Row(Modifier.fillMaxWidth().height(160.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
                     keys.forEach { k ->
-                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                            points.filter { it.optString("key") == k && it.optDouble("value") > 0 }.reversed().forEach { p ->
+                        val segs = points.filter { it.optString("key") == k && it.optDouble("value") > 0 }
+                        val stack = segs.sumOf { it.optDouble("value") }
+                        val stackLabel = axisLabel(k, segs.firstOrNull()?.optString("label") ?: k)
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight().combinedClickable(
+                                onLongClickLabel = "Details for $stackLabel",
+                                onLongClick = {
+                                    detail = stackLabel to
+                                        listOfNotNull("Stack total ${fmt(stack)}") +
+                                        segs.map { "${nameOf(it.optString("split"))}: ${fmt(it.num("value"))}" }
+                                },
+                                onClick = {},
+                            ),
+                            verticalArrangement = Arrangement.Bottom,
+                        ) {
+                            segs.reversed().forEach { p ->
                                 Box(Modifier.fillMaxWidth().height((160 * p.optDouble("value") / stackMax.coerceAtLeast(0.001)).dp).background(colorOf(p.optString("split"))))
                             }
                         }
@@ -364,10 +400,22 @@ private fun Widget(w: JSONObject, days: Long, from: LocalDate, to: LocalDate) {
                 }
             }
             else -> {
-                // One bar per row, on a shared scale.
+                // One bar per row, on a shared scale. Press and hold a row for its share and average.
                 val max = points.maxOf { it.optDouble("value") }.coerceAtLeast(0.001)
                 points.forEach { p ->
-                    Column(Modifier.padding(vertical = 3.dp)) {
+                    Column(
+                        Modifier.combinedClickable(
+                            onLongClickLabel = "Details for ${p.optString("label")}",
+                            onLongClick = {
+                                detail = axisLabel(p.optString("key"), p.optString("label")) to listOfNotNull(
+                                    "Value ${fmt(p.num("value"))}",
+                                    shareOf(p.num("value")),
+                                    avg?.let { "Average ${fmt(it)}" },
+                                )
+                            },
+                            onClick = {},
+                        ).padding(vertical = 3.dp),
+                    ) {
                         Row {
                             T(axisLabel(p.optString("key"), p.optString("label")), Palette.fg, 13.sp, modifier = Modifier.weight(1f), oneLine = true)
                             T(fmt(p.num("value")), Palette.fg, 13.sp, FontWeight.SemiBold)
@@ -381,6 +429,7 @@ private fun Widget(w: JSONObject, days: Long, from: LocalDate, to: LocalDate) {
             }
         }
     }
+    detail?.let { (title, lines) -> BarDetailDialog(title, lines) { detail = null } }
 }
 
 /** A day key "2026-11-03" shown as "Tue"; anything else as its label. */
@@ -420,8 +469,22 @@ fun CycleTimeScreen(r: Route) {
             if (tasks.isEmpty()) Empty("No ${Terms.tasks} in this view.")
             else Card(pad = 16.dp) {
                 val max = tasks.maxOf { it.optDouble("total_h") }.coerceAtLeast(0.001)
+                var detail by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
                 tasks.forEach { t ->
-                    Column(Modifier.fillMaxWidth().clickable { App.go("task", "id" to t.getLong("task_id")) }.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(
+                        Modifier.fillMaxWidth().combinedClickable(
+                            onLongClickLabel = "Details for ${t.optString("title")}",
+                            onLongClick = {
+                                detail = t.optString("title") to
+                                    listOfNotNull("Total ${span(t.optDouble("total_h"))}") +
+                                    t.objs("segments").map { s ->
+                                        "${boot.status(s.id("status_id"))?.name ?: "Unknown"}: ${span(s.optDouble("hours"))}"
+                                    }
+                            },
+                            onClick = { App.go("task", "id" to t.getLong("task_id")) },
+                        ).padding(vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         Row {
                             T(t.optString("title"), Palette.fg, 14.sp, modifier = Modifier.weight(1f), oneLine = true)
                             T(span(t.optDouble("total_h")), Palette.muted, 13.sp)
@@ -436,6 +499,7 @@ fun CycleTimeScreen(r: Route) {
                         }
                     }
                 }
+                detail?.let { (title, lines) -> BarDetailDialog(title, lines) { detail = null } }
             }
         }
     }
@@ -444,3 +508,21 @@ fun CycleTimeScreen(r: Route) {
 
 /** Hours as days once past a day: "5d", "18h". */
 private fun span(h: Double): String = if (h >= 24) "${num(Math.round(h / 24 * 10) / 10.0)}d" else hrs(h)
+
+/**
+ * Tap-and-hold details for a bar, like the web tooltip when hovering:
+ * the value, its share of the whole, and the average when the server sent one.
+ */
+@Composable
+private fun BarDetailDialog(title: String, lines: List<String>, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = Palette.raised,
+        title = { T(title, Palette.fg, 17.sp, FontWeight.SemiBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                lines.forEach { T(it, Palette.muted, 14.sp) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { T("Done", Palette.accent, 15.sp, FontWeight.SemiBold) } },
+    )
+}

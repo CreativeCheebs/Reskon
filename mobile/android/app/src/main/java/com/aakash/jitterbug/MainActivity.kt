@@ -9,6 +9,17 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -136,6 +147,7 @@ class MainActivity : ComponentActivity() {
         // recreates the activity with the same intent, and must not push the screen again.
         if (savedInstanceState == null) handle(intent)
         Appearance.load(this)
+        Appearance.loadExpressive(this)
         setContent { JbTheme { Root(this) } }
     }
 
@@ -205,7 +217,21 @@ private fun Root(activity: MainActivity) {
             !ready || boot == null -> Empty("Opening Reskon…")
             (Sync.live ?: Sync.state(activity)).let { it.server != null && !it.firstDone } -> FirstSyncScreen()
             boot.areas.isEmpty() -> FirstRunScreen()
-            else -> Screen(App.route)
+            // Screens fade (or glide, under Lively) instead of cutting; Still cuts.
+            else -> AnimatedContent(
+                targetState = App.route,
+                transitionSpec = {
+                    when (Appearance.motion) {
+                        AppMotion.STILL -> EnterTransition.None togetherWith ExitTransition.None
+                        AppMotion.LIVELY -> (fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) +
+                            slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 8 }) togetherWith
+                            (fadeOut(spring(stiffness = Spring.StiffnessMediumLow)) +
+                                slideOutHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { -it / 8 })
+                        else -> fadeIn(tween(150)) togetherWith fadeOut(tween(150))
+                    }
+                },
+                label = "screen",
+            ) { Screen(it) }
         }
         App.toast?.let { msg ->
             LaunchedEffect(msg) { delay(3500); App.toast = null }

@@ -4,8 +4,16 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +62,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,26 +76,26 @@ import java.util.Locale
  * the appearance redraws every screen without touching call sites.
  */
 object Palette {
-    private val style: AppStyle get() = if (Appearance.compact) Appearance.style else AppStyle.CLASSIC
-    val bg: Color get() = Color(style.bg)
-    val panel: Color get() = Color(style.panel)
-    val raised: Color get() = Color(style.raised)
-    val chip: Color get() = Color(style.chip)
-    val dim: Color get() = Color(style.dim)
-    val column: Color get() = Color(if (Appearance.compact) style.dim else 0xFF1A1E22)
-    val border: Color get() = Color(style.border)
-    val strong: Color get() = Color(style.strong)
-    val fg: Color get() = Color(style.fg)
-    val muted: Color get() = Color(style.muted)
-    val subtle: Color get() = Color(if (Appearance.compact) style.muted else 0xFF8C9BAB)
-    val accent: Color get() = Color(style.accent)
-    val accentFg: Color get() = Color(style.accentFg)
-    val selected: Color get() = Color(style.selected)
-    val onAccent: Color get() = Color(style.onAccent)
-    val red: Color get() = Color(style.red)
-    val yellow: Color get() = Color(style.yellow)
-    val green: Color get() = Color(style.green)
-    val purple: Color get() = Color(style.purple)
+    private val colors: PhoneColors get() = Appearance.colors()
+    val bg: Color get() = Color(colors.bg)
+    val panel: Color get() = Color(colors.panel)
+    val raised: Color get() = Color(colors.raised)
+    val chip: Color get() = Color(colors.chip)
+    val dim: Color get() = Color(colors.dim)
+    val column: Color get() = Color(if (Appearance.compact) colors.dim else 0xFF1A1E22)
+    val border: Color get() = Color(colors.border)
+    val strong: Color get() = Color(colors.strong)
+    val fg: Color get() = Color(colors.fg)
+    val muted: Color get() = Color(colors.muted)
+    val subtle: Color get() = Color(if (Appearance.compact) colors.muted else 0xFF8C9BAB)
+    val accent: Color get() = Color(colors.accent)
+    val accentFg: Color get() = Color(colors.accentFg)
+    val selected: Color get() = Color(colors.selected)
+    val onAccent: Color get() = Color(colors.onAccent)
+    val red: Color get() = Color(colors.red)
+    val yellow: Color get() = Color(colors.yellow)
+    val green: Color get() = Color(colors.green)
+    val purple: Color get() = Color(colors.purple)
 
     /** Level 1-5, as on the web: pale to deep blue, never red (a restful level 5 is not a warning). */
     val intensity = listOf(Color(0xFFC7D1DE), Color(0xFFA3BDE6), Color(0xFF7DAEF0), Color(0xFF579DFF), Color(0xFF3B82F6))
@@ -125,17 +134,39 @@ private fun jbColors(dark: Boolean) = if (dark) darkColorScheme(
 )
 
 /**
+ * One motion language for the whole phone, from Settings → Appearance →
+ * Motion: nothing moves under Still, short fades under Subtle, and a
+ * springier feel under Lively.
+ */
+fun motionFloatSpec(): FiniteAnimationSpec<Float> = when (Appearance.motion) {
+    AppMotion.STILL -> snap()
+    AppMotion.LIVELY -> spring(stiffness = Spring.StiffnessLow)
+    else -> tween(150)
+}
+
+fun motionOffsetSpec(): FiniteAnimationSpec<IntOffset> = when (Appearance.motion) {
+    AppMotion.STILL -> snap()
+    AppMotion.LIVELY -> spring(stiffness = Spring.StiffnessLow)
+    else -> tween(150)
+}
+
+/** A lazy list row that glides to its new place, unless motion is Still. */
+fun LazyItemScope.motionAnimateItem(): Modifier =
+    if (Appearance.motion == AppMotion.STILL) Modifier else Modifier.animateItem(placementSpec = motionOffsetSpec())
+
+/**
  * The whole app sits inside this. It also applies the Compact spacing and
  * text size: spacing scales every measure, text scales on top of that, so
  * the two settings stay independent like on the web.
  */
 @Composable
 fun JbTheme(content: @Composable () -> Unit) {
-    val dark = !Appearance.compact || Appearance.style.dark
+    Appearance.systemDark = isSystemInDarkTheme()
+    val dark = Appearance.colors().dark
     val corner = Appearance.cardRadius()
     val small = Appearance.smallRadius()
     val base = LocalDensity.current
-    val s = if (Appearance.compact) Appearance.spacingScale() else if (Appearance.layout == AppLayout.COMPACT) 0.9f else 1f
+    val s = if (Appearance.compact) Appearance.spacingScale() else if (Appearance.layout == AppLayout.COMPACT) 0.78f else 1f
     val t = if (Appearance.compact) Appearance.textScale() else 1f
     CompositionLocalProvider(LocalDensity provides Density(base.density * s, base.fontScale * t / s)) {
         MaterialTheme(

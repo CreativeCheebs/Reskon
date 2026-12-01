@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { palette } from "../../theme/palette";
 import { formatValue, keyLabel, seriesColors } from "../format";
+import { useChartAnim } from "./Charts";
 import type { MetricResult, WidgetOptions } from "../types";
 
 // combo: two measures of one metric (points and hours) in one chart: the
@@ -31,6 +32,7 @@ interface Row {
 
 export function ComboViz({ res, options, narrow }: { res: MetricResult; options: WidgetOptions; narrow: boolean }) {
   const colors = useMemo(() => seriesColors(res.series, options.series_colors), [res.series, options.series_colors]);
+  const anim = useChartAnim();
   const rows = useMemo(() => {
     const byKey = new Map<string, Row>();
     for (const p of res.points) {
@@ -119,11 +121,11 @@ export function ComboViz({ res, options, narrow }: { res: MetricResult; options:
           }}
         />
         <Legend wrapperStyle={{ fontSize: 11, color: palette.muted }} formatter={(key: string) => res.series.find((s) => `s:${s.key}` === key)?.label ?? key} />
-        <Bar yAxisId="left" dataKey={`s:${bars.key}`} fill={colors[0]} maxBarSize={40} radius={[2, 2, 0, 0]} isAnimationActive={false}>
+        <Bar yAxisId="left" dataKey={`s:${bars.key}`} fill={colors[0]} maxBarSize={40} radius={[2, 2, 0, 0]} isAnimationActive={anim}>
           {label(`s:${bars.key}`, 0, "top")}
         </Bar>
         {line && (
-          <Line yAxisId="right" dataKey={`s:${line.key}`} stroke={colors[1]} strokeWidth={2} dot={rows.length <= 16} isAnimationActive={false}>
+          <Line yAxisId="right" dataKey={`s:${line.key}`} stroke={colors[1]} strokeWidth={2} dot={rows.length <= 16} isAnimationActive={anim}>
             {label(`s:${line.key}`, 1, "top")}
           </Line>
         )}

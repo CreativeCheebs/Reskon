@@ -145,12 +145,8 @@ class PlanSwipe(val buttons: List<Pair<String, String>>, val all: List<Pair<Stri
  * Every action is also a custom accessibility action on the row, so a screen-reader user needs no
  * swipe. With no [host] the row is a plain tappable one.
  */
-/** How a swiped row settles, from Settings → Appearance → Motion. */
-private fun swipeSpec(): FiniteAnimationSpec<Float> = when (Appearance.motion) {
-    AppMotion.STILL -> snap()
-    AppMotion.LIVELY -> spring(stiffness = Spring.StiffnessLow)
-    else -> tween(150)
-}
+/** How a swiped row settles: the phone's one motion language (see Ui.kt). */
+private fun swipeSpec(): FiniteAnimationSpec<Float> = motionFloatSpec()
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -2,6 +2,14 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.16.0 (2 Dec 2026)
+
+- Modern on the phone has the web's colour themes, including wallpaper-following Expressive, with a live preview in Settings.
+- The Compact layout on the phone is much tighter than Default.
+- The phone moves everywhere following Still, Subtle or Lively; web charts move under Lively.
+- Dashboard bars show their details on tap-and-hold; Dates gains Yesterday and Last 14 days.
+- Session rows swipe like board rows on the phone; right-click opens a session on the web.
+
 ## 0.15.0 (2 Dec 2026)
 
 - Bringing unfinished days forward now moves them with one Move button; the earlier days are cleared and logged hours stay in Sessions.

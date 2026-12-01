@@ -311,7 +311,7 @@ private fun ListLayout(view: ViewRef, allTasks: List<JSONObject>, host: TaskActi
     LaunchedEffect(listState.isScrollInProgress) { if (listState.isScrollInProgress) host.openId = null }
     LazyColumn(state = listState, modifier = Modifier.closeSwipeOnTouch(host), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         items(groups, key = { it.key }) { g ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(motionAnimateItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         Modifier.weight(1f).semantics(mergeDescendants = true) { heading(); contentDescription = "${g.name}, ${Terms.countTasks(g.rows.size)}" },

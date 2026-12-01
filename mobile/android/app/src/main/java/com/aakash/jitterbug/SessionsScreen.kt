@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,6 +54,7 @@ private fun rangeOf(name: String): Pair<LocalDate, LocalDate> {
 @Composable
 fun SessionsScreen() {
     val boot = App.boot ?: return
+    val host = rememberTaskActionHost()
     var range by remember { mutableStateOf(RANGES[0]) }
     var area by remember { mutableStateOf<Long?>(null) }
     var type by remember { mutableStateOf<Long?>(null) }
@@ -110,12 +112,12 @@ fun SessionsScreen() {
             val (sessions, split, totals) = data ?: Triple(emptyList(), emptyList(), emptyList())
             val days = sessions.groupBy { it.getString("logged_for") }.toSortedMap(compareByDescending { it })
             LazyColumn(
-                Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
+                Modifier.weight(1f).closeSwipeOnTouch(host), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 if (data != null && days.isEmpty()) item { Empty(if (area != null || type != null || task != null || tag != null) "No sessions match these filters." else "No sessions in this range.") }
                 items(days.entries.toList(), key = { it.key }) { (day, rows) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(motionAnimateItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.Bottom) {
                             T(relDay(day).let { if (' ' in it) it else "$it · ${dayLabel(day)}" }, Palette.fg, 15.sp, FontWeight.SemiBold, Modifier.weight(1f))
                             T(hrs(totals.firstOrNull { it.optString("key") == day }?.num("value")), Palette.muted, 13.sp)
@@ -133,10 +135,36 @@ fun SessionsScreen() {
                         Card {
                             rows.forEachIndexed { i, s ->
                                 if (i > 0) Line()
-                                SessionRow(s, selecting, s.getLong("id") in selected) {
-                                    val id = s.getLong("id")
-                                    if (selecting) selected = if (id in selected) selected - id else selected + id
-                                    else { Editing.session = s; App.go("log", "session" to id) }
+                                val id = s.getLong("id")
+                                // Keyed by session, so an open swipe stays with its row when rows above it come or go.
+                                key(id) {
+                                    SwipeRow(
+                                        s, host,
+                                        longClickLabel = "Select session",
+                                        onLongClick = { selecting = true; selected = selected + id },
+                                        plan = PlanSwipe(
+                                            buttons = listOf("edit" to "Edit", "delete" to "Delete"),
+                                            all = listOf("edit" to "Edit", "delete" to "Delete"),
+                                            onAction = { k ->
+                                                when (k) {
+                                                    "edit" -> { Editing.session = s; App.go("log", "session" to id) }
+                                                    "delete" -> scope.launch {
+                                                        attempt("Not deleted") {
+                                                            Api.post("/sessions/bulk", jsonOf("ids" to JSONArray(listOf(id)), "delete" to true))
+                                                            App.say("Deleted")
+                                                            App.changed()
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                        ),
+                                        onClick = {
+                                            if (selecting) selected = if (id in selected) selected - id else selected + id
+                                            else { Editing.session = s; App.go("log", "session" to id) }
+                                        },
+                                    ) {
+                                        SessionRow(s, selecting, id in selected)
+                                    }
                                 }
                             }
                         }
@@ -159,10 +187,11 @@ fun SessionsScreen() {
 /** One session: description, task, its energy types, hours, time, points. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SessionRow(s: JSONObject, selecting: Boolean = false, on: Boolean = false, taskTitle: String? = null, onClick: () -> Unit) {
+fun SessionRow(s: JSONObject, selecting: Boolean = false, on: Boolean = false, taskTitle: String? = null) {
     val boot = App.boot ?: return
     val energies = s.objs("energies")
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Taps are handled by the wrapping swipe row (open, select or edit); this lays out only.
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (selecting) {
             Box(
                 Modifier.padding(top = 2.dp).size(20.dp).clip(RoundedCornerShape(5.dp)).background(if (on) Palette.accent else Palette.panel)

@@ -485,6 +485,11 @@ export function SessionsScreen() {
               }}
               onRow={(s) => ({
                 onClick: () => setModal({ editing: s }),
+                // The tap-and-hold equivalent: right-click opens the same session form.
+                onContextMenu: (e) => {
+                  e.preventDefault();
+                  setModal({ editing: s });
+                },
                 style: { cursor: "pointer" },
                 // The same from the keyboard: Tab to a row, Enter or Space opens it.
                 tabIndex: 0,

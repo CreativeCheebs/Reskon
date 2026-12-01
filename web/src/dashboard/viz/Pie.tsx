@@ -3,6 +3,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { useApp } from "../../store";
 import { palette } from "../../theme/palette";
 import { formatValue, formatShare, seriesColors } from "../format";
+import { useChartAnim } from "./Charts";
 import type { MetricResult, WidgetOptions } from "../types";
 
 // pie: each group value's part of the whole (by energy type, by default),
@@ -11,6 +12,7 @@ import type { MetricResult, WidgetOptions } from "../types";
 
 export function PieViz({ res, options, narrow }: { res: MetricResult; options?: WidgetOptions; narrow?: boolean }) {
   const { boot } = useApp();
+  const anim = useChartAnim();
   const slices = useMemo(() => {
     const own = res.group === "energy_type" ? boot.energy_types : res.group === "area" ? boot.areas : [];
     const withColor = res.points.map((p) => ({ ...p, color: own.find((x) => String(x.id) === p.key)?.color ?? null }));
@@ -26,7 +28,7 @@ export function PieViz({ res, options, narrow }: { res: MetricResult; options?: 
       <div style={{ flex: narrow ? "1 1 120px" : "1 1 140px", minHeight: 110, minWidth: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={slices} dataKey="value" nameKey="label" innerRadius="52%" outerRadius="92%" paddingAngle={1} stroke={palette.panel} isAnimationActive={false}>
+            <Pie data={slices} dataKey="value" nameKey="label" innerRadius="52%" outerRadius="92%" paddingAngle={1} stroke={palette.panel} isAnimationActive={anim}>
               {slices.map((s) => (
                 <Cell key={s.key} fill={s.fill} />
               ))}

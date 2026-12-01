@@ -16,6 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import { palette, textOn } from "../../theme/palette";
+import { useTheme } from "../../theme/ThemeProvider";
 import { formatShare, formatValue, keyLabel, optionColor, resultValue, seriesColors } from "../format";
 import type { MetricResult, Viz, WidgetOptions } from "../types";
 
@@ -31,9 +32,19 @@ interface Row {
   [series: string]: string | number;
 }
 
+/** Charts move only under Lively; without a theme (tests) they stay static. */
+export function useChartAnim(): boolean {
+  try {
+    return useTheme().appearance.motion === "lively";
+  } catch {
+    return false;
+  }
+}
+
 export function Chart({ res, viz, options }: { res: MetricResult; viz: Viz; options: WidgetOptions }) {
   const split = res.series.length > 0;
   const share = viz === "share_bar";
+  const anim = useChartAnim();
   const { rows, keys, colors, names } = useMemo(() => {
     const byKey = new Map<string, Row>();
     for (const p of res.points) {
@@ -132,7 +143,7 @@ export function Chart({ res, viz, options }: { res: MetricResult; viz: Viz; opti
         <LineChart {...common}>
           {parts}
           {keys.map((k, i) => (
-            <Line key={k} dataKey={k} stroke={colors[i]} strokeWidth={2} dot={rows.length <= 16} isAnimationActive={false}>
+            <Line key={k} dataKey={k} stroke={colors[i]} strokeWidth={2} dot={rows.length <= 16} isAnimationActive={anim}>
               {labelFor(k, "top")}
             </Line>
           ))}
@@ -142,7 +153,7 @@ export function Chart({ res, viz, options }: { res: MetricResult; viz: Viz; opti
         <AreaChart {...common}>
           {parts}
           {keys.map((k, i) => (
-            <Area key={k} dataKey={k} stroke={colors[i]} fill={colors[i]} fillOpacity={0.18} strokeWidth={2} stackId={split ? "s" : undefined} isAnimationActive={false}>
+            <Area key={k} dataKey={k} stroke={colors[i]} fill={colors[i]} fillOpacity={0.18} strokeWidth={2} stackId={split ? "s" : undefined} isAnimationActive={anim}>
               {labelFor(k, split ? "center" : "top")}
             </Area>
           ))}
@@ -152,7 +163,7 @@ export function Chart({ res, viz, options }: { res: MetricResult; viz: Viz; opti
         <BarChart {...common}>
           {parts}
           {keys.map((k, i) => (
-            <Bar key={k} dataKey={k} fill={colors[i]} stackId={split ? "s" : undefined} maxBarSize={40} radius={split ? 0 : [2, 2, 0, 0]} isAnimationActive={false}>
+            <Bar key={k} dataKey={k} fill={colors[i]} stackId={split ? "s" : undefined} maxBarSize={40} radius={split ? 0 : [2, 2, 0, 0]} isAnimationActive={anim}>
               {labelFor(k, split ? "center" : "top", colors[i])}
             </Bar>
           ))}

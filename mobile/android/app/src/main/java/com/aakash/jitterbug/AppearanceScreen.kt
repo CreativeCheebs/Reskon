@@ -71,12 +71,26 @@ fun AppearanceScreen() {
                     }
                 }
             }
+            SectionTitle("Preview")
+            StylePreviewCard(Appearance.colors(), if (Appearance.compact) "Studio · ${Appearance.style.label}" else "Modern · ${Appearance.theme.label}")
+            if (!Appearance.compact) {
+                SectionTitle("Theme")
+                Card {
+                    val expressiveOk = android.os.Build.VERSION.SDK_INT >= 31
+                    AppTheme.values().filter { it != AppTheme.EXPRESSIVE || expressiveOk }.forEachIndexed { i, theme ->
+                        if (i > 0) Line()
+                        StyleRow(theme.label, theme.description, previewFor(theme), theme == Appearance.theme) {
+                            Appearance.theme = theme; save()
+                        }
+                    }
+                }
+            }
             if (Appearance.compact) {
                 SectionTitle("Style")
                 Card {
                     AppStyle.values().forEachIndexed { i, style ->
                         if (i > 0) Line()
-                        StyleRow(style, style == Appearance.style) {
+                        StyleRow(style.label, style.description, style, style == Appearance.style) {
                             Appearance.style = style; save()
                         }
                     }
@@ -158,7 +172,7 @@ fun AppearanceScreen() {
                 )
             } else {
                 T(
-                    "Modern is the look the app always had. Studio offers the same five styles, spacing and text sizes as the web app.",
+                    "Modern follows the theme above on this phone only. Studio offers the same five styles, spacing and text sizes as the web app.",
                     Palette.muted, 13.sp,
                 )
             }
@@ -175,7 +189,7 @@ private fun CornerPill(corners: AppCorners, onClick: () -> Unit) {
 
 /** One style: colour dots, name, description and a tick when chosen. */
 @Composable
-private fun StyleRow(style: AppStyle, on: Boolean, onClick: () -> Unit) {
+private fun StyleRow(label: String, description: String, colors: PhoneColors, on: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -183,18 +197,65 @@ private fun StyleRow(style: AppStyle, on: Boolean, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(-6.dp)) {
-            listOf(style.panel, style.accent, style.muted).forEach { c ->
+            listOf(colors.panel, colors.accent, colors.muted).forEach { c ->
                 Box(
                     Modifier.size(22.dp).clip(RoundedCornerShape(11.dp))
                         .background(Color(c))
-                        .border(1.dp, Color(style.border), RoundedCornerShape(11.dp)),
+                        .border(1.dp, Color(colors.border), RoundedCornerShape(11.dp)),
                 )
             }
         }
         Column(Modifier.weight(1f)) {
-            T(style.label, Palette.fg, 15.sp, FontWeight.Medium)
-            T(style.description, Palette.muted, 13.sp)
+            T(label, Palette.fg, 15.sp, FontWeight.Medium)
+            T(description, Palette.muted, 13.sp)
         }
         if (on) Icon(Icons.check, Palette.accent)
+    }
+}
+
+/** What a theme looks like before picking it: the resolved colours, or the style itself in Studio. */
+private fun previewFor(theme: AppTheme): PhoneColors = when (theme) {
+    AppTheme.SYSTEM -> if (Appearance.systemDark) AppTheme.DARK else AppTheme.LIGHT
+    AppTheme.EXPRESSIVE -> if (Appearance.systemDark) Appearance.expressiveDark ?: AppTheme.DARK else Appearance.expressiveLight ?: AppTheme.LIGHT
+    else -> theme
+}
+
+/** A live board mock in the current colours: a column with a card, a chip and an accent button. */
+@Composable
+private fun StylePreviewCard(colors: PhoneColors, name: String) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(Color(colors.bg))
+            .border(1.dp, Color(colors.border), RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        T(name, Color(colors.muted), 12.sp)
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                .background(Color(colors.panel))
+                .border(1.dp, Color(colors.border), RoundedCornerShape(8.dp))
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            T("Write report", Color(colors.fg), 14.sp, FontWeight.Medium, oneLine = true)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.clip(RoundedCornerShape(11.dp))
+                        .background(Color(colors.chip))
+                        .border(1.dp, Color(colors.border), RoundedCornerShape(11.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                ) { T("60m planned", Color(colors.muted), 12.sp) }
+                Box(Modifier.weight(1f)) {}
+                Box(
+                    Modifier.clip(RoundedCornerShape(11.dp)).background(Color(colors.accent))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) { T("Log", Color(colors.onAccent), 12.sp, FontWeight.SemiBold) }
+            }
+        }
     }
 }
