@@ -15,6 +15,9 @@ cp jitterbug Dockerfile.runtime "$WORK/"
 docker build -f "$WORK/Dockerfile.runtime" -t "reskon:deploy-$TS" "$WORK" > "$WORK/build.log" 2>&1 || { tail -20 "$WORK/build.log"; exit 1; }
 mkdir -m 700 "backups/before-deploy-$TS"
 docker exec reskon jitterbug backup "/backups/before-deploy-$TS"
+# Keep the old container's log: recreating the container below wipes it.
+# A missing container must not stop the deploy.
+docker logs -t reskon > "backups/before-deploy-$TS/container.log" 2>&1 || true
 OLD=$(docker inspect --format '{{.Image}}' reskon)
 docker tag "$OLD" "reskon:rollback-$TS"
 docker tag "reskon:deploy-$TS" reskon:local
