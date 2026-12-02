@@ -19,11 +19,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -90,8 +85,8 @@ fun TimerControls(title: String, timer: JSONObject?, now: Instant, canStart: Boo
 }
 
 /**
- * One compact line of the day's list. An event starts with a check button (Mark done / Mark not done:
- * the only thing that completes an event); a task has its Task tag. Then the line's name, small lines
+ * One compact line of the day's list. Each line starts with its done button, followed by its name and
+ * an icon for events. Then come the small lines
  * under it (Part of the task, today's time, the task's all-time figures), the timer and Log buttons.
  * Swipe for Log and Remove, hold for every action.
  */
@@ -108,39 +103,38 @@ fun PlanLine(item: JSONObject, timer: JSONObject?, now: Instant, anyRunning: Boo
         item, host, plan = swipe, longClickLabel = "Show every action",
         onLongClick = { cb.onAction("more", item) }, onClick = { cb.onAction(if (event) "edit" else "open", item) },
     ) {
-        // A thin strip on the left edge: the accent colour for an event, green once the line is done.
-        val strip = when { done -> Palette.green; event -> Palette.accentFg; else -> Color.Transparent }
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 60.dp)
-                // Set in from the edge as its own rounded bar, so it looks the same with large (Modern) or small (Studio) card corners.
-                .drawBehind { drawRoundRect(strip, topLeft = Offset(4.dp.toPx(), 10.dp.toPx()), size = Size(3.dp.toPx(), size.height - 20.dp.toPx()), cornerRadius = CornerRadius(1.5.dp.toPx())) }
-                .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            // The check at the start of every line: ticks the line done for this day (a task's own status is not changed).
-            // A task that is itself done shows ticked and cannot be unticked here.
-            val taskDone = isTaskDone(item)
-            TimerButton(
-                if (done) Icons.select else Icons.circle,
-                if (taskDone) "Task done" else if (done) "Mark $title not done" else "Mark $title done",
-                if (done) Palette.green else Palette.muted, enabled = !taskDone,
-            ) { cb.onAction(if (done) "undone" else "done", item) }
-            // The kind, title and figures are read once, as one sentence; the buttons after them are their own.
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Row(
-                Modifier.weight(1f).clearAndSetSemantics { contentDescription = rowDescription(item) },
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+                Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 4.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                // A checklist for a task, a calendar for an event (the row is read as "Task, ..." / "Event, ...").
-                Icon(if (event) Icons.calendar else Icons.checklist, if (event) Palette.accentFg else Palette.muted, 16)
-                Column(Modifier.weight(1f).padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    // Same sizes as the Board's list rows: 15 for the name, 12 for the figures under it.
-                    T(title, if (done) Palette.subtle else Palette.fg, 15.sp, FontWeight.Medium, oneLine = true, strike = done)
-                    // One short line each (Part of, today's time, all-time), so a narrow row cuts the end of one, never today's figure.
-                    listOfNotNull(partOfText(item), todayText(item), allTimeText(item)).forEach { T(it, Palette.muted, 12.sp, oneLine = true) }
+                // The check at the start of every line: ticks the line done for this day (a task's own status is not changed).
+                // A task that is itself done shows ticked and cannot be unticked here.
+                val taskDone = isTaskDone(item)
+                TimerButton(
+                    if (done) Icons.select else Icons.circle,
+                    if (taskDone) "Task done" else if (done) "Mark $title not done" else "Mark $title done",
+                    if (done) Palette.green else Palette.muted, enabled = !taskDone,
+                ) { cb.onAction(if (done) "undone" else "done", item) }
+                // The kind, title and figures are read once, as one sentence; the buttons after them are their own.
+                Row(
+                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = rowDescription(item) },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    // Events have a calendar icon; accessibility describes both kinds explicitly.
+                    if (event) Icon(Icons.calendar, Palette.accentFg, 16)
+                    Column(Modifier.weight(1f).padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        // Same sizes as the Board's list rows: 15 for the name, 12 for the figures under it.
+                        T(title, if (done) Palette.subtle else Palette.fg, 15.sp, FontWeight.Medium, strike = done)
+                        lineDetails(item).forEach { T(it, Palette.muted, 12.sp) }
+                    }
                 }
+                if (timer == null) TimerControls(title, null, now, !anyRunning, cb, startTarget = item)
+                TimerButton(Icons.logTime, "Log session for $title", Palette.accentFg) { cb.onLog(item) }
             }
-            TimerControls(title, timer, now, !anyRunning, cb, startTarget = item)
-            TimerButton(Icons.logTime, "Log session for $title", Palette.accentFg) { cb.onLog(item) }
+            if (timer != null) Row(Modifier.fillMaxWidth().padding(start = 56.dp, end = 4.dp), horizontalArrangement = Arrangement.End) {
+                TimerControls(title, timer, now, !anyRunning, cb)
+            }
         }
     }
 }

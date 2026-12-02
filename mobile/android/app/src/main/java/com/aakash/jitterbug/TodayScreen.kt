@@ -161,14 +161,14 @@ fun TodayScreen(r: Route) {
                         T("Nothing planned for this day.", Palette.muted, 13.sp)
                         TextLink("Add to plan") { open = Open.Add }
                     }
-                    // Each line is its own card with a gap between, so lines read as separate items (not one joined block).
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items.forEach { item ->
+                    if (items.isNotEmpty()) Card {
+                        items.forEachIndexed { index, item ->
                             // Keyed by the line's id, so swipe and focus state stay with the line when the list changes.
                             key(item.getLong("id")) {
                                 // A running timer for the line wins over a stopped one waiting for review.
                                 val mine = timers.filter { timerIsFor(it, item, iso) }.minByOrNull { if (isPending(it)) 1 else 0 }
-                                Card { PlanLine(item, mine, now, anyRunning, host, cb) }
+                                if (index > 0) Box(Modifier.padding(start = 16.dp, end = 16.dp)) { Line() }
+                                PlanLine(item, mine, now, anyRunning, host, cb)
                             }
                         }
                     }

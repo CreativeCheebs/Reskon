@@ -6,6 +6,13 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.17.1",
+    "date": "2 Dec 2026",
+    "lines": [
+      "The phone's Day Planner groups items in a cleaner list, gives names and details more room, and places active timer controls below the item."
+    ]
+  },
+  {
     "version": "0.17.0",
     "date": "2 Dec 2026, beta",
     "lines": [

@@ -2,6 +2,10 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.17.1 (2 Dec 2026)
+
+- The phone's Day Planner groups items in a cleaner list, gives names and details more room, and places active timer controls below the item.
+
 ## 0.17.0 (2 Dec 2026, beta)
 
 - On the phone's Day Planner each line is its own card with a gap between, larger text, today's and all-time figures on their own lines, and a small coloured bar for events and done lines.
