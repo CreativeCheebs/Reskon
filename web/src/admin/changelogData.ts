@@ -6,6 +6,16 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.17.0",
+    "date": "2 Dec 2026",
+    "lines": [
+      "Settings has a Change history: who changed what and when (the web, an MCP assistant by its token's name, or a phone sync by its device), including refused attempts.",
+      "A session dated after today is refused, with a message naming both dates; this covers logging, editing the date, bulk moves, timers and MCP.",
+      "A session's end time now moves with its start time and date, so an edited session no longer ends on another day.",
+      "Before each live update, the server's log is saved with the backup, so it is no longer lost when the container is replaced."
+    ]
+  },
+  {
     "version": "0.16.2",
     "date": "2 Dec 2026",
     "lines": [

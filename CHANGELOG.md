@@ -2,6 +2,13 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.17.0 (2 Dec 2026)
+
+- Settings has a Change history: who changed what and when (the web, an MCP assistant by its token's name, or a phone sync by its device), including refused attempts.
+- A session dated after today is refused, with a message naming both dates; this covers logging, editing the date, bulk moves, timers and MCP.
+- A session's end time now moves with its start time and date, so an edited session no longer ends on another day.
+- Before each live update, the server's log is saved with the backup, so it is no longer lost when the container is replaced.
+
 ## 0.16.2 (2 Dec 2026)
 
 - The Today widget fits more of the plan on screen, with compact totals and task controls.
