@@ -518,7 +518,8 @@ func checkMergedTimes(cur *Session, f Fields) error {
 			*dst = nil
 		}
 	}
-	if start != nil && end != nil && *end < *start {
+	// Compared as instants: stored and sent times may be written differently.
+	if s, e := storedTime(start), storedTime(end); s != nil && e != nil && e.Before(*s) {
 		return invalid("ended_at is before started_at")
 	}
 	return nil

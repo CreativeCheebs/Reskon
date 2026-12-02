@@ -91,6 +91,7 @@ func (d *DB) BulkSessions(ctx context.Context, ids []int64, set Fields, del bool
 	}
 	var args []any
 	in := inList("id", uniq, &args)
+	loc := d.Location(ctx) // read before the transaction: settings are read outside it
 
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
@@ -168,6 +169,13 @@ func (d *DB) BulkSessions(ctx context.Context, ids []int64, set Fields, del bool
 			return 0, err
 		}
 	}
+	// A new date moves each session's start and end with it (sessions_times.go).
+	var moved []*Session
+	if _, ok := set["logged_for"]; ok {
+		if moved, err = timedSessions(ctx, tx, in, args); err != nil {
+			return 0, err
+		}
+	}
 	if len(cols) > 0 {
 		sets := make([]string, len(cols))
 		for i, c := range cols {
@@ -175,6 +183,22 @@ func (d *DB) BulkSessions(ctx context.Context, ids []int64, set Fields, del bool
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE session SET `+strings.Join(sets, ", ")+` WHERE `+in, append(vals, args...)...); err != nil {
 			return 0, uniqueAsConflict(err, "conflict")
+		}
+	}
+	for _, cur := range moved {
+		f := Fields{"logged_for": set["logged_for"]}
+		if !followStart(cur, f, loc) {
+			continue
+		}
+		start, end := cur.StartedAt, cur.EndedAt
+		for k, dst := range map[string]**string{"started_at": &start, "ended_at": &end} {
+			var v string
+			if raw, ok := f[k]; ok && json.Unmarshal(raw, &v) == nil {
+				*dst = &v
+			}
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE session SET started_at = ?, ended_at = ? WHERE id = ?`, start, end, cur.ID); err != nil {
+			return 0, err
 		}
 	}
 	// Sessions with several energy types: one type set for all makes them

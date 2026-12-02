@@ -708,6 +708,10 @@ A research round with saved sources and a three-way panel debate ([`docs/researc
 - Cards: Flat now works in Studio's Default layout too (Studio's Compact rows are already flat).
 - Options stay usable while a save is running; saves go one after another, newest last (disabling them threw keyboard focus to the top of the page).
 
+### A session's end time follows its start (owner approved, 2026-12-02)
+
+A session's end time used to stay where it was when its date or start was edited, because the web form sends the date and start but never the end (session 1079 ended up starting on 30 Nov and ending on 2 Dec). The server now compares each edit with the stored session: a moved start moves the end by the same amount, a cleared start clears the end, and a new date with an unchanged start moves both by whole days in the person's time zone. "Unchanged" means left out or sent as the same moment (the phone sends the old start and end back when only the day changed). The rule lives on the server, not in the web and phone forms, so every client (and MCP) gets it. Engineering choices: when the phone changes the hours it sends a new start without an end, so the end keeps the old length rather than the new hours (the rule as given; the end is informational); a bulk move to another date shifts times the same way; a different end sent together with the start is kept as sent. Old rows already wrong are left as they are (no data repair on the live server).
+
 ## Open questions
 
 - **The ADHD panel's cuts (2026-11-27).** The panel proposed finishing the retirement of the hidden ceilings screens, seeding fewer dashboards, shipping or deleting half-built features (Drift metric, Stuck view and widget, Day label) and trimming the 12 chart types. The owner wants to go through these one by one; nothing is cut yet.

@@ -41,6 +41,7 @@ func (d *DB) PatchSession(ctx context.Context, id int64, f Fields) (*Session, er
 	if err != nil {
 		return nil, err
 	}
+	loc := d.Location(ctx) // read before the transaction: settings are read outside it
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -55,6 +56,12 @@ func (d *DB) PatchSession(ctx context.Context, id int64, f Fields) (*Session, er
 	}
 	if err := loadEnergies(ctx, tx, []*Session{cur}); err != nil {
 		return nil, err
+	}
+	// The end time follows the start, and both follow the date (sessions_times.go).
+	if followStart(cur, f, loc) {
+		if cols, vals, err = f.decode(sessionColumns); err != nil {
+			return nil, err
+		}
 	}
 	if err := checkMergedTimes(cur, f); err != nil {
 		return nil, err

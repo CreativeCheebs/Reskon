@@ -82,9 +82,10 @@ func TestPatchSessionChecksPlanItemAndMergedTimes(t *testing.T) {
 	if _, err := d.PatchSession(ctx, s.ID, fields(t, `{"ended_at":"2026-11-16T11:00:00Z"}`)); err != nil {
 		t.Errorf("a good end: %v", err)
 	}
-	// And only started_at, later than the stored end.
-	if _, err := d.PatchSession(ctx, s.ID, fields(t, `{"started_at":"2026-11-16T12:00:00Z"}`)); err == nil || !isInvalid(err) {
-		t.Errorf("started after the stored end: %v", err)
+	// And only started_at, later than the stored end: the end follows the
+	// start (sessions_times.go), so it is not refused.
+	if got, err := d.PatchSession(ctx, s.ID, fields(t, `{"started_at":"2026-11-16T12:00:00Z"}`)); err != nil || got.EndedAt == nil || *got.EndedAt != "2026-11-16T13:00:00.000000000Z" {
+		t.Errorf("started after the stored end: %+v %v", got, err)
 	}
 	live := fields(t, `{"title":"Live","planned_min":10}`)
 	li, _ := d.AddDayItem(ctx, "2026-11-16", live)
