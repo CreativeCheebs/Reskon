@@ -19,6 +19,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -103,8 +108,13 @@ fun PlanLine(item: JSONObject, timer: JSONObject?, now: Instant, anyRunning: Boo
         item, host, plan = swipe, longClickLabel = "Show every action",
         onLongClick = { cb.onAction("more", item) }, onClick = { cb.onAction(if (event) "edit" else "open", item) },
     ) {
+        // A thin strip on the left edge: the accent colour for an event, green once the line is done.
+        val strip = when { done -> Palette.green; event -> Palette.accentFg; else -> Color.Transparent }
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(end = 2.dp),
+            Modifier.fillMaxWidth().heightIn(min = 60.dp)
+                // Set in from the edge as its own rounded bar, so it looks the same with large (Modern) or small (Studio) card corners.
+                .drawBehind { drawRoundRect(strip, topLeft = Offset(4.dp.toPx(), 10.dp.toPx()), size = Size(3.dp.toPx(), size.height - 20.dp.toPx()), cornerRadius = CornerRadius(1.5.dp.toPx())) }
+                .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // The check at the start of every line: ticks the line done for this day (a task's own status is not changed).
@@ -122,9 +132,11 @@ fun PlanLine(item: JSONObject, timer: JSONObject?, now: Instant, anyRunning: Boo
             ) {
                 // A checklist for a task, a calendar for an event (the row is read as "Task, ..." / "Event, ...").
                 Icon(if (event) Icons.calendar else Icons.checklist, if (event) Palette.accentFg else Palette.muted, 16)
-                Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
-                    T(title, if (done) Palette.subtle else Palette.fg, 13.sp, FontWeight.SemiBold, oneLine = true, strike = done)
-                    lineDetails(item).forEach { T(it, Palette.muted, 11.sp) }
+                Column(Modifier.weight(1f).padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    // Same sizes as the Board's list rows: 15 for the name, 12 for the figures under it.
+                    T(title, if (done) Palette.subtle else Palette.fg, 15.sp, FontWeight.Medium, oneLine = true, strike = done)
+                    // One short line each (Part of, today's time, all-time), so a narrow row cuts the end of one, never today's figure.
+                    listOfNotNull(partOfText(item), todayText(item), allTimeText(item)).forEach { T(it, Palette.muted, 12.sp, oneLine = true) }
                 }
             }
             TimerControls(title, timer, now, !anyRunning, cb, startTarget = item)

@@ -157,18 +157,18 @@ fun TodayScreen(r: Route) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp)) {
                         T(planCountText(items), Palette.muted, 11.sp, modifier = Modifier.weight(1f))
                     }
-                    Card {
-                        if (items.isEmpty()) Column(Modifier.padding(12.dp)) {
-                            T("Nothing planned for this day.", Palette.muted, 13.sp)
-                            TextLink("Add to plan") { open = Open.Add }
-                        }
-                        items.forEachIndexed { i, item ->
+                    if (items.isEmpty()) Card(pad = 12.dp) {
+                        T("Nothing planned for this day.", Palette.muted, 13.sp)
+                        TextLink("Add to plan") { open = Open.Add }
+                    }
+                    // Each line is its own card with a gap between, so lines read as separate items (not one joined block).
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items.forEach { item ->
                             // Keyed by the line's id, so swipe and focus state stay with the line when the list changes.
                             key(item.getLong("id")) {
-                                if (i > 0) Line()
                                 // A running timer for the line wins over a stopped one waiting for review.
                                 val mine = timers.filter { timerIsFor(it, item, iso) }.minByOrNull { if (isPending(it)) 1 else 0 }
-                                PlanLine(item, mine, now, anyRunning, host, cb)
+                                Card { PlanLine(item, mine, now, anyRunning, host, cb) }
                             }
                         }
                     }

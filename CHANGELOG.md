@@ -2,8 +2,9 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
-## 0.17.0 (2 Dec 2026)
+## 0.17.0 (2 Dec 2026, beta)
 
+- On the phone's Day Planner each line is its own card with a gap between, larger text, today's and all-time figures on their own lines, and a small coloured bar for events and done lines.
 - Settings has a Change history: who changed what and when (the web, an MCP assistant by its token's name, or a phone sync by its device), including refused attempts.
 - A session dated after today is refused, with a message naming both dates (and saying so when your time zone has not been set yet); this covers logging, editing the date, bulk moves, timers and MCP.
 - A session's end time now moves with its start time and date, so an edited session no longer ends on another day.
