@@ -5,6 +5,7 @@ import { palette } from "../theme/palette";
 import { dayFigure, loggedOfEstimate } from "./plan";
 import { drag } from "./drag";
 import type { DayItem } from "./types";
+import "./compact-plan.css";
 
 export interface RowActions {
   onLog: (item: DayItem) => void;
@@ -29,7 +30,7 @@ export interface RowActions {
 }
 
 /** One line of the plan: a task or an event. Drag it to reorder, or use the actions menu (also by keyboard). */
-export function PlanRow({ item, first, last, actions }: { item: DayItem; first: boolean; last: boolean; actions: RowActions }) {
+export function PlanRow({ item, first, last, actions, compact = false }: { item: DayItem; first: boolean; last: boolean; actions: RowActions; compact?: boolean }) {
   const { boot, online } = useApp();
   const area = boot.areas.find((a) => a.id === item.area_id);
   const isTask = item.kind === "task";
@@ -70,6 +71,7 @@ export function PlanRow({ item, first, last, actions }: { item: DayItem; first: 
   return (
     <Dropdown menu={{ items: menu, onClick: onMenu }} trigger={["contextMenu"]} disabled={!online}>
     <li
+      className={compact ? "compact-plan-row" : undefined}
       draggable={online}
       onDragStart={(e) => {
         drag.start({ type: "item", id: item.id, taskId: item.task_id });
@@ -89,8 +91,8 @@ export function PlanRow({ item, first, last, actions }: { item: DayItem; first: 
       style={{
         display: "flex",
         alignItems: "center",
-        gap: 10,
-        padding: "8px 10px",
+        gap: compact ? 5 : 10,
+        padding: compact ? "6px" : "8px 10px",
         border: `1px solid ${palette.border}`,
         borderRadius: "var(--jb-radius)",
         background: palette.panelDim,
@@ -98,51 +100,52 @@ export function PlanRow({ item, first, last, actions }: { item: DayItem; first: 
         opacity: item.done ? 0.75 : 1,
       }}
     >
-      <HolderOutlined aria-hidden style={{ color: palette.subtle, cursor: online ? "grab" : "default" }} />
+      <HolderOutlined className={compact ? "compact-plan-handle" : undefined} aria-hidden style={{ color: palette.subtle, cursor: online ? "grab" : "default" }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <Tooltip title={taskDone ? "Task done" : item.done ? "Done for the day" : "Tick when it is done for the day"}>
+          {!compact && <Tooltip title={taskDone ? "Task done" : item.done ? "Done for the day" : "Tick when it is done for the day"}>
             <Checkbox
               checked={item.done}
               disabled={!online || taskDone}
               onChange={() => actions.onToggleDone?.(item)}
               aria-label={taskDone ? `Task done: ${item.title}` : `${item.done ? "Mark not done" : "Mark done"}: ${item.title}`}
             />
-          </Tooltip>
-          {isTask ? (
+          </Tooltip>}
+          {!compact && (isTask ? (
             <CheckSquareOutlined aria-label="Task" style={{ color: palette.accent }} />
           ) : (
             <CalendarOutlined aria-label="Event" style={{ color: palette.warn }} />
-          )}
+          ))}
           {isTask && item.task_id && actions.onOpenTask ? (
             <Button
               type="link"
               onClick={() => actions.onOpenTask?.(item.task_id as number)}
               aria-label={`Open task ${item.task_title ?? item.title}`}
-              style={{ padding: 0, height: "auto", fontWeight: 600, color: palette.fg, textDecoration: item.done ? "line-through" : undefined, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block", textAlign: "left" }}
+              style={{ padding: 0, height: "auto", minWidth: 0, fontWeight: 600, color: palette.fg, textDecoration: item.done ? "line-through" : undefined, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: compact ? "normal" : "nowrap", overflowWrap: "anywhere", display: "block", textAlign: "left", lineHeight: compact ? 1.25 : undefined }}
             >
               {item.title}
             </Button>
           ) : (
-            <span style={{ fontWeight: 600, textDecoration: item.done ? "line-through" : undefined, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</span>
+            <span style={{ fontWeight: 600, textDecoration: item.done ? "line-through" : undefined, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: compact ? "normal" : "nowrap", overflowWrap: "anywhere" }}>{item.title}</span>
           )}
         </div>
-        <div style={{ color: palette.muted, fontSize: 12 }}>
+        <div style={{ color: palette.muted, fontSize: 12, ...(compact ? { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const } : {}) }}>
+          {compact && <><Tooltip title={isTask ? `Logged today / planned today; all time: ${loggedOfEstimate(item)}` : "Logged today / planned today"} trigger={["hover", "focus", "click"]}><button type="button" style={{ border: 0, padding: 0, background: "none", color: "inherit", cursor: "help" }} aria-label={`${item.title}: logged today / planned today${isTask ? `; all time ${loggedOfEstimate(item)}` : ""}`}>{dayFigure(item)}</button></Tooltip> · </>}
           {isTask && item.renamed && item.task_title && `Part of: ${item.task_title} · `}
           {area?.name ?? "No area"}
           {item.session_count > 0 && !isTask && ` · ${item.session_count} session${item.session_count === 1 ? "" : "s"}`}
         </div>
       </div>
-      <div style={{ textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
-        <div style={{ fontWeight: 600 }} title="Logged on this day / planned for this day">
+      {!compact && <div style={{ textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
+        <div style={{ fontWeight: 600, whiteSpace: "nowrap" }} title={compact && isTask ? `Logged today / planned today; all time: ${loggedOfEstimate(item)}` : "Logged on this day / planned for this day"}>
           {dayFigure(item)}
         </div>
-        {isTask && (
+        {isTask && !compact && (
           <div style={{ color: palette.subtle, fontSize: 11 }} title="All time logged / task estimate">
             {loggedOfEstimate(item)}
           </div>
         )}
-      </div>
+      </div>}
       {actions.onStartTimer && (
         <Button
           size="small"
@@ -156,7 +159,7 @@ export function PlanRow({ item, first, last, actions }: { item: DayItem; first: 
         Log
       </Button>
       <Dropdown menu={{ items: menu, onClick: onMenu }} trigger={["click"]} disabled={!online}>
-        <Button size="small" type="text" icon={<MoreOutlined />} aria-label={`Actions for ${item.title}`} aria-haspopup="menu" />
+        <Button className={compact ? "compact-plan-actions" : undefined} size="small" type="text" icon={<MoreOutlined />} aria-label={`Actions for ${item.title}`} aria-haspopup="menu" />
       </Dropdown>
     </li>
     </Dropdown>

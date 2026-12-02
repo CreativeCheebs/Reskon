@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Spin } from "antd";
-import { SettingOutlined } from "@ant-design/icons";
 import { api } from "../api";
 import { message } from "../theme/feedback";
 import { useApp } from "../store";
@@ -9,7 +8,6 @@ import { today } from "../format";
 import { SessionModal } from "../sessions/SessionModal";
 import { usePlanner } from "../day/usePlanner";
 import { Totals } from "../day/Totals";
-import { InForce } from "../day/InForce";
 import { TimerStrip } from "../day/TimerStrip";
 import { TimerDialogs } from "../day/TimerDialogs";
 import { timingOn } from "../day/plan";
@@ -98,15 +96,6 @@ export function DayPlanBody({
 
   return (
     <div className="no-drag" style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingRight: 4 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-        <span style={{ color: palette.muted, fontSize: 12 }}>
-          {data ? (data.items.length === 0 ? "Nothing planned" : `${data.items.length} on the plan`) : ""}
-        </span>
-        <span style={{ flex: 1 }} />
-        <Button size="small" type="text" icon={<SettingOutlined />} onClick={() => setDialog({ type: "settings" })} disabled={!data} aria-label="Planner settings">
-          Day setup
-        </Button>
-      </div>
       {!data && error ? (
         <Alert
           type="error"
@@ -125,13 +114,15 @@ export function DayPlanBody({
         </div>
       ) : (
         <>
-          <InForce data={data} />
           <TimerStrip
             list={data.timers}
             fetchedAt={fetchedAt}
             handlers={{ onPause: timers.pause, onResume: timers.resume, onStop: timers.stop, onReview: timers.reviewStopped, onDiscard: timers.discard, busy: timers.busy }}
           />
           <PlanList
+            compact
+            fetchedAt={fetchedAt}
+            onSettings={() => setDialog({ type: "settings" })}
             data={data}
             run={run}
             onAdd={() => setDialog({ type: "add" })}

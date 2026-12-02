@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "antd";
 import dayjs from "dayjs";
 import { api } from "../api";
@@ -14,43 +14,54 @@ import type { BringCandidate } from "./types";
  * One action moves them all (the earlier days lose those lines); sessions
  * stay wherever they are. Nothing here ever happens by itself.
  */
-export function BringForward({ day, run }: { day: string; run: Run }) {
+export function BringForward({ day, run, planKey = "" }: { day: string; run: Run; planKey?: string | number }) {
   const { online, boot } = useApp();
   const [list, setList] = useState<BringCandidate[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const movingRef = useRef(false);
 
-  const open = async () => {
+  useEffect(() => {
+    if (!opened) return;
+    let active = true;
     setBusy(true);
-    try {
-      setList(await api.get<BringCandidate[]>(`/day/${day}/bring-forward`));
-    } catch (e) {
-      message.error((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+    api.get<BringCandidate[]>(`/day/${day}/bring-forward`)
+      .then((items) => { if (active) setList(items); })
+      .catch((e: Error) => { if (active) { message.error(e.message); setOpened(false); } })
+      .finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
+  }, [day, opened, planKey]);
   const bring = async (move: boolean) => {
-    if (!list || list.length === 0) return;
+    if (busy || movingRef.current || !list || list.length === 0) return;
+    movingRef.current = true;
+    setMoving(true);
     const ids = list.map((c) => c.task_id);
-    const ok = await run(() => api.post(`/day/${day}/bring-forward`, { task_ids: ids, move }));
-    if (ok) setList(null);
+    try {
+      const ok = await run(() => api.post(`/day/${day}/bring-forward`, { task_ids: ids, move }));
+      if (ok) { setOpened(false); setList(null); }
+    } finally {
+      movingRef.current = false;
+      setMoving(false);
+    }
   };
 
   return (
     <section aria-label="Bring forward" style={{ marginTop: 18, paddingTop: 12, borderTop: `1px solid ${palette.border}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <h3 style={{ fontSize: 12, margin: 0, flex: 1, color: palette.subtle, textTransform: "uppercase", letterSpacing: 0.6 }}>Bring forward</h3>
-        {list === null ? (
-          <Button size="small" onClick={open} loading={busy} disabled={!online}>
-            Unfinished from earlier days…
+        {!opened ? (
+          <Button size="small" onClick={() => setOpened(true)} loading={busy} disabled={!online}>
+            From earlier days
           </Button>
         ) : (
-          <Button size="small" type="text" onClick={() => setList(null)}>
+          <Button size="small" type="text" onClick={() => { setOpened(false); setList(null); setBusy(false); }}>
             Close
           </Button>
         )}
       </div>
-      {list !== null &&
+      {opened && busy && !list && <div style={{ color: palette.muted, fontSize: 12 }}>Looking…</div>}
+      {opened && list !== null &&
         (list.length === 0 ? (
           <div style={{ color: palette.muted, fontSize: 12, marginTop: 8 }}>Nothing unfinished from earlier days.</div>
         ) : (
@@ -69,7 +80,7 @@ export function BringForward({ day, run }: { day: string; run: Run }) {
                 </li>
               ))}
             </ul>
-            <Button size="small" type="primary" disabled={!online} onClick={() => bring(true)}>
+            <Button size="small" type="primary" disabled={!online || busy || moving} loading={moving} onClick={() => bring(true)}>
               Move {list.length} here
             </Button>
             <div style={{ color: palette.muted, fontSize: 11, marginTop: 6 }}>

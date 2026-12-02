@@ -24,6 +24,9 @@ export function PlanList({
   onAdd,
   rowActions,
   onDropTask,
+  compact = false,
+  onSettings,
+  fetchedAt,
 }: {
   data: DayData;
   run: Run;
@@ -32,6 +35,9 @@ export function PlanList({
   rowActions: (item: DayItem) => Pick<RowActions, "onLog" | "onReschedule" | "onEdit" | "onToggleDone" | "onOpenTask" | "onStartTimer" | "onMoveToStatus" | "statusChoices" | "timing">;
   /** A task dragged in from Available tasks was dropped on the plan. */
   onDropTask: (taskId: number) => void;
+  compact?: boolean;
+  onSettings?: () => void;
+  fetchedAt?: number;
 }) {
   const { online } = useApp();
   const day = data.day;
@@ -53,8 +59,9 @@ export function PlanList({
   const accepts = () => drag.current !== null;
 
   return (
-    <section aria-labelledby="plan-heading" style={{ background: palette.panel, border: `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: "12px 16px 16px", minWidth: 0 }}>
+    <section aria-label="Day plan" className={compact ? "compact-day-plan" : undefined} style={{ background: palette.panel, border: compact ? 0 : `1px solid ${palette.border}`, borderRadius: "var(--jb-radius)", padding: compact ? 0 : "12px 16px 16px", minWidth: 0 }}>
       <header>
+        {compact ? <Totals totals={data.plan_totals} compact action={<span style={{ display: "flex", gap: 2 }}><WriteButton size="small" type="text" className="compact-day-settings" onClick={onSettings} aria-label="Day setup">⚙</WriteButton><WriteButton size="small" type="primary" icon={<PlusOutlined />} onClick={onAdd} aria-label="Add to plan" /></span>} /> : <>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
           <div style={{ flex: 1 }}>
             <div id="plan-heading" style={{ color: palette.muted, fontSize: 13, paddingTop: 4 }}>
@@ -66,11 +73,12 @@ export function PlanList({
           </WriteButton>
         </div>
         <Totals totals={data.plan_totals} />
+        </>}
       </header>
 
-      <ul aria-label="Planned tasks and events" style={{ margin: "14px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+      <ul aria-label="Planned tasks and events" style={{ margin: compact ? "8px 0 0" : "14px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 6 }}>
         {data.items.map((item, i) => (
-          <PlanRow key={item.id} item={item} first={i === 0} last={i === data.items.length - 1} actions={base(item)} />
+          <PlanRow key={item.id} item={item} first={i === 0} last={i === data.items.length - 1} actions={base(item)} compact={compact} />
         ))}
       </ul>
       <div
@@ -91,7 +99,7 @@ export function PlanList({
         }}
         style={{
           marginTop: 8,
-          padding: 12,
+          padding: compact ? 4 : 12,
           textAlign: "center",
           color: palette.muted,
           fontSize: 12,
@@ -99,10 +107,10 @@ export function PlanList({
           borderRadius: "var(--jb-radius)",
         }}
       >
-        Drop a task here, or add one from Available tasks
+        {compact ? "Drop a task here" : "Drop a task here, or add one from Available tasks"}
       </div>
 
-      <BringForward day={day} run={run} />
+      <BringForward day={day} run={run} planKey={fetchedAt} />
 
       <DayNote key={`${day}:${data.plan.note ?? ""}`} note={data.plan.note ?? ""} onSave={(note) => run(() => api.patch(`/day/${day}`, { note: note || null }))} disabled={!online} />
     </section>

@@ -2,6 +2,12 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.16.2 (2 Dec 2026)
+
+- The Today widget fits more of the plan on screen, with compact totals and task controls.
+- The Today widget leaves out buffs and debuffs and aligns the drag handle when it appears.
+- Bring forward refreshes its list when the day plan changes, as it does on the phone.
+
 ## 0.16.1 (2 Dec 2026)
 
 - Bring-forward move re-checks each task inside its own step, with more tests around refusals and skips.

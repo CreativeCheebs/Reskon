@@ -63,6 +63,15 @@ describe("PlanRow", () => {
     await userEvent.click(screen.getByLabelText("Log a session for Write outline"));
     expect(a.onLog).toHaveBeenCalled();
   });
+  it("keeps compact plan actions and time details available", async () => {
+    const toggle = vi.fn();
+    render(<ul><PlanRow compact item={item({ planned_min: 120, logged_line_min: 15 })} first last actions={actions({ onToggleDone: toggle })} /></ul>);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getByRole("button", { name: /all time 45m \/ 3h/ })).toHaveTextContent("15m / 2h");
+    fireEvent.contextMenu(screen.getByText("Write outline"));
+    await userEvent.click(await screen.findByText("Mark done"));
+    expect(toggle).toHaveBeenCalled();
+  });
 });
 
 describe("Totals", () => {

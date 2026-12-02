@@ -107,6 +107,7 @@ export function DayScreen({ date, onDate }: { date?: string; onDate: (d: string)
               <AvailablePanel day={day} data={data} onAdd={addTask} onMoveBack={moveBack} tasksVersion={tasksVersion} />
             </div>
             <PlanList
+              fetchedAt={fetchedAt}
               data={data}
               run={run}
               onAdd={() => setDialog({ type: "add" })}

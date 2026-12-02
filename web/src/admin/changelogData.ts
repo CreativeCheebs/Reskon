@@ -6,6 +6,15 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.16.2",
+    "date": "2 Dec 2026",
+    "lines": [
+      "The Today widget fits more of the plan on screen, with compact totals and task controls.",
+      "The Today widget leaves out buffs and debuffs and aligns the drag handle when it appears.",
+      "Bring forward refreshes its list when the day plan changes, as it does on the phone."
+    ]
+  },
+  {
     "version": "0.16.1",
     "date": "2 Dec 2026",
     "lines": [

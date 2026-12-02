@@ -1,0 +1,14 @@
+.compact-plan-row { position: relative; transition: padding-left 120ms ease; }
+.compact-plan-row:hover, .compact-plan-row:focus-within { padding-left: 24px !important; }
+.compact-plan-handle { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); opacity: 0; }
+.compact-plan-row:hover .compact-plan-handle,
+.compact-plan-row:focus-within .compact-plan-handle { opacity: 1; }
+.compact-plan-actions { position: absolute; right: 0; opacity: 0; pointer-events: none; }
+.compact-plan-actions:focus-visible { position: static; opacity: 1; pointer-events: auto; }
+.compact-day-settings { opacity: 0; pointer-events: none; }
+.compact-day-plan:hover .compact-day-settings,
+.compact-day-settings:focus-visible { opacity: 1; pointer-events: auto; }
+@media (hover: none) {
+  .compact-plan-actions { position: static; opacity: 1; pointer-events: auto; }
+  .compact-day-settings { opacity: 1; pointer-events: auto; }
+}
