@@ -193,6 +193,10 @@ func (d *DB) StartTimer(ctx context.Context, f Fields) (*Timer, error) {
 	if !validDate(day) {
 		return nil, invalid("day must be YYYY-MM-DD, the day the time is logged for")
 	}
+	// Its time could never be saved (sessions_dates.go), so it is not started.
+	if err := notAfterToday(day, d.today(ctx)); err != nil {
+		return nil, err
+	}
 	taskID, hasTask, err := f.int64Field("task_id")
 	if err != nil {
 		return nil, err

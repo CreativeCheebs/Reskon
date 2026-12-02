@@ -41,7 +41,7 @@ func (d *DB) PatchSession(ctx context.Context, id int64, f Fields) (*Session, er
 	if err != nil {
 		return nil, err
 	}
-	loc := d.Location(ctx) // read before the transaction: settings are read outside it
+	loc, today := d.Location(ctx), d.today(ctx) // read before the transaction: settings are read outside it
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -56,6 +56,13 @@ func (d *DB) PatchSession(ctx context.Context, id int64, f Fields) (*Session, er
 	}
 	if err := loadEnergies(ctx, tx, []*Session{cur}); err != nil {
 		return nil, err
+	}
+	// Only a new date is checked: a wrongly dated old session can still be
+	// edited (clients send the date back with every edit) and deleted.
+	if day, ok, _ := f.stringField("logged_for"); ok && day != cur.LoggedFor {
+		if err := notAfterToday(day, today); err != nil {
+			return nil, err
+		}
 	}
 	// The end time follows the start, and both follow the date (sessions_times.go).
 	if followStart(cur, f, loc) {

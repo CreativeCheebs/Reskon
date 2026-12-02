@@ -134,10 +134,10 @@ func mcpTools() []mcpTool {
 	add("set_task_round_kind", "Set kind=round or version for the entire task series.", "POST", "/api/tasks/{id}/round-kind", "", "kind:s!")
 	add("find_similar_tasks", "Search for similar task titles or duplicate tasks; returns up to 20 matches. q is the search text.", "GET", "/api/tasks/similar", "q exclude limit", "")
 	add("list_sessions", "List time logs with optional date, task, tag, area and energy type filters. area, tag and energy_type are comma-separated ids.", "GET", "/api/sessions", "from to task_id energy_type area tag kind q has_task has_difficulty has_subtypes", "")
-	add("create_session", "Log a task session or event. hours and logged_for are required. Points are calculated by the server; energies is up to four {energy_type_id,share,difficulty} parts whose shares total 1; subtypes is ranked subtype ids; tags are names. timer_id saves a stopped timer's draft.", "POST", "/api/sessions", "", session+" timer_id:i")
-	add("update_session", "Edit time log; changes to hours, energy parts, intensity or task recalculate points at today's rates. recalculate=true explicitly refreshes points.", "PATCH", "/api/sessions/{id}", "", session+" recalculate:b updated_at:s")
+	add("create_session", "Log a task session or event. hours and logged_for are required. logged_for must be today or earlier in the person's time zone (get_preferences gives time_zone); a later date is refused. Moving started_at moves ended_at with it. Points are calculated by the server; energies is up to four {energy_type_id,share,difficulty} parts whose shares total 1; subtypes is ranked subtype ids; tags are names. timer_id saves a stopped timer's draft.", "POST", "/api/sessions", "", session+" timer_id:i")
+	add("update_session", "Edit time log; a new logged_for must be today or earlier in the person's time zone (a later date is refused); a new date or start moves started_at and ended_at with it. Changes to hours, energy parts, intensity or task recalculate points at today's rates. recalculate=true explicitly refreshes points.", "PATCH", "/api/sessions/{id}", "", session+" recalculate:b updated_at:s")
 	add("delete_session", "Delete a time log using the app's deletion rules.", "DELETE", "/api/sessions/{id}", "", "")
-	add("bulk_sessions", "Edit selected session ids with set, delete them with delete=true, or add tag names with add_tags. All or none.", "POST", "/api/sessions/bulk", "", "ids:ii! set:o delete:b add_tags:ss")
+	add("bulk_sessions", "Edit selected session ids with set (a logged_for after today, in the person's time zone, is refused), delete them with delete=true, or add tag names with add_tags. All or none.", "POST", "/api/sessions/bulk", "", "ids:ii! set:o delete:b add_tags:ss")
 	add("get_day", "Read a day's plan, items, sessions, server-calculated totals, suggestions, states and timers.", "GET", "/api/day/{date}", "", "")
 	add("update_day", "Edit a day plan. focus is area names; ceilings maps energy type id to hours; ceiling_feedback maps ids to about_right/too_high/too_low or null.", "PATCH", "/api/day/{date}", "", "focus:ss ceilings:o note:s? available_min:i? ceiling_feedback:o")
 	add("add_day_item", "Plan a task using task_id, or an event using title. planned_min reserves minutes; area_id is only for events.", "POST", "/api/day/{date}/items", "", "task_id:i title:s? area_id:i? planned_min:i? position:n")
@@ -148,7 +148,7 @@ func mcpTools() []mcpTool {
 	add("bring_forward_tasks", "Add selected task_ids from earlier plans to this date.", "POST", "/api/day/{date}/bring-forward", "", "task_ids:ii!")
 	add("list_day_summaries", "Read planned and available minutes by date, up to 100 days.", "GET", "/api/days", "from to", "")
 	add("list_timers", "Read running, paused and stopped timers, including any unsaved draft.", "GET", "/api/timers", "", "")
-	add("start_timer", "Start a task or planner-line timer on local day. Refuses while another timer runs.", "POST", "/api/timers", "", "day:s! task_id:i day_item_id:i")
+	add("start_timer", "Start a task or planner-line timer on local day (today or earlier; a later day is refused). Refuses while another timer runs.", "POST", "/api/timers", "", "day:s! task_id:i day_item_id:i")
 	for _, action := range []string{"pause", "resume", "stop"} {
 		add(action+"_timer", action+" a timer. Stop retains a draft; save it with create_session using timer_id, or discard it.", "POST", "/api/timers/{id}/"+action, "", "")
 	}

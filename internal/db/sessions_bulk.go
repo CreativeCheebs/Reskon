@@ -91,7 +91,7 @@ func (d *DB) BulkSessions(ctx context.Context, ids []int64, set Fields, del bool
 	}
 	var args []any
 	in := inList("id", uniq, &args)
-	loc := d.Location(ctx) // read before the transaction: settings are read outside it
+	loc, today := d.Location(ctx), d.today(ctx) // read before the transaction: settings are read outside it
 
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
@@ -140,6 +140,11 @@ func (d *DB) BulkSessions(ctx context.Context, ids []int64, set Fields, del bool
 
 	if err := validateSessionFields(set); err != nil {
 		return 0, err
+	}
+	if day, ok, _ := set.stringField("logged_for"); ok {
+		if err := notAfterToday(day, today); err != nil {
+			return 0, err
+		}
 	}
 	var detach bool
 	if raw, ok := set["task_id"]; ok {

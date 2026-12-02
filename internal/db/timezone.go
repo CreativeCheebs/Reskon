@@ -31,7 +31,8 @@ func (d *DB) Location(ctx context.Context) *time.Location {
 	return l
 }
 
-// Now is the current time in this person's time zone.
+// Now is the current time in this person's time zone. It reads timeNow,
+// the clock tests can fix (timers.go).
 func (d *DB) Now(ctx context.Context) time.Time {
-	return time.Now().In(d.Location(ctx))
+	return timeNow().In(d.Location(ctx))
 }

@@ -291,6 +291,10 @@ func (d *DB) CreateSession(ctx context.Context, f Fields) (*Session, error) {
 	if err := validateSessionFields(f); err != nil {
 		return nil, err
 	}
+	day, _, _ := f.stringField("logged_for") // checked above
+	if err := notAfterToday(day, d.today(ctx)); err != nil {
+		return nil, err
+	}
 
 	tx, err := d.BeginTx(ctx, nil)
 	if err != nil {
