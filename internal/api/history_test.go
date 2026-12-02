@@ -1,7 +1,10 @@
 package api
 
 import (
+	"context"
 	"fmt"
+	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -89,7 +92,7 @@ func TestChangeHistoryRecordsTheSource(t *testing.T) {
 	for _, e := range page.Items {
 		if e.Path == "/api/sync" {
 			syncs++
-			if e.Source != "phone sync pixel-7a" || e.Summary != "received 1 rows (session 1), 1 deletes" {
+			if e.Source != "phone sync pixel-7a" || e.Summary != "received 1 row (session 1), 1 delete" {
 				t.Errorf("sync: %+v", e)
 			}
 		}
@@ -122,5 +125,31 @@ func TestChangeHistoryRecordsTheSource(t *testing.T) {
 	// Each person sees only their own history.
 	if other := historyOf(t, bob, ""); other.Total != 0 {
 		t.Errorf("bob sees %d entries", other.Total)
+	}
+}
+
+// A change is recorded even when the client has gone by the time it is saved.
+func TestChangeHistoryRecordsAfterTheClientCancels(t *testing.T) {
+	d, err := db.Open(filepath.Join(t.TempDir(), "alice.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { d.Close() })
+	ctx, cancel := context.WithCancel(withChangeSource(db.WithDB(context.Background(), d), "web"))
+	cancel() // the client went away after the change was saved
+	r := httptest.NewRequest("DELETE", "/api/day-items/5", nil).WithContext(ctx)
+	(&Server{}).recordChange(r, 200)
+	page, err := d.ChangeHistory(context.Background(), "", 0, 10)
+	if err != nil || page.Total != 1 || page.Items[0].Path != "/api/day-items/5" {
+		t.Errorf("history after a cancel: %+v %v", page, err)
+	}
+}
+
+func TestClipKeepsWholeCharacters(t *testing.T) {
+	if got := clip("ab€", 4); got != "ab" { // € is 3 bytes
+		t.Errorf("clip = %q", got)
+	}
+	if got := clip("abc", 5); got != "abc" {
+		t.Errorf("clip = %q", got)
 	}
 }

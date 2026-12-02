@@ -14,6 +14,9 @@ import (
 //   - The start moves and the end is left out or sent unchanged: the end
 //     moves by the same amount, so the session keeps its length.
 //   - The start is cleared: the end is cleared too (unless a new end is sent).
+//   - A start is set where there was none, with an end stored: the end moves
+//     by the days the date moved (or to the new start's day), and is
+//     cleared if it would still be before the start.
 //   - The date changes and the start does not (left out or sent unchanged):
 //     the start and the end move by the same number of days, in the
 //     person's time zone, so they stay on the session's day.
@@ -41,6 +44,23 @@ func followStart(cur *Session, f Fields, loc *time.Location) bool {
 			f["ended_at"], _ = json.Marshal(FormatTime(oldEnd.Add(newStart.Sub(*oldStart))))
 			return true
 		}
+	case startMoved && oldEnd != nil && endKept:
+		// A start set where there was none: the end moves by the days the
+		// date moved (else by the days from the end's day to the new start's),
+		// and is cleared if it would still end before the start.
+		days := 0
+		if day, ok, _ := f.stringField("logged_for"); ok && day != cur.LoggedFor && validDate(cur.LoggedFor) {
+			days = daysBetween(cur.LoggedFor, day)
+		} else {
+			days = daysBetween(oldEnd.In(loc).Format(dateFmt), newStart.In(loc).Format(dateFmt))
+		}
+		end := oldEnd.In(loc).AddDate(0, 0, days)
+		if end.Before(*newStart) {
+			f["ended_at"] = json.RawMessage("null")
+		} else {
+			f["ended_at"], _ = json.Marshal(FormatTime(end))
+		}
+		return true
 	case !startMoved:
 		day, ok, _ := f.stringField("logged_for")
 		if !ok || day == cur.LoggedFor || !validDate(cur.LoggedFor) || (oldStart == nil && oldEnd == nil) {

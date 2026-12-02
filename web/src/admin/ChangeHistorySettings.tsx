@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert, Select, Table, Typography } from "antd";
+import { Select, Table, Typography } from "antd";
 import { api } from "../api";
+import { LoadError } from "../views/LoadError";
 import { formatDateTime } from "../format";
 import { palette } from "../theme/palette";
 
@@ -48,11 +49,14 @@ export function ChangeHistorySettings() {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ChangePage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0); // Retry bumps it
 
   useEffect(() => {
     let live = true;
     const q = new URLSearchParams({ offset: String((page - 1) * PAGE), limit: String(PAGE) });
     if (source) q.set("source", source);
+    setLoading(true);
     api
       .get<ChangePage>(`/change-history?${q}`)
       .then((d) => {
@@ -60,11 +64,12 @@ export function ChangeHistorySettings() {
         setData(d);
         setError(null);
       })
-      .catch((e) => live && setError((e as Error).message));
+      .catch((e) => live && setError((e as Error).message))
+      .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
-  }, [source, page]);
+  }, [source, page, reload]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -86,46 +91,48 @@ export function ChangeHistorySettings() {
           options={[{ value: "", label: "All sources" }, ...(data?.sources ?? []).map((s) => ({ value: s, label: sourceText(s) }))]}
         />
       </div>
-      {error && <Alert type="error" showIcon message="Could not load the change history" description={error} />}
-      <Table<ChangeEntry>
-        size="small"
-        rowKey="id"
-        loading={!data && !error}
-        dataSource={data?.items ?? []}
-        locale={{ emptyText: "No changes recorded yet." }}
-        pagination={{
-          current: page,
-          pageSize: PAGE,
-          total: data?.total ?? 0,
-          showSizeChanger: false,
-          onChange: setPage,
-          showTotal: (n) => `${n} changes`,
-        }}
-        columns={[
-          { title: "Time", dataIndex: "at", width: 180, render: (at: string) => formatDateTime(at) },
-          { title: "Source", dataIndex: "source", width: 200, render: (s: string) => sourceText(s) },
-          {
-            title: "What",
-            key: "what",
-            render: (_, e) => (
-              <>
-                <div>
-                  {VERBS[e.method] ?? e.method}: {e.summary}
-                </div>
-                <div style={{ color: palette.muted, fontSize: 12 }}>
-                  {e.method} {e.path}
-                </div>
-              </>
-            ),
-          },
-          {
-            title: "Result",
-            dataIndex: "status",
-            width: 140,
-            render: (s: number) => <span style={{ color: s < 300 ? undefined : palette.danger }}>{resultText(s)}</span>,
-          },
-        ]}
-      />
+      {error && <LoadError message={error} onRetry={() => setReload((n) => n + 1)} stale={!!data} />}
+      {(data || !error) && (
+        <Table<ChangeEntry>
+          size="small"
+          rowKey="id"
+          loading={loading}
+          dataSource={data?.items ?? []}
+          locale={{ emptyText: loading ? " " : "No changes recorded yet." }}
+          pagination={{
+            current: page,
+            pageSize: PAGE,
+            total: data?.total ?? 0,
+            showSizeChanger: false,
+            onChange: setPage,
+            showTotal: (n) => (n === 1 ? "1 change" : `${n} changes`),
+          }}
+          columns={[
+            { title: "Time", dataIndex: "at", width: 180, render: (at: string) => formatDateTime(at) },
+            { title: "Source", dataIndex: "source", width: 200, render: (s: string) => sourceText(s) },
+            {
+              title: "What",
+              key: "what",
+              render: (_, e) => (
+                <>
+                  <div>
+                    {VERBS[e.method] ?? e.method}: {e.summary}
+                  </div>
+                  <div style={{ color: palette.muted, fontSize: 12 }}>
+                    {e.method} {e.path}
+                  </div>
+                </>
+              ),
+            },
+            {
+              title: "Result",
+              dataIndex: "status",
+              width: 140,
+              render: (s: number) => <span style={{ color: s < 300 ? undefined : palette.danger }}>{resultText(s)}</span>,
+            },
+          ]}
+        />
+      )}
     </div>
   );
 }

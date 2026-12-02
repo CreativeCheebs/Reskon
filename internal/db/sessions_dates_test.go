@@ -105,6 +105,20 @@ func TestBulkRefusesADateAfterToday(t *testing.T) {
 
 // A timer for a future day is not started (its time could never be saved),
 // and a timer's draft moved to a future date is refused without retiring the timer.
+// With no time zone set, "today" is the server's, and the message says so.
+func TestFutureRefusalSaysWhenTheZoneIsNotSet(t *testing.T) {
+	d := openTest(t)
+	ctx := context.Background()
+	fakeClock(t, time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC))
+	today := d.Now(ctx).Format(dateFmt)
+	_, err := d.CreateSession(ctx, fields(t, `{"hours":1,"logged_for":"2027-01-05","energy_type_id":1}`))
+	var inv *InvalidError
+	want := "This session is dated 2027-01-05, after today (" + today + ", server time — your time zone has not been set). Time can only be logged for today or earlier."
+	if !errors.As(err, &inv) || inv.Msg != want {
+		t.Errorf("got %v, want %q", err, want)
+	}
+}
+
 func TestTimersAndFutureDates(t *testing.T) {
 	d, ctx := inUTC(t)
 	a := mustArea(t, d, "Home", "HM")

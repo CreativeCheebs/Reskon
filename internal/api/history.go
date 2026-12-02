@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	"jitterbug/internal/db"
 )
@@ -71,7 +73,11 @@ func (s *Server) recordChange(r *http.Request, code int) {
 		summary = n.summary
 	}
 	e := db.ChangeEntry{Source: clip(n.source, 120), Method: r.Method, Path: clip(r.URL.Path, 300), Status: code, Summary: clip(summary, 300)}
-	if err := d.RecordChange(r.Context(), e); err != nil {
+	// Recorded even when the client has gone (a closed tab, a weak phone
+	// link, an MCP cancel): the change itself may already be saved.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
+	defer cancel()
+	if err := d.RecordChange(ctx, e); err != nil {
 		log.Printf("change history: %v", err)
 	}
 }
@@ -82,9 +88,13 @@ func pathSummary(path string) string {
 	return strings.Join(strings.FieldsFunc(strings.TrimPrefix(path, "/api/"), func(r rune) bool { return r == '/' }), " ")
 }
 
+// clip shortens s to at most n bytes, never cutting a character in two.
 func clip(s string, n int) string {
 	if len(s) <= n {
 		return s
+	}
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
 	}
 	return s[:n]
 }
@@ -108,7 +118,14 @@ func syncSummary(rows []db.SyncRow) string {
 	for i, t := range tables {
 		parts[i] = fmt.Sprintf("%s %d", t, per[t])
 	}
-	return fmt.Sprintf("received %d rows (%s), %d deletes", len(rows), strings.Join(parts, ", "), deletes)
+	return fmt.Sprintf("received %s (%s), %s", plural(len(rows), "row"), strings.Join(parts, ", "), plural(deletes, "delete"))
+}
+
+func plural(n int, word string) string {
+	if n == 1 {
+		return "1 " + word
+	}
+	return fmt.Sprintf("%d %ss", n, word)
 }
 
 func (s *Server) historyRoutes() {

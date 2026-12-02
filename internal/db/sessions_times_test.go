@@ -90,6 +90,43 @@ func TestEditChangingOnlyTheDateMovesStartAndEnd(t *testing.T) {
 	wantTimes(t, got, "2026-11-29", "2026-11-29T09:30:00Z", "2026-11-29T13:00:00Z")
 }
 
+// An end with no start (an import, say): setting a start moves the end by
+// the days the date moved, or clears it if it would still be before the start.
+func TestEditSettingAStartWhereThereWasNone(t *testing.T) {
+	d, s := timedSession(t, "2026-12-02", "2026-12-02T09:30:00Z", "2026-12-02T13:00:00Z")
+	ctx := context.Background()
+	if _, err := d.ExecContext(ctx, `UPDATE session SET started_at = NULL WHERE id = ?`, s.ID); err != nil {
+		t.Fatal(err)
+	}
+	got, err := d.PatchSession(ctx, s.ID, fields(t, `{"logged_for":"2026-11-30","started_at":"2026-11-30T10:00:00Z"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantTimes(t, got, "2026-11-30", "2026-11-30T10:00:00Z", "2026-11-30T13:00:00Z")
+
+	// Same date, the start sent on another day than the end: the end follows to the start's day.
+	if _, err := d.ExecContext(ctx, `UPDATE session SET started_at = NULL WHERE id = ?`, s.ID); err != nil {
+		t.Fatal(err)
+	}
+	got, err = d.PatchSession(ctx, s.ID, fields(t, `{"started_at":"2026-11-28T09:00:00Z"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantTimes(t, got, "2026-11-30", "2026-11-28T09:00:00Z", "2026-11-28T13:00:00Z")
+
+	// A start after where the end would land: the end is cleared.
+	if _, err := d.ExecContext(ctx, `UPDATE session SET started_at = NULL WHERE id = ?`, s.ID); err != nil {
+		t.Fatal(err)
+	}
+	got, err = d.PatchSession(ctx, s.ID, fields(t, `{"started_at":"2026-11-28T15:00:00Z"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.EndedAt != nil || got.StartedAt == nil {
+		t.Errorf("start %v, end %v: want the end cleared", got.StartedAt, got.EndedAt)
+	}
+}
+
 func TestEditClearingTheStartClearsTheEnd(t *testing.T) {
 	d, s := timedSession(t, "2026-12-02", "2026-12-02T09:30:00Z", "2026-12-02T13:00:00Z")
 	got, err := d.PatchSession(context.Background(), s.ID, fields(t, `{"started_at":null}`))

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 const apiMocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("../api", () => ({ api: apiMocks }));
@@ -27,6 +28,48 @@ describe("Settings › Change history", () => {
     expect(screen.getByText("Delete: day-items 12")).toBeInTheDocument();
     expect(screen.getByText("Web (signed in)")).toBeInTheDocument();
     await waitFor(() => expect(apiMocks.get).toHaveBeenCalledWith("/change-history?offset=0&limit=50"));
+  });
+
+  it("says when nothing is recorded yet", async () => {
+    apiMocks.get.mockResolvedValue({ total: 0, sources: [], items: [] });
+    render(<ChangeHistorySettings />);
+    expect(await screen.findByText("No changes recorded yet.")).toBeInTheDocument();
+  });
+
+  it("counts one change as one", async () => {
+    apiMocks.get.mockResolvedValue({ ...page, total: 1, items: page.items.slice(0, 1) });
+    render(<ChangeHistorySettings />);
+    expect(await screen.findByText("1 change")).toBeInTheDocument();
+  });
+
+  it("shows a failed load with Retry, not an empty list, and loads again on Retry", async () => {
+    const user = userEvent.setup();
+    apiMocks.get.mockRejectedValueOnce(new Error("The server cannot be reached."));
+    render(<ChangeHistorySettings />);
+    expect(await screen.findByText("The server cannot be reached.")).toBeInTheDocument();
+    expect(screen.getByText("Could not load this.")).toBeInTheDocument();
+    expect(screen.queryByText("No changes recorded yet.")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("MCP: LibreChat")).toBeInTheDocument();
+    expect(screen.queryByText("The server cannot be reached.")).toBeNull();
+  });
+
+  it("pages through the server's list", async () => {
+    const user = userEvent.setup();
+    apiMocks.get.mockResolvedValue({ ...page, total: 120 });
+    render(<ChangeHistorySettings />);
+    expect(await screen.findByText("120 changes")).toBeInTheDocument();
+    await user.click(screen.getByTitle("2"));
+    await waitFor(() => expect(apiMocks.get).toHaveBeenLastCalledWith("/change-history?offset=50&limit=50"));
+  });
+
+  it("keeps the list and warns it may be out of date when a later load fails", async () => {
+    const user = userEvent.setup();
+    apiMocks.get.mockResolvedValueOnce({ ...page, total: 120 }).mockRejectedValueOnce(new Error("Timed out"));
+    render(<ChangeHistorySettings />);
+    await user.click(await screen.findByTitle("2"));
+    expect(await screen.findByText("Could not refresh. What you see may be out of date.")).toBeInTheDocument();
+    expect(screen.getByText("MCP: LibreChat")).toBeInTheDocument();
   });
 
   it("words sources and results plainly", () => {
