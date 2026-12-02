@@ -64,6 +64,39 @@ func TestDayPlannerOverHTTP(t *testing.T) {
 	if code := alice.do("POST", "/api/day/2026-11-17/bring-forward", m{"task_ids": []int64{task.ID}}, nil); code != 200 {
 		t.Errorf("bring forward = %d", code)
 	}
+	// Move clears the earlier day. A task of its own keeps the rest of the test untouched.
+	var task2 created
+	alice.do("POST", "/api/tasks", m{"title": "Later", "area_id": area.ID}, &task2)
+	if code := alice.do("POST", "/api/day/2026-11-17/items", m{"task_id": task2.ID}, nil); code != 200 {
+		t.Fatalf("plan task2 = %d", code)
+	}
+	if code := alice.do("POST", "/api/day/2026-11-18/bring-forward", m{"task_ids": []int64{task2.ID}, "move": true}, nil); code != 200 {
+		t.Errorf("bring forward move = %d", code)
+	}
+	var moved struct {
+		Items []struct {
+			ID     int64  `json:"id"`
+			TaskID *int64 `json:"task_id"`
+		} `json:"items"`
+	}
+	alice.do("GET", "/api/day/2026-11-18", nil, &moved)
+	if len(moved.Items) != 1 || moved.Items[0].TaskID == nil || *moved.Items[0].TaskID != task2.ID {
+		t.Errorf("moved day = %+v", moved)
+	}
+	var emptied struct {
+		Items []struct {
+			ID     int64  `json:"id"`
+			TaskID *int64 `json:"task_id"`
+		} `json:"items"`
+	}
+	alice.do("GET", "/api/day/2026-11-17", nil, &emptied)
+	// The copied Write line stays; only the moved task's line must be gone.
+	if len(emptied.Items) != 1 || emptied.Items[0].TaskID == nil || *emptied.Items[0].TaskID == task2.ID {
+		t.Errorf("earlier day after move = %+v, want only the copied task", emptied)
+	}
+	if code := alice.do("POST", "/api/day/2026-11-18/bring-forward", m{"task_ids": []int64{task2.ID}, "move": true}, nil); code != 200 {
+		t.Errorf("bring forward move of a task already on the day = %d, want 200 skip", code)
+	}
 
 	// Timer on the event.
 	var tm struct {

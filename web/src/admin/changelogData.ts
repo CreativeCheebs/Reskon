@@ -6,6 +6,26 @@ export interface Release {
 }
 export const RELEASES: Release[] = [
   {
+    "version": "0.16.1",
+    "date": "2 Dec 2026",
+    "lines": [
+      "Bring-forward move re-checks each task inside its own step, with more tests around refusals and skips.",
+      "The About page lists the open choices from the audit: phone delete confirmation, move shape, Move-only.",
+      "Small fixes from the audit: live wallpaper colours redraw properly, bar details work with screen readers, the epic search box is labelled, and the tag filter clears itself when its tag is deleted."
+    ]
+  },
+  {
+    "version": "0.16.0",
+    "date": "2 Dec 2026",
+    "lines": [
+      "Modern on the phone has the web's colour themes, including wallpaper-following Expressive, with a live preview in Settings.",
+      "The Compact layout on the phone is much tighter than Default.",
+      "The phone moves everywhere following Still, Subtle or Lively; web charts move under Lively.",
+      "Dashboard bars show their details on tap-and-hold; Dates gains Yesterday and Last 14 days.",
+      "Session rows swipe like board rows on the phone; right-click opens a session on the web."
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2 Dec 2026",
     "lines": [

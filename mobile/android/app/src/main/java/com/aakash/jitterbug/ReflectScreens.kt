@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -369,15 +370,17 @@ private fun Widget(w: JSONObject, days: Long, from: LocalDate, to: LocalDate) {
                         val segs = points.filter { it.optString("key") == k && it.optDouble("value") > 0 }
                         val stack = segs.sumOf { it.optDouble("value") }
                         val stackLabel = axisLabel(k, segs.firstOrNull()?.optString("label") ?: k)
+                        // Tap and hold shows this; a tap (and a screen reader's double-tap) shows it too.
+                        fun showStackDetail() {
+                            detail = stackLabel to
+                                listOfNotNull("Stack total ${fmt(stack)}") +
+                                segs.map { "${nameOf(it.optString("split"))}: ${fmt(it.num("value"))}" }
+                        }
                         Column(
                             Modifier.weight(1f).fillMaxHeight().combinedClickable(
                                 onLongClickLabel = "Details for $stackLabel",
-                                onLongClick = {
-                                    detail = stackLabel to
-                                        listOfNotNull("Stack total ${fmt(stack)}") +
-                                        segs.map { "${nameOf(it.optString("split"))}: ${fmt(it.num("value"))}" }
-                                },
-                                onClick = {},
+                                onLongClick = { showStackDetail() },
+                                onClick = { showStackDetail() },
                             ),
                             verticalArrangement = Arrangement.Bottom,
                         ) {
@@ -403,17 +406,19 @@ private fun Widget(w: JSONObject, days: Long, from: LocalDate, to: LocalDate) {
                 // One bar per row, on a shared scale. Press and hold a row for its share and average.
                 val max = points.maxOf { it.optDouble("value") }.coerceAtLeast(0.001)
                 points.forEach { p ->
+                    // Tap and hold shows this; a tap (and a screen reader's double-tap) shows it too.
+                    fun showBarDetail() {
+                        detail = axisLabel(p.optString("key"), p.optString("label")) to listOfNotNull(
+                            "Value ${fmt(p.num("value"))}",
+                            shareOf(p.num("value")),
+                            avg?.let { "Average ${fmt(it)}" },
+                        )
+                    }
                     Column(
                         Modifier.combinedClickable(
                             onLongClickLabel = "Details for ${p.optString("label")}",
-                            onLongClick = {
-                                detail = axisLabel(p.optString("key"), p.optString("label")) to listOfNotNull(
-                                    "Value ${fmt(p.num("value"))}",
-                                    shareOf(p.num("value")),
-                                    avg?.let { "Average ${fmt(it)}" },
-                                )
-                            },
-                            onClick = {},
+                            onLongClick = { showBarDetail() },
+                            onClick = { showBarDetail() },
                         ).padding(vertical = 3.dp),
                     ) {
                         Row {
@@ -471,18 +476,24 @@ fun CycleTimeScreen(r: Route) {
                 val max = tasks.maxOf { it.optDouble("total_h") }.coerceAtLeast(0.001)
                 var detail by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
                 tasks.forEach { t ->
+                    // Tap opens the task; hold (or the action below) shows the per-status split.
+                    fun showCycleDetail() {
+                        detail = t.optString("title") to
+                            listOfNotNull("Total ${span(t.optDouble("total_h"))}") +
+                            t.objs("segments").map { s ->
+                                "${boot.status(s.id("status_id"))?.name ?: "Unknown"}: ${span(s.optDouble("hours"))}"
+                            }
+                    }
                     Column(
                         Modifier.fillMaxWidth().combinedClickable(
                             onLongClickLabel = "Details for ${t.optString("title")}",
-                            onLongClick = {
-                                detail = t.optString("title") to
-                                    listOfNotNull("Total ${span(t.optDouble("total_h"))}") +
-                                    t.objs("segments").map { s ->
-                                        "${boot.status(s.id("status_id"))?.name ?: "Unknown"}: ${span(s.optDouble("hours"))}"
-                                    }
-                            },
+                            onLongClick = { showCycleDetail() },
                             onClick = { App.go("task", "id" to t.getLong("task_id")) },
-                        ).padding(vertical = 6.dp),
+                        ).semantics {
+                            customActions = listOf(
+                                androidx.compose.ui.semantics.CustomAccessibilityAction("Show details") { showCycleDetail(); true },
+                            )
+                        }.padding(vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Row {

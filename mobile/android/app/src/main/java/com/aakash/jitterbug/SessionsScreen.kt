@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -81,6 +82,11 @@ fun SessionsScreen() {
             Api.obj("/metrics?metric=session_hours&group=day&split=energy_type&$mf").objs("points"),
             Api.obj("/metrics?metric=session_hours&group=day&$mf").objs("points"),
         )
+    }
+
+    // A tag filter pointing at a deleted tag would filter silently while the pill says "Tags": clear it.
+    LaunchedEffect(tag, boot) {
+        if (tag != null && tag != 0L && boot.tagNames(listOf(tag!!)).isEmpty()) tag = null
     }
 
     Box(Modifier.fillMaxSize()) {

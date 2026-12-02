@@ -42,10 +42,11 @@ fun EpicSearchPicker(selected: Long?, onPick: (Long?) -> Unit) {
     val matches = epics.entries.filter { q.isBlank() || it.value.contains(q, true) }
     val shown = matches.take(8)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        T(Terms.capEpic, Palette.muted, 12.sp)
         OutlinedTextField(
             query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            leadingIcon = { Icon(Icons.search, Palette.muted, 20) }, placeholder = { T("Search ${Terms.epics}", Palette.subtle) },
+            leadingIcon = { Icon(Icons.search, Palette.muted, 20) },
+            label = { T(Terms.capEpic, Palette.muted) },
+            placeholder = { T("Search ${Terms.epics}", Palette.subtle) },
         )
         if (shown.isEmpty()) {
             T("No ${Terms.epics} match.", Palette.subtle, 13.sp)

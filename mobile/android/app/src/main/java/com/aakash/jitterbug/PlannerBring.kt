@@ -25,8 +25,7 @@ import java.time.LocalDate
 /**
  * Bring forward: on request only, never by itself. Lists unfinished tasks
  * planned on earlier days; one action moves them all onto this day (the
- * earlier days lose those lines) or copies them all (the earlier days keep
- * their lines). Sessions stay wherever they are either way.
+ * earlier days lose those lines). Sessions stay wherever they are.
  * The list is read when the area is opened and again after any change to
  * the plan ([items] changing), so tasks just moved leave it.
  */

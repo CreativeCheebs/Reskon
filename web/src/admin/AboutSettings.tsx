@@ -19,10 +19,13 @@ interface Decision {
   q: string;
 }
 
-// Open choices waiting on the owner (from the debate notes and the open
-// questions list). Edit this list as they are answered.
+// Open choices waiting on the owner (from the debate notes, the open
+// questions list, and docs/owner-decisions.md). Edit this list as they are answered.
 const DECISIONS: Decision[] = [
   { q: "Widget colours: a preset set with custom colour, or a free picker?" },
+  { q: "Deleting sessions on the phone asks nothing first — add a confirm step to match the web, or keep it?" },
+  { q: "Bring-forward move keeps later-day lines and starts unticked — keep it as it is?" },
+  { q: "Bring-forward offers Move only — stay Move-only, or bring back a Copy button?" },
 ];
 
 const STATS: { value: string; label: string }[] = [

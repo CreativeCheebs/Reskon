@@ -9,9 +9,8 @@ import type { PlanTotals } from "./types";
  * here). These are for this day only; a task row shows that task's all-time
  * figures. The boxes read Planned, Logged and Available on every day.
  */
-export function Totals({ totals, day }: { totals: PlanTotals; day: string }) {
+export function Totals({ totals }: { totals: PlanTotals }) {
   const unest = unestimatedText(totals.unestimated);
-  void day;
   const free = totals.free_min;
   return (
     <div>

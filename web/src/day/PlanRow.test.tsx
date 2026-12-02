@@ -68,16 +68,16 @@ describe("PlanRow", () => {
 describe("Totals", () => {
   const t = (p: Partial<PlanTotals>): PlanTotals => ({ planned_min: 300, logged_min: 60, unestimated: 0, available_min: null, available_from: null, over: false, reserved_min: 0, unplanned_logged_min: 0, free_min: null, ...p });
   it("does not warn when available time is not set", () => {
-    render(<Totals totals={t({})} day="2026-11-18" />);
+    render(<Totals totals={t({})} />);
     expect(screen.getByText("not set")).toBeInTheDocument();
     expect(screen.queryByRole("status")).toBeNull();
   });
   it("warns when over", () => {
-    render(<Totals totals={t({ available_min: 240, available_from: "day", over: true, free_min: -60 })} day="2026-11-18" />);
+    render(<Totals totals={t({ available_min: 240, available_from: "day", over: true, free_min: -60 })} />);
     expect(screen.getByRole("status")).toHaveTextContent("1h over");
   });
   it("shows free time from the server with fixed Planned, Logged and Available labels", () => {
-    render(<Totals totals={t({ available_min: 480, available_from: "day", free_min: 240 })} day="2026-11-18" />);
+    render(<Totals totals={t({ available_min: 480, available_from: "day", free_min: 240 })} />);
     expect(screen.getByText("4h")).toBeInTheDocument();
     expect(screen.queryByText(/free of/)).toBeNull();
     expect(screen.queryByText(/from the weekday/)).toBeNull();

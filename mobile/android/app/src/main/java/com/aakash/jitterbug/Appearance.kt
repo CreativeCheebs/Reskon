@@ -338,9 +338,9 @@ object Appearance {
     /** The phone's own light/dark setting, refreshed by the theme each frame. */
     var systemDark by mutableStateOf(true)
 
-    /** Wallpaper colours when the phone provides them (Android 12+), else null. */
-    var expressiveDark: PhoneColors? = null
-    var expressiveLight: PhoneColors? = null
+    /** Wallpaper colours when the phone provides them (Android 12+), else null. State, so a later wallpaper change redraws. */
+    var expressiveDark: PhoneColors? by mutableStateOf(null)
+    var expressiveLight: PhoneColors? by mutableStateOf(null)
 
     private const val FILE = "appearance"
     fun load(ctx: Context) {

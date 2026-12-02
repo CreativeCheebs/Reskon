@@ -261,3 +261,84 @@ func TestMoveForwardMovesLinesAndKeepsSessions(t *testing.T) {
 		t.Errorf("candidates after moving: %+v", c)
 	}
 }
+
+func TestMoveForwardRefusalsSkipsAndKeepsHistoryShape(t *testing.T) {
+	d := openTest(t)
+	ctx := context.Background()
+	a := mustArea(t, d, "Home", "HM")
+	open1, open2 := mustTask(t, d, a.ID, "Unfinished"), mustTask(t, d, a.ID, "Also open")
+	done, never := mustTask(t, d, a.ID, "Finished"), mustTask(t, d, a.ID, "Never planned")
+	planTask(t, d, "2026-11-09", open1.ID)
+	planTask(t, d, "2026-11-09", open2.ID)
+	planTask(t, d, "2026-11-09", done.ID)
+	// A renamed line carries its own name with it.
+	if _, err := d.PatchDayItem(ctx, mustLine(t, d, "2026-11-09", open2.ID).ID, fields(t, `{"title":"The second half"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.Move(ctx, done.ID, MoveRequest{StatusID: 4}); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := d.MoveForward(ctx, "2026-11-11", []int64{never.ID}); err == nil {
+		t.Error("a task never planned was moved forward")
+	}
+	if _, err := d.MoveForward(ctx, "2026-11-11", []int64{done.ID}); err == nil {
+		t.Error("a finished task was moved forward")
+	}
+	if _, err := d.MoveForward(ctx, "11-11", []int64{open1.ID}); err == nil {
+		t.Error("a bad date was accepted")
+	}
+	// Nothing moves on a refusal: all or nothing.
+	if _, err := d.MoveForward(ctx, "2026-11-11", []int64{open1.ID, never.ID}); err == nil {
+		t.Error("a mixed list was accepted")
+	}
+	if day, _ := d.GetDay(ctx, "2026-11-11"); len(day.Items) != 0 {
+		t.Errorf("the 11th has %d lines after refused moves, want 0", len(day.Items))
+	}
+	// An empty list and repeats are harmless.
+	if _, err := d.MoveForward(ctx, "2026-11-11", nil); err != nil {
+		t.Errorf("empty move list failed: %v", err)
+	}
+	got, err := d.MoveForward(ctx, "2026-11-11", []int64{open1.ID, open1.ID, open2.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 2 {
+		t.Fatalf("the 11th has %d lines, want 2 (repeats count once)", len(got.Items))
+	}
+	for _, it := range got.Items {
+		if it.TaskID != nil && *it.TaskID == open2.ID {
+			if it.Title != "The second half" || !it.Renamed {
+				t.Errorf("moved line = %+v, want the renamed title carried", it)
+			}
+		}
+	}
+	// A task already on the day is skipped, not an error.
+	if _, err := d.MoveForward(ctx, "2026-11-11", []int64{open1.ID}); err != nil {
+		t.Errorf("moving a task already on the day failed: %v", err)
+	}
+	// A line on a later day stays where it is.
+	planTask(t, d, "2026-11-13", open1.ID)
+	if _, err := d.MoveForward(ctx, "2026-11-12", []int64{open1.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if d13, _ := d.GetDay(ctx, "2026-11-13"); len(d13.Items) != 1 {
+		t.Errorf("the later 13th has %d lines, want 1 kept", len(d13.Items))
+	}
+}
+
+// mustLine finds a task's line on a day in tests.
+func mustLine(t *testing.T, d *DB, day string, taskID int64) *DayItem {
+	t.Helper()
+	got, err := d.GetDay(context.Background(), day)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range got.Items {
+		if it.TaskID != nil && *it.TaskID == taskID {
+			return it
+		}
+	}
+	t.Fatalf("no line for task %d on %s", taskID, day)
+	return nil
+}

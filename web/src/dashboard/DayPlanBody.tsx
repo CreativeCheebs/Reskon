@@ -82,7 +82,7 @@ export function DayPlanBody({
           </div>
         ) : (
           <>
-            <Totals totals={data.plan_totals} day={day} />
+            <Totals totals={data.plan_totals} />
             <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 4 }}>
               {data.items.map((i) => (
                 <li key={i.id} style={{ color: i.done ? palette.subtle : undefined, textDecoration: i.done ? "line-through" : undefined }}>

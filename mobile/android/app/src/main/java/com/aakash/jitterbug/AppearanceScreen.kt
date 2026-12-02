@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -227,6 +229,7 @@ private fun StylePreviewCard(colors: PhoneColors, name: String) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(Color(colors.bg))
             .border(1.dp, Color(colors.border), RoundedCornerShape(12.dp))
+            .semantics(mergeDescendants = true) { contentDescription = "$name preview" }
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

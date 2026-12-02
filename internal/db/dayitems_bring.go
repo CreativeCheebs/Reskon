@@ -109,10 +109,12 @@ func (d *DB) BringForward(ctx context.Context, day string, taskIDs []int64) (*Da
 
 // MoveForward moves unfinished tasks planned on earlier days onto the day.
 // Like BringForward it only runs when asked, skips tasks already on the day,
-// and refuses tasks that are not candidates. Unlike BringForward it removes
-// every earlier line for each moved task (all days before the target) and adds
-// one line on the target carrying the latest earlier line's own title and
-// planned minutes. Sessions are not touched.
+// and refuses tasks that are not candidates (re-checked inside the move's own
+// transaction). Unlike BringForward it removes every line before the target
+// for each moved task and adds one line on the target carrying the latest
+// earlier line's own title and planned minutes. A line on a later day stays
+// where it is; the moved line starts unticked however the earlier one was.
+// Sessions are not touched.
 func (d *DB) MoveForward(ctx context.Context, day string, taskIDs []int64) (*Day, error) {
 	cands, err := d.BringForwardCandidates(ctx, day)
 	if err != nil {
@@ -142,6 +144,26 @@ func (d *DB) MoveForward(ctx context.Context, day string, taskIDs []int64) (*Day
 	for _, id := range toMove {
 		if _, onDay := plannedItemOn(ctx, tx, day, id); onDay {
 			continue
+		}
+		// Re-checked inside the move's own transaction, so a task finished,
+		// deleted or unplanned after the first check is refused, not moved.
+		var behaviour sql.NullString
+		err = tx.QueryRowContext(ctx, `SELECT c.behaviour FROM task t
+			JOIN status st ON st.id = t.status_id
+			JOIN status_category c ON c.id = st.category_id
+			WHERE t.id = ? AND t.deleted_at IS NULL`, id).Scan(&behaviour)
+		if err != nil || !behaviour.Valid || behaviour.String == "done" || behaviour.String == "cancelled" {
+			if err != nil && err != sql.ErrNoRows {
+				return nil, err
+			}
+			return nil, invalid("task %d cannot be moved forward: it was not planned on an earlier day, or it is finished", id)
+		}
+		var earlier int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM day_item WHERE task_id = ? AND day < ? AND deleted_at IS NULL`, id, day).Scan(&earlier); err != nil {
+			return nil, err
+		}
+		if earlier == 0 {
+			return nil, invalid("task %d cannot be moved forward: it was not planned on an earlier day, or it is finished", id)
 		}
 		pos, err := nextPosition(ctx, tx, day)
 		if err != nil {

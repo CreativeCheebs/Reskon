@@ -11,9 +11,8 @@ import type { BringCandidate } from "./types";
 
 /**
  * Bring forward: on request only, the unfinished tasks from earlier days.
- * One action moves them all (the earlier days lose those lines) or copies
- * them all (the earlier days keep their lines). Sessions stay wherever they
- * are either way. Nothing here ever happens by itself.
+ * One action moves them all (the earlier days lose those lines); sessions
+ * stay wherever they are. Nothing here ever happens by itself.
  */
 export function BringForward({ day, run }: { day: string; run: Run }) {
   const { online, boot } = useApp();

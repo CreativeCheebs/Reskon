@@ -2,6 +2,12 @@
 
 What changed in each version of Reskon, newest first: one line per change, in plain words. Versions before 0.6.6 are in the git history (commits called "Version x.y.z: ...").
 
+## 0.16.1 (2 Dec 2026)
+
+- Bring-forward move re-checks each task inside its own step, with more tests around refusals and skips.
+- The About page lists the open choices from the audit: phone delete confirmation, move shape, Move-only.
+- Small fixes from the audit: live wallpaper colours redraw properly, bar details work with screen readers, the epic search box is labelled, and the tag filter clears itself when its tag is deleted.
+
 ## 0.16.0 (2 Dec 2026)
 
 - Modern on the phone has the web's colour themes, including wallpaper-following Expressive, with a live preview in Settings.
