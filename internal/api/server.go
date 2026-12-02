@@ -50,6 +50,10 @@ type Server struct {
 	AppsEnabled bool
 	// AppClient calls connected apps; nil uses the default.
 	AppClient *apps.Client
+	// NoHistory turns off the change history (history.go). The phone's
+	// built-in core sets it: its own requests are the phone's screens, and
+	// the server records what a phone sends when it syncs.
+	NoHistory bool
 	noteOnce  sync.Once
 	noteLim   *noteLimiter
 	handLocks sync.Map // "<user>/<app>" -> *sync.Mutex (apps_handkey.go)
@@ -102,7 +106,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ctx := db.WithDB(context.WithValue(r.Context(), userKey{}, u), d)
-		r = r.WithContext(ctx)
+		r = r.WithContext(withChangeSource(ctx, "web"))
 	}
 	if r.URL.Path == "/api/live" {
 		// The live connection takes over the socket: no compression wrapper.
@@ -118,6 +122,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r = withUnchanged(r)
 	s.mux.ServeHTTP(rec, r)
 	s.announce(r, rec.code)
+	s.recordChange(r, rec.code)
 }
 
 // dbOf is the signed-in user's database for this request.
@@ -149,6 +154,7 @@ func (s *Server) routes() {
 	s.syncRoutes()
 	s.inboxRoutes()
 	s.appRoutes()
+	s.historyRoutes()
 	m.HandleFunc("GET /api/live", s.liveSocket)
 }
 

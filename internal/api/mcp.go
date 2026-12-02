@@ -82,7 +82,7 @@ func (s *Server) authenticateMCP(w http.ResponseWriter, r *http.Request) (*http.
 		writeError(w, http.StatusUnauthorized, "unauthenticated", "an MCP bearer token is required")
 		return r, false
 	}
-	u, err := s.Auth.MCPTokenUser(r.Context(), parts[1])
+	u, tokenName, err := s.Auth.MCPTokenOwner(r.Context(), parts[1])
 	if err != nil {
 		if !errors.Is(err, auth.ErrNoMCPToken) {
 			respond(w, nil, err)
@@ -98,7 +98,7 @@ func (s *Server) authenticateMCP(w http.ResponseWriter, r *http.Request) (*http.
 		return r, false
 	}
 	ctx := db.WithDB(context.WithValue(r.Context(), userKey{}, u), d)
-	return r.WithContext(ctx), true
+	return r.WithContext(withChangeSource(ctx, "mcp:"+tokenName)), true
 }
 
 func (s *Server) listMCPTokens(w http.ResponseWriter, r *http.Request) {
@@ -208,6 +208,10 @@ func (s *Server) callMCPTool(ctx context.Context, def mcpTool, args map[string]a
 			return nil, nil, fmt.Errorf("data must be base64 encoded image bytes")
 		}
 	}
+	// Each call gets its own history note: the token's name, and the tool.
+	if n := changeNoteOf(ctx); n != nil {
+		ctx = context.WithValue(ctx, changeKey{}, &changeNote{source: n.source, summary: def.name + ": " + pathSummary(path)})
+	}
 	r, err := http.NewRequestWithContext(ctx, def.method, path+"?"+q.Encode(), bytes.NewReader(body))
 	if err != nil {
 		return nil, nil, err
@@ -217,6 +221,7 @@ func (s *Server) callMCPTool(ctx context.Context, def mcpTool, args map[string]a
 	w := httptest.NewRecorder()
 	s.mux.ServeHTTP(w, r)
 	s.announce(r, w.Code)
+	s.recordChange(r, w.Code)
 	if def.name == "get_image" && w.Code == http.StatusOK {
 		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.ImageContent{Data: w.Body.Bytes(), MIMEType: w.Header().Get("Content-Type")}}}, nil, nil
 	}

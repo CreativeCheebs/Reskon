@@ -22,6 +22,7 @@ import { TagsSettings } from "./TagsSettings";
 import { AboutSettings } from "./AboutSettings";
 import { AppsSettings } from "./AppsSettings";
 import { McpSettings } from "./McpSettings";
+import { ChangeHistorySettings } from "./ChangeHistorySettings";
 import { searchSettings } from "./settingsIndex";
 import { palette } from "../theme/palette";
 
@@ -194,6 +195,7 @@ export const groupsFor = (T: Terms): { label: string; sections: Section[] }[] =>
       },
       { key: "account", label: "Account", render: () => <AccountSettings /> },
       { key: "phone-sign-in", label: "Phone sign-in", render: () => <PhoneSignInSettings /> },
+      { key: "change-history", label: "Change history", render: () => <ChangeHistorySettings /> },
       { key: "about", label: "About", render: () => <AboutSettings /> },
     ],
   },

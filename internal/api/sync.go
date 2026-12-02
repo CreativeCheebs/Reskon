@@ -52,6 +52,7 @@ func (s *Server) sync(w http.ResponseWriter, r *http.Request) {
 		respond(w, nil, &db.InvalidError{Msg: "device is required"})
 		return
 	}
+	setChange(r, "phone sync "+req.Device, syncSummary(req.Changes))
 	if len(req.Changes) == 0 {
 		markUnchanged(r) // only fetched: the open tabs have nothing to reload
 	}

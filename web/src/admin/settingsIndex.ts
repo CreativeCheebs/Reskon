@@ -50,6 +50,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { section: "appearance", title: "Compact: motion, corners and text", description: "In Compact: how much the interface moves (Still, Subtle or Lively), box corners (the style's own, or Square, Soft, Round, Classic) and text (the style's own, monospace or sans-serif)." },
   { section: "account", title: "Account", description: "Change your password." },
   { section: "phone-sign-in", title: "Phone sign-in", description: "Show a short-lived QR code and scan it with the Android camera to sign in without typing your password." },
+  { section: "change-history", title: "Change history", description: "Who changed what and when: the web, an MCP assistant by its token name, or a phone sync by its device, including refused requests." },
   { section: "about", title: "About", description: "The version of Reskon you are running and when it was built." },
   // Admin
   { section: "users", title: "People", description: "Add people who can sign in to this server, reset passwords and remove accounts; each has separate data." },

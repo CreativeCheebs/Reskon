@@ -99,32 +99,40 @@ func (s *Store) RevokeMCPToken(ctx context.Context, userID, tokenID int64) error
 // MCPTokenUser checks a bearer key on every request, so revocation and
 // disabling an account take effect without waiting for a session to end.
 func (s *Store) MCPTokenUser(ctx context.Context, secret string) (*User, error) {
+	u, _, err := s.MCPTokenOwner(ctx, secret)
+	return u, err
+}
+
+// MCPTokenOwner is MCPTokenUser that also gives the token's name, which the
+// change history shows as the source ("mcp:<name>").
+func (s *Store) MCPTokenOwner(ctx context.Context, secret string) (*User, string, error) {
 	if !strings.HasPrefix(secret, mcpTokenPrefix) || len(secret) != len(mcpTokenPrefix)+43 {
-		return nil, ErrNoMCPToken
+		return nil, "", ErrNoMCPToken
 	}
 	raw, err := base64.RawURLEncoding.Strict().DecodeString(strings.TrimPrefix(secret, mcpTokenPrefix))
 	if err != nil || len(raw) != 32 {
-		return nil, ErrNoMCPToken
+		return nil, "", ErrNoMCPToken
 	}
 	hash := tokenHash(secret)
 	var userID int64
-	err = s.sql.QueryRowContext(ctx, `SELECT t.user_id FROM mcp_token t JOIN user u ON u.id = t.user_id
-		WHERE t.token_hash = ? AND u.disabled_at IS NULL`, hash).Scan(&userID)
+	var name string
+	err = s.sql.QueryRowContext(ctx, `SELECT t.user_id, t.name FROM mcp_token t JOIN user u ON u.id = t.user_id
+		WHERE t.token_hash = ? AND u.disabled_at IS NULL`, hash).Scan(&userID, &name)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, ErrNoMCPToken
+		return nil, "", ErrNoMCPToken
 	}
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	u, err := s.GetUser(ctx, userID)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if u.DisabledAt != nil {
-		return nil, ErrNoMCPToken
+		return nil, "", ErrNoMCPToken
 	}
 	// This timestamp is informational; a write failure must not turn a
 	// valid key into an authentication failure.
 	_, _ = s.sql.ExecContext(ctx, `UPDATE mcp_token SET last_used_at = ? WHERE token_hash = ?`, db.Now(), hash)
-	return u, nil
+	return u, name, nil
 }

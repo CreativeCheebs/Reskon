@@ -63,7 +63,9 @@ func Start(dir, tz, username, password, saved string) error {
 		return err
 	}
 	parser := &capture.Parser{Config: captureConfig, Provider: capture.OpenAI{Client: &http.Client{}}}
-	handler = api.New(store, parser, fstest.MapFS{})
+	srv := api.New(store, parser, fstest.MapFS{})
+	srv.NoHistory = true // the server keeps the change history; see api/history.go
+	handler = srv
 	user = credentials{username, password}
 	dataDir = dir
 	log.Printf("jbcore: open %v", time.Since(t0))
