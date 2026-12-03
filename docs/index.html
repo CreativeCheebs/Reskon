@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reskon — your tasks and your time, finally in one place</title>
+  <meta name="description" content="Reskon is a self-hosted task board and time log for your whole life: work, health, home, hobbies, rest. One app, your server, an offline Android app.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Reskon home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>Reskon</span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav class="nav-links" id="nav-links" aria-label="Site">
+        <a href="#features">Features</a>
+        <a href="day.html">Your day</a>
+        <a href="#phone">Phone</a>
+        <a href="#server">Your server</a>
+        <a href="features.html">All features</a>
+        <a class="btn btn-small" href="#get">Get Reskon</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO with live demo -->
+    <section class="hero hero-center">
+      <div class="wrap narrow">
+        <div class="chip-row" aria-label="Highlights">
+          <span>Self-hosted</span><span>Offline phone</span><span>No targets, no streaks</span>
+        </div>
+        <h1>Your tasks and your time, finally in one place.</h1>
+        <p class="lede">Reskon is a task board and a time log for your whole life — work, health,
+          home, hobbies, even rest. Try the miniature board below: move a card, watch the log.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#get">Get Reskon</a>
+          <a class="btn btn-ghost" href="#features">See the features</a>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="browser-frame demo-board" id="demo-board">
+          <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span><em>reskon · demo board</em></div>
+          <div class="demo-cols">
+            <section class="demo-col" data-col="todo" aria-label="To do">
+              <h4>To do <b data-count>0</b></h4>
+              <div class="demo-cards">
+                <div class="demo-card" draggable="true" tabindex="0" data-title="Write quarterly paperwork">
+                  <span class="demo-title">Write quarterly paperwork</span>
+                  <span class="demo-chip">Level 3</span>
+                  <div class="demo-move"><button type="button" data-move="-1" aria-label="Move Write quarterly paperwork back">←</button><button type="button" data-move="1" aria-label="Move Write quarterly paperwork forward">→</button></div>
+                </div>
+                <div class="demo-card" draggable="true" tabindex="0" data-title="Call about passport renewal">
+                  <span class="demo-title">Call about passport renewal</span>
+                  <span class="demo-chip">Due Tue</span>
+                  <div class="demo-move"><button type="button" data-move="-1" aria-label="Move Call about passport renewal back">←</button><button type="button" data-move="1" aria-label="Move Call about passport renewal forward">→</button></div>
+                </div>
+              </div>
+            </section>
+            <section class="demo-col" data-col="doing" aria-label="In progress">
+              <h4>In progress <b data-count>0</b></h4>
+              <div class="demo-cards">
+                <div class="demo-card" draggable="true" tabindex="0" data-title="Refactor release notes">
+                  <span class="demo-title">Refactor release notes</span>
+                  <span class="demo-chip">3h / 12h</span>
+                  <div class="demo-move"><button type="button" data-move="-1" aria-label="Move Refactor release notes back">←</button><button type="button" data-move="1" aria-label="Move Refactor release notes forward">→</button></div>
+                </div>
+              </div>
+            </section>
+            <section class="demo-col" data-col="done" aria-label="Done">
+              <h4>Done <b data-count>0</b></h4>
+              <div class="demo-cards">
+                <div class="demo-card" draggable="true" tabindex="0" data-title="Clean the shed door">
+                  <span class="demo-title">Clean the shed door</span>
+                  <span class="demo-chip">Done, 1h under</span>
+                  <div class="demo-move"><button type="button" data-move="-1" aria-label="Move Clean the shed door back">←</button><button type="button" data-move="1" aria-label="Move Clean the shed door forward">→</button></div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="demo-log" id="demo-log" role="status">Move a card with ← →, drag it, or tap a card and use the arrows.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST STRIP -->
+    <section class="strip" aria-label="At a glance">
+      <div class="wrap strip-row">
+        <span>Plain SQLite files — easy to back up</span>
+        <span>Runs in Docker or as one file</span>
+        <span>Phone works with no internet</span>
+        <span>No targets, no streaks, no grades</span>
+      </div>
+    </section>
+
+    <!-- PAINS -->
+    <section class="section">
+      <div class="wrap">
+        <h2>Sound familiar?</h2>
+        <p class="section-lede">Most to-do apps store your tasks and stop there. The hard parts —
+          starting, logging, understanding your week — are left to you.</p>
+        <div class="cards-4">
+          <article class="card">
+            <h3>Lists that only sit there</h3>
+            <p>Your tasks wait patiently while you wonder what to start with. Nothing helps you pick.</p>
+          </article>
+          <article class="card">
+            <h3>Time you can't account for</h3>
+            <p>“Where did Thursday go?” No app can answer, because none of them logged it with you.</p>
+          </article>
+          <article class="card">
+            <h3>Rest that feels guilty</h3>
+            <p>Other apps only count “productive” work. Sleep, walks and games count for nothing — so they feel like nothing.</p>
+          </article>
+          <article class="card">
+            <h3>Your data on someone else's cloud</h3>
+            <p>Your whole life, on a company's server, under their rules and their subscription.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE DEMO: capture -->
+    <section class="section tint" id="try-capture">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Try it</p>
+          <h2>Type a line. Watch it understand.</h2>
+          <p>This is a small taste of quick capture. Describe something you did — with hours
+            if it took any — and see how Reskon files it. The real app reads your own
+            areas, energy types and tasks.</p>
+          <div class="demo-capture">
+            <label for="demo-input">One line in:</label>
+            <div class="demo-row">
+              <input id="demo-input" type="text" value="Worked on the shed, 2 hours" maxlength="140" autocomplete="off">
+              <button id="demo-parse" type="button" class="btn btn-primary btn-small">Parse</button>
+            </div>
+            <div class="demo-out" id="demo-out" role="status" aria-live="polite"></div>
+            <p class="fine">Demo parser in your browser — nothing leaves this page.</p>
+          </div>
+        </div>
+        <figure class="shot">
+          <img src="assets/zoom-capturebox.webp" alt="Quick capture box reading a typed line" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- SHOWCASE -->
+    <section class="section" id="features">
+      <div class="wrap narrow">
+        <p class="eyebrow">The tour</p>
+        <h2>Everything you need, nothing you didn't ask for</h2>
+        <p class="section-lede">Six big pieces that work together, one by one. Each is simple on its own —
+          the magic is that they share one home.</p>
+      </div>
+    </section>
+
+    <section class="section showcase" id="deep-board">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Tasks</p>
+          <h2>A board that speaks your language</h2>
+          <p>Every task lives in an <strong>area</strong> of your life and moves through
+            <strong>statuses</strong> you define. Every move lands in a history log that is never edited.</p>
+          <ul class="ticks">
+            <li><strong>Epics, subtasks &amp; blockers</strong> for big and waiting work.</li>
+            <li><strong>Snooze anything</strong> until next week, or until its blocker clears.</li>
+            <li><strong>Continue &amp; next round</strong> link sequels and repeat chores.</li>
+          </ul>
+          <p><a href="board.html">Take the board tour →</a></p>
+        </div>
+        <figure class="shot">
+          <img src="assets/zoom-columns.webp" alt="Task board columns with cards you can drag" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tint showcase" id="deep-log">
+      <div class="wrap split flip">
+        <div>
+          <p class="eyebrow">Time log</p>
+          <h2>Log your hours. Everything counts.</h2>
+          <p>A <strong>session</strong> is a piece of logged time with an <strong>energy type</strong> —
+            Engineering, Physical, Admin, Rest, or your own. Sleep earns points just like coding does.</p>
+          <ul class="ticks">
+            <li><strong>Split sessions</strong> across types; an hour is never counted twice.</li>
+            <li><strong>Honest points</strong>, saved at log time; rate changes offer a recalculation.</li>
+          </ul>
+          <div class="live-bars" aria-hidden="true">
+            <span style="--w:45%"></span><span style="--w:70%"></span><span style="--w:55%"></span><span style="--w:90%"></span><span style="--w:60%"></span>
+          </div>
+          <p><a href="time.html">Take the time tour →</a></p>
+        </div>
+        <figure class="shot">
+          <img src="assets/zoom-sessionstop.webp" alt="Logged sessions with hours and energy types" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section showcase" id="deep-day">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Your day</p>
+          <h2>Mornings you plan, evenings you understand</h2>
+          <p>List today's tasks and events with the minutes each gets. See at a glance whether
+            the day still fits — and in the evening, what actually happened.</p>
+          <ul class="ticks">
+            <li><strong>Timers that survive</strong> the app closing; stopping gives a reviewable draft.</li>
+            <li><strong>Bring forward</strong> only when you ask; nothing carried over silently.</li>
+          </ul>
+          <p><a href="day.html">Take the day tour →</a></p>
+        </div>
+        <figure class="shot">
+          <img src="assets/zoom-dayplan.webp" alt="Today's plan lines with logged and planned hours" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tint showcase" id="deep-dash">
+      <div class="wrap split flip">
+        <div>
+          <p class="eyebrow">Dashboards</p>
+          <h2>See your weeks, honestly</h2>
+          <p>Charts you arrange yourself — hours, points, tasks closed, time in status.
+            Every number is worked out by the app; types are only ever added up.</p>
+          <ul class="ticks">
+            <li><strong>Boards on dashboards</strong> pin open tasks beside the charts.</li>
+            <li><strong>Home, Today, This month, The year</strong> come ready-made.</li>
+          </ul>
+          <p><a href="dashboards.html">Take the dashboards tour →</a></p>
+        </div>
+        <figure class="shot">
+          <img src="assets/zoom-widgetboard.webp" alt="Open tasks shown as a small board on the dashboard" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section showcase" id="deep-capture">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Capture</p>
+          <h2>One line in, done in seconds</h2>
+          <p>Press <kbd>Ctrl/&#8984;+K</kbd> anywhere. An AI helper reads the line — but it can only
+            pick from your real areas, types and tasks, and <strong>nothing saves until you confirm</strong>.</p>
+          <ul class="ticks">
+            <li><strong>Works without AI too</strong> — capture never breaks.</li>
+            <li><strong>Duplicate search</strong> stops the same task being logged twice.</li>
+          </ul>
+          <p><a href="capture.html">Take the capture tour →</a></p>
+        </div>
+        <figure class="shot">
+          <img src="assets/capture-full.webp" alt="Quick capture open over the task board" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tint showcase" id="deep-states">
+      <div class="wrap split flip">
+        <div>
+          <p class="eyebrow">Context</p>
+          <h2>Life happens. Note it down.</h2>
+          <p><strong>Buffs</strong> make days easier, <strong>debuffs</strong> harder,
+            <strong>modifiers</strong> just are. They sit beside your numbers and explain them — never change them.</p>
+          <p><a href="states.html">Take the states tour →</a></p>
+        </div>
+        <figure class="shot">
+          <img src="assets/zoom-statestable.webp" alt="Buffs and debuffs listed with severity and days running" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- PHONE -->
+    <section class="section" id="phone">
+      <div class="wrap narrow">
+        <p class="eyebrow">Android app</p>
+        <h2>Your pocket Reskon works offline</h2>
+        <p class="section-lede">The phone app runs the same core as the server, with its own database on the phone.
+          Log time, capture, plan your day — with no internet at all. Connect it to your server
+          later and the two sides merge, field by field, latest change wins.</p>
+        <ul class="ticks">
+          <li><strong>QR sign-in.</strong> Show a code on your desktop, scan it with the phone — connected in seconds.</li>
+          <li><strong>Made for thumbs.</strong> Swipe a task row for log, snooze and move.</li>
+          <li><strong>Your phone stays yours.</strong> Excluded from cloud backups; move with a file or your server.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SERVER -->
+    <section class="section tint" id="server">
+      <div class="wrap narrow">
+        <p class="eyebrow">Yours, truly</p>
+        <h2>Your data, on your server</h2>
+        <p class="section-lede">One file on your computer, a home server, or in Docker. Several people can sign in —
+          and each person's data lives in a separate database file, so nobody ever sees anyone else's.</p>
+        <ul class="ticks">
+          <li><strong>Plain SQLite files</strong> you can copy and back up. Migrations only ever add.</li>
+          <li><strong>Live everywhere</strong> — an open tab updates within a second of any change.</li>
+          <li><strong>Bring your history</strong> from Jira in one command; copy sessions out as Markdown any time.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- MORE -->
+    <section class="section" id="more">
+      <div class="wrap narrow">
+        <h2>And everything else</h2>
+        <p class="section-lede">Epics, subtasks, snoozes, tags, rounds, custom fields, duplicate search,
+          connected apps, an AI-assistant API — the full list lives on its own page,
+          one short line per feature.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="features.html">See the full feature list</a>
+        </div>
+        <figure class="shot">
+          <img src="assets/task-panel.webp" alt="An open task with its details, sessions and history" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="section tint" id="roadmap">
+      <div class="wrap narrow">
+        <p class="eyebrow">What's next</p>
+        <h2>Being built in the open</h2>
+        <p class="section-lede">Plans are written down and decided with the app's owner — not a secret vault.
+          Already decided and coming: a calm <strong>Today screen</strong>, finish-time estimates,
+          gentle once-only reminders, a read-only calendar link, and a low-energy day mode.</p>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <h2>Up and running in minutes</h2>
+        <div class="steps">
+          <article class="step"><span class="step-n" aria-hidden="true">1</span><h3>Download &amp; run</h3><p>One file (or one Docker command). Open it in your browser.</p></article>
+          <article class="step"><span class="step-n" aria-hidden="true">2</span><h3>Create your space</h3><p>Make your account, add an area or two — Main job, Personal, Health.</p></article>
+          <article class="step"><span class="step-n" aria-hidden="true">3</span><h3>Board &amp; log</h3><p>Drop tasks on the board, log your first session. Your week starts making sense.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section tint" id="faq">
+      <div class="wrap narrow">
+        <h2>Questions, answered plainly</h2>
+        <details open>
+          <summary>Is my data really mine?</summary>
+          <p>Yes. Reskon runs on hardware you control, and your data sits in plain database files there. There is no company cloud copy.</p>
+        </details>
+        <details>
+          <summary>Does it judge me when I rest?</summary>
+          <p>No. Rest earns points like everything else. There are no targets, streaks or grades — only counts, and a warning when you pass a limit you set yourself.</p>
+        </details>
+        <details>
+          <summary>What if I get overwhelmed easily?</summary>
+          <p>Snooze things off your board until they matter, hide blocked tasks, see pace instead of pressure — and keep one fixed Day screen so mornings need one glance.</p>
+        </details>
+        <details>
+          <summary>Does the phone need internet?</summary>
+          <p>No. The Android app works fully offline and syncs with your server whenever you next connect.</p>
+        </details>
+        <details>
+          <summary>Can I leave my current app?</summary>
+          <p>Jira history imports in one command, with keys, statuses and worklogs kept. Sessions copy out as Markdown any time — leaving is as easy as arriving.</p>
+        </details>
+        <details>
+          <summary>How much does it cost?</summary>
+          <p>Reskon is self-hosted software you run yourself — no subscription, no per-seat fee. You just need a machine to run it on.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="section cta-final" id="get">
+      <div class="wrap narrow">
+        <h2>Start your first honest week.</h2>
+        <p>Download Reskon, run it, and log one day. You'll be surprised what it tells you.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/CreativeCheebs/Reskon" rel="noopener">Get Reskon on GitHub</a>
+          <a class="btn btn-ghost" href="#top">Back to top</a>
+        </div>
+        <p class="fine">Free, self-hosted. Your data never leaves your machine.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="brand"><span class="brand-mark" aria-hidden="true">R</span> Reskon</p>
+        <p class="fine">A task board and a time log for one person's life.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="features.html">All features</a>
+        <a href="#phone">Phone</a>
+        <a href="#server">Your server</a>
+      </nav>
+      <p class="fine">Version 0.13.1</p>
+    </div>
+  </footer>
+</body>
+</html>
