@@ -1,235 +1,130 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>All features — Reskon</title>
-  <meta name="description" content="Every Reskon feature in short lines: tasks, time log, capture, day planner, dashboards, states, phone, sync and self-hosting.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features — Reskon</title>
+  <meta name="description" content="Explore Reskon's task board, quick capture, day planner, time log, dashboards and personal states.">
+  <link rel="icon" href="assets/reskon-mark.png">
   <link rel="stylesheet" href="styles.css">
-  <script src="main.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-
-  <header class="nav" id="top">
-    <div class="wrap nav-inner">
-      <a class="brand" href="index.html" aria-label="Reskon home">
-        <span class="brand-mark" aria-hidden="true">R</span>
-        <span>Reskon</span>
-      </a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <nav class="nav-links" id="nav-links" aria-label="Site">
-        <a href="index.html#features">Main features</a>
-        <a href="#tasks">Tasks</a>
-        <a href="#time">Time</a>
-        <a href="#day">Day</a>
-        <a href="#phone">Phone</a>
-        <a class="btn btn-small" href="index.html#get">Get Reskon</a>
-      </nav>
-    </div>
+  <header class="mast" id="top">
+    <a class="brand" href="index.html"><img src="assets/reskon-mark.png" alt="">Reskon</a>
+    <nav aria-label="Main">
+      <a href="features.html" aria-current="page">Features</a>
+      <a href="index.html#get">Get Reskon <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
-
-  <main id="main">
-    <section class="section feat-hero">
-      <div class="wrap narrow">
-        <p class="eyebrow">The full list</p>
-        <h1>Every feature, in short.</h1>
-        <p class="lede">One short line each. Nothing hiding. The highlights with pictures are on the
-          <a href="index.html">main page</a>.</p>
-        <div class="stats" aria-label="By the numbers">
-          <span><strong>78</strong> features</span>
-          <span><strong>6</strong> guided tours</span>
-          <span><strong>1</strong> file to run</span>
-        </div>
-        <nav class="jump" aria-label="Feature groups">
-          <a href="#tasks">Tasks &amp; board</a>
-          <a href="#time">Time log</a>
-          <a href="#capture">Capture &amp; search</a>
-          <a href="#day">Day planner</a>
-          <a href="#states">States</a>
-          <a href="#dash">Dashboards</a>
-          <a href="#settings">Settings</a>
-          <a href="#apps">Apps &amp; automation</a>
-          <a href="#phone">Phone &amp; sync</a>
-          <a href="#server">Server &amp; data</a>
-        </nav>
-      </div>
-    </section>
-
-    <div class="wrap feat-page">
-    <section class="feat-group" id="tasks">
-      <h2><a href="board.html">Tasks &amp; board</a></h2>
-      <p class="group-sub">Your work, organized your way.</p>
-      <ul>
-        <li><strong>Areas</strong> — every task belongs to one part of life; the area gives the task key its prefix (PER-12).</li>
-        <li><strong>Statuses you define</strong> — Backlog, To do, In progress, Done, yours; the app only cares what kind each is.</li>
-        <li><strong>Keys shown once</strong> — the key lives only in the task panel, for linking and search.</li>
-        <li><strong>Every move is logged</strong> — a history that is never edited; ages and dates are worked out from it.</li>
-        <li><strong>Board, list, timeline</strong> — the same view as columns, a table, or bars on a timeline.</li>
-        <li><strong>Filters run on the server</strong> — "is / is not", open-only, hide done after N days, tags, custom fields.</li>
-        <li><strong>Swimlanes, 8 sort orders, column limits</strong> — group by epic or priority; soft warns, hard asks first.</li>
-        <li><strong>New tasks in one keystroke</strong> — type, Enter, done; lanes fill in their own values.</li>
-        <li><strong>Estimates &amp; progress</strong> — logged vs estimated, red only when over, green when done inside.</li>
-        <li><strong>Due-date pace</strong> — "about 2h a day to finish by Tuesday", a plan not a scolding.</li>
-        <li><strong>Priorities &amp; levels 1–5</strong> — weights and effort; a good nap can be level 5.</li>
-        <li><strong>Epics &amp; subtasks</strong> — big projects with totals; checklists inside parents.</li>
-        <li><strong>Blocked-by links</strong> — waiting tasks hide until free; loops refused.</li>
-        <li><strong>Snooze</strong> — hide until a day, or until blockers clear; see what's already coming back that day.</li>
-        <li><strong>Continue &amp; next round</strong> — follow-up tasks stay linked; chores repeat as #2, #3 with history kept.</li>
-        <li><strong>Tags</strong> — free words on tasks and sessions, made by using them, renamed everywhere at once.</li>
-        <li><strong>Complete-details checklist</strong> — optional nudge for half-filled tasks.</li>
-        <li><strong>Safe deletes</strong> — reassignment for used lists, typed confirmation for bulk deletes.</li>
-        <li><strong>Custom fields</strong> — text, number, date, yes/no or choice, on tasks and sessions, filterable.</li>
-        <li><strong>Two people, one task</strong> — conflicts show the current version; your edit applies on top.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="time">
-      <h2><a href="time.html">Time log</a></h2>
-      <p class="group-sub">Every hour, counted fairly.</p>
-      <ul>
-        <li><strong>Sessions</strong> — "2 hours on the tax receipts, yesterday"; task time or life events like meals.</li>
-        <li><strong>Energy types</strong> — Engineering, Physical, Admin, Rest, or your own; everything earns points.</li>
-        <li><strong>Split sessions</strong> — 70/30 across types; an hour is never counted twice, a day never passes 24h.</li>
-        <li><strong>Subtypes with weights</strong> — coding, cardio, paperwork; ranked, never typed as percentages.</li>
-        <li><strong>Points</strong> — hours × share × rate × level, saved at log time; rate changes offer recalculation, your call.</li>
-        <li><strong>Plain durations</strong> — 1h 30m, 90m, 1.5 or 1:30; Enter saves.</li>
-        <li><strong>Sessions screen</strong> — filter by anything, edit many at once, copy any day as Markdown for your journal.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="capture">
-      <h2><a href="capture.html">Capture &amp; search</a></h2>
-      <p class="group-sub">Thoughts in, system updated.</p>
-      <ul>
-        <li><strong>Quick capture (Ctrl/⌘+K)</strong> — one line becomes the right task or log entry; nothing saves until you confirm.</li>
-        <li><strong>AI that can't invent</strong> — it picks only from your real areas, types and open tasks.</li>
-        <li><strong>Works without AI</strong> — slow or down means a plain form with your words; capture never breaks.</li>
-        <li><strong>Suggestions as you type</strong> — past lines and matching tasks from two letters on.</li>
-        <li><strong>Snooze on creation</strong> — new tasks can start hidden until the day they matter.</li>
-        <li><strong>Inbox (Ctrl/⌘+I)</strong> — drop a bare line, process or discard it later.</li>
-        <li><strong>Duplicate search</strong> — lookalikes by words, typos, description or meaning (offline model, admin downloads once).</li>
-        <li><strong>Global search (/)</strong> — duplicates plus exact keys like JB-42.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="day">
-      <h2><a href="day.html">Day planner</a></h2>
-      <p class="group-sub">Mornings planned, evenings understood.</p>
-      <ul>
-        <li><strong>Morning plan</strong> — today's tasks and events with minutes each; see at a glance if the day still fits.</li>
-        <li><strong>Evening readout</strong> — planned vs logged per energy type; warns only over limits you set.</li>
-        <li><strong>Timers that survive</strong> — keep counting with the app closed; stopping gives a reviewable draft.</li>
-        <li><strong>Bring forward</strong> — unfinished lines move only when you ask; nothing carried over silently.</li>
-        <li><strong>Fair feedback</strong> — "too high?" eases the plan down, then back up; holding lower is normal.</li>
-        <li><strong>Available time</strong> — per-weekday hours, per-day overrides; the day says what's still free or over.</li>
-        <li><strong>Day ends at</strong> — one clock time as a stop point, never a goal or a bedtime.</li>
-        <li><strong>Plain mornings too</strong> — focus areas plus optional ceilings, carried forward day to day.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="states">
-      <h2><a href="states.html">States (buffs &amp; debuffs)</a></h2>
-      <p class="group-sub">Life, noted down.</p>
-      <ul>
-        <li><strong>Buffs, debuffs, modifiers</strong> — what makes days easier, harder, or just different, in your own words.</li>
-        <li><strong>Severity with decay</strong> — holds, fades evenly, drops fast or lingers; shown beside the number it came from.</li>
-        <li><strong>Ended, never vanished</strong> — a cold past its days shows "ended, not cleared" until you clear it.</li>
-        <li><strong>Chips everywhere</strong> — in force across every screen (and as a dashboard widget); they explain, never change numbers.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="dash">
-      <h2><a href="dashboards.html">Dashboards</a></h2>
-      <p class="group-sub">Your weeks, honestly.</p>
-      <ul>
-        <li><strong>Your own pages of charts</strong> — 12-column grid, drag and resize in edit mode.</li>
-        <li><strong>Bars, lines, pies, tables, journals</strong> — plus board, journal and buffs widgets that aren't charts at all.</li>
-        <li><strong>Every number from the server</strong> — totals and averages included; types only ever added, never divided.</li>
-        <li><strong>Chart settings</strong> — custom date ranges, series colours, value labels, average lines.</li>
-        <li><strong>20+ measures</strong> — hours, points, sessions, tasks closed, open tasks, time in status, cycle time, state days, days over plan.</li>
-        <li><strong>Home, Today, This month, The year</strong> — ready-made and editable; view any day or span on top.</li>
-        <li><strong>Connected-app charts</strong> — habits and food logs drawn beside your own numbers.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="settings">
-      <h2>Settings &amp; you</h2>
-      <p class="group-sub">Yours on every device.</p>
-      <ul>
-        <li><strong>Settings search</strong> — every setting has a name and a one-line description; one box finds them all.</li>
-        <li><strong>Yours on every device</strong> — settings live in your account, not the browser.</li>
-        <li><strong>Two looks, your choice</strong> — Modern and Studio, each roomy or compact; themes, density, text size, corners, motion.</li>
-        <li><strong>Your own words</strong> — rename tasks and epics to whatever you call them.</li>
-        <li><strong>Jira import</strong> — one command brings history, keys, statuses and work logs.</li>
-        <li><strong>Tags admin</strong> — usage counts, rename everywhere, delete cleanly.</li>
-        <li><strong>Lookups work like Jira</strong> — deleting a used area or type moves its tasks first, and tells you how many.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="apps">
-      <h2>Apps &amp; automation</h2>
-      <p class="group-sub">Reskon plays well with others.</p>
-      <ul>
-        <li><strong>Connected apps</strong> — side apps (habits today, food logs tomorrow) on dashboards and in the sidebar.</li>
-        <li><strong>Signed in once</strong> — passwords never kept, tokens never reach the browser or phone.</li>
-        <li><strong>Kept copies</strong> — an app that's down shows its last good data, stamped with when it was fetched.</li>
-        <li><strong>Live from ticks</strong> — tick a habit inside a widget and the charts beside it update within a second.</li>
-        <li><strong>MCP server</strong> — your AI assistant can read and manage tasks, sessions, plans and dashboards through a standard protocol.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="phone">
-      <h2>Phone &amp; sync</h2>
-      <p class="group-sub">Your pocket Reskon.</p>
-      <ul>
-        <li><strong>Android app, fully offline</strong> — the same core, its own database; every screen works with no internet.</li>
-        <li><strong>Lists, not columns</strong> — boards become grouped lists; swipe a row for log, snooze and move.</li>
-        <li><strong>QR sign-in</strong> — show a two-minute code on desktop, scan it, connected.</li>
-        <li><strong>Sync that merges</strong> — field by field, latest wins; deletes win; clashing keys renumbered safely.</li>
-        <li><strong>Your phone stays yours</strong> — excluded from cloud backups; move with a file or your server.</li>
-      </ul>
-    </section>
-
-    <section class="feat-group" id="server">
-      <h2>Server &amp; data</h2>
-      <p class="group-sub">One file, your machine.</p>
-      <ul>
-        <li><strong>One file to run</strong> — on your computer, a home server, or in Docker.</li>
-        <li><strong>One database per person</strong> — separate files, so nobody can ever see anyone else's.</li>
-        <li><strong>Plain SQLite in WAL mode</strong> — copy it, back it up; migrations only ever add.</li>
-        <li><strong>Live updates</strong> — an open tab refreshes itself within a second of any change, anywhere.</li>
-        <li><strong>Your time zone, your days</strong> — per-person zones; new-day reloads, offline banner, retry on errors.</li>
-        <li><strong>Sign-in done right</strong> — 30-day sessions, lockouts that can't lock out the wrong person, QR codes.</li>
-        <li><strong>An API for tinkerers</strong> — JSON plus a WebSocket for live notes.</li>
-      </ul>
-    </section>
+  <main id="main" class="wrap">
+    <div class="feature-intro">
+      <p class="eyebrow">Feature guide</p>
+      <h1>Inside Reskon</h1>
+      <p class="lead">Capture a thought, make room for it in your day, and see where your time went.</p>
     </div>
-
-    <section class="section cta-final">
-      <div class="wrap narrow">
-        <h2>Seen enough? Start your first honest week.</h2>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="index.html#get">Get Reskon</a>
-          <a class="btn btn-ghost" href="index.html">Back to main page</a>
-        </div>
+    <section class="catalog-group">
+      <h2>Collect and organize</h2>
+      <div class="catalog-pair">
+        <article id="capture" class="catalog-item">
+          <a href="capture.html" aria-labelledby="capture-title">
+            <img src="assets/zoom-capturebox.webp" loading="lazy" alt="Quick capture field">
+            <h3 id="capture-title">Quick capture <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Turn a line of text into a draft task or time entry. Check the details before saving.</p>
+        </article>
+        <article id="tasks" class="catalog-item">
+          <a href="board.html" aria-labelledby="tasks-title">
+            <img src="assets/zoom-columns.webp" loading="lazy" alt="Task cards arranged in status columns">
+            <h3 id="tasks-title">Task board <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Move tasks through your own statuses and see how long each one has been waiting.</p>
+        </article>
       </div>
+      <details>
+        <summary>Snooze, saved views and subtasks</summary>
+        <ul>
+          <li><strong>Snooze.</strong> Bring a task back on a chosen day or when its blockers are done.</li>
+          <li><strong>Saved views.</strong> Switch between filtered boards for work, home or a single project.</li>
+          <li><strong>Subtasks.</strong> Break a task into steps and tick them off in its checklist.</li>
+        </ul>
+      </details>
+    </section>
+    <section class="catalog-group">
+      <h2>Plan and record</h2>
+      <div class="catalog-pair">
+        <article id="day" class="catalog-item">
+          <a href="day.html" aria-labelledby="day-title">
+            <img src="assets/day-sessions.webp" loading="lazy" alt="Plan lines with planned and logged time">
+            <h3 id="day-title">Day planner <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Set aside time for tasks and events, then see how much of the day is still free.</p>
+        </article>
+        <article id="time" class="catalog-item">
+          <a href="time.html" aria-labelledby="time-title">
+            <img src="assets/zoom-sessionstop.webp" loading="lazy" alt="Sessions with hours and energy types">
+            <h3 id="time-title">Time log <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Record a session against a task, or log a meal, a walk or an afternoon off.</p>
+        </article>
+      </div>
+      <details>
+        <summary>Timers, split sessions and unfinished plans</summary>
+        <ul>
+          <li><strong>Plan timers.</strong> Start a timer on a plan item. Stop it to review the time before saving.</li>
+          <li><strong>Split sessions.</strong> Divide one session between energy types when the activity involved more than one.</li>
+          <li><strong>Bring forward.</strong> Choose unfinished tasks from earlier days to add to today.</li>
+        </ul>
+      </details>
+    </section>
+    <section class="catalog-group">
+      <h2>Look back</h2>
+      <div class="catalog-pair">
+        <article id="dash" class="catalog-item">
+          <a href="dashboards.html" aria-labelledby="dash-title">
+            <img src="assets/dashboard-hours.webp" loading="lazy" alt="Bar chart of logged hours">
+            <h3 id="dash-title">Dashboards <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Put weekly hours, open tasks and session notes together in a view you choose.</p>
+        </article>
+        <article id="states" class="catalog-item">
+          <a href="states.html" aria-labelledby="states-title">
+            <img src="assets/state-list.webp" loading="lazy" alt="A recorded state with its severity and duration">
+            <h3 id="states-title">Buffs and debuffs <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Keep track of what makes a day easier or harder, including how long it lasts.</p>
+        </article>
+      </div>
+      <details>
+        <summary>Session journal and daily summaries</summary>
+        <ul>
+          <li><strong>Session journal.</strong> Read what you wrote during each session, grouped by day.</li>
+          <li><strong>Copy a day.</strong> Copy the day’s sessions, notes and totals as Markdown to use in your own journal.</li>
+        </ul>
+      </details>
+    </section>
+    <section class="catalog-group">
+      <h2>Devices and settings</h2>
+      <details id="phone">
+        <summary>Offline on Android</summary>
+        <p>Use your task list and log sessions offline. Connect to your server to sync changes from either device.</p>
+        <p><a href="index.html#phone">Reskon on Android</a></p>
+      </details>
+      <details id="settings">
+        <summary>Your categories</summary>
+        <p>Name your own areas, energy types and statuses to match the way you describe your day.</p>
+      </details>
+      <details id="apps">
+        <summary>Connected apps</summary>
+        <p>Bring data from connected apps into your web dashboards, alongside your Reskon charts.</p>
+      </details>
+      <details id="server">
+        <summary>Your server and data</summary>
+        <p>Run Reskon on your own computer or home server. Each account gets a separate database.</p>
+        <p><a href="index.html#get">Get Reskon</a></p>
+      </details>
     </section>
   </main>
-
-  <footer class="footer">
-    <div class="wrap footer-grid">
-      <div>
-        <p class="brand"><span class="brand-mark" aria-hidden="true">R</span> Reskon</p>
-        <p class="fine">Every feature, in short.</p>
-      </div>
-      <nav aria-label="Footer">
-        <a href="index.html">Main page</a>
-        <a href="index.html#roadmap">What's next</a>
-        <a href="index.html#faq">FAQ</a>
-      </nav>
-      <p class="fine">Version 0.13.1 · Built for GitHub Pages</p>
-    </div>
-  </footer>
+  <footer><a href="index.html">Reskon</a><a href="features.html">Features</a><a href="https://github.com/CreativeCheebs/Reskon">GitHub ↗</a></footer>
 </body>
 </html>

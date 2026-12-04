@@ -1,73 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tasks &amp; board — Reskon</title>
-  <meta name="description" content="Reskon tasks and board up close: columns, cards, and the open task.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task board — Reskon</title>
+  <meta name="description" content="Move a card as work changes. Open it when you need the details or want to see its history.">
+  <link rel="icon" href="assets/reskon-mark.png">
   <link rel="stylesheet" href="styles.css">
-  <script src="main.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav" id="top">
-    <div class="wrap nav-inner">
-      <a class="brand" href="index.html" aria-label="Reskon home"><span class="brand-mark" aria-hidden="true">R</span><span>Reskon</span></a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <nav class="nav-links" id="nav-links" aria-label="Site">
-        <a href="index.html">Main page</a>
-        <a href="features.html">All features</a>
-        <a class="btn btn-small" href="index.html#get">Get Reskon</a>
-      </nav>
-    </div>
+  <header class="mast" id="top">
+    <a class="brand" href="index.html"><img src="assets/reskon-mark.png" alt="">Reskon</a>
+    <nav aria-label="Main" id="nav-links">
+      <a href="features.html">Features</a>
+      <a href="index.html#get">Get Reskon <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
-  <main id="main">
-    <section class="section feat-hero">
-      <div class="wrap narrow">
-        <p class="eyebrow">Feature tour</p>
-        <h1>Tasks &amp; board, up close.</h1>
-        <p class="lede">Your areas of life as columns, your tasks as cards. Drag, snooze, link, repeat — every move written down.</p>
+  <main id="main" class="wrap">
+    <section class="feature-intro spread">
+      <div>
+        <p class="eyebrow">Task board</p>
+        <h1>See where each task stands</h1>
+        <p class="lead">Move a card as work changes. Open it when you need the details or want to see its history.</p>
       </div>
-      <div class="wrap"><figure class="shot big"><img src="assets/zoom-columns.webp" alt="Close-up of Reskon board columns with task cards" loading="eager"><figcaption class="shot-note">Columns of real tasks, zoomed in</figcaption></figure></div>
+      <figure>
+          <a href="assets/zoom-columns.webp" aria-label="Open full-size screenshot: Task cards arranged under To do, In progress and Done">
+            <img src="assets/zoom-columns.webp" alt="Task cards arranged under To do, In progress and Done" width="2180" height="1866">
+          </a>
+          <figcaption>Each column is a stage of work.</figcaption>
+        </figure>
     </section>
-    <section class="section"><div class="wrap split">
-      <div><h2>Cards that say enough</h2>
-        <p>Priority, level, time sitting still, due date — small chips with words, never cryptic dots. A red edge means stalled, amber means overdue.</p>
-        <ul class="ticks">
-          <li><strong>Swimlanes &amp; sorting</strong> group by epic or priority, 8 orders.</li>
-          <li><strong>Column limits</strong> warn or ask before a column overflows.</li>
-        </ul>
+    <section class="spread">
+      <div>
+        <h2>Keep the next step with the task</h2>
+        <p>Give a task a due date, link a blocker, or break a larger piece of work into subtasks.</p>
+        <details>
+          <summary>What happens when I move a card?</summary>
+          <p>Reskon records the change in the task’s history. You can look back at when work started, paused or finished.</p>
+        </details>
       </div>
-      <figure class="shot"><img src="assets/zoom-card.webp" alt="Close-up of a single task card" loading="lazy"><figcaption class="shot-note">One card, big enough to read every chip</figcaption></figure>
-    </div></section>
-    <section class="section tint"><div class="wrap split flip">
-      <div><h2>Open a task, see everything</h2>
-        <p>Details, sessions, history, subtasks, rounds and chains — one panel, no hunting through menus.</p>
-        <ul class="ticks">
-          <li><strong>Epics, subtasks, blockers</strong> for big work and waiting work.</li>
-          <li><strong>Snooze, continue, next round</strong> for later, sequels and chores.</li>
-        </ul>
-      </div>
-      <figure class="shot"><img src="assets/zoom-taskpanel.webp" alt="An open task with details and sessions" loading="lazy"><figcaption class="shot-note">The task panel, zoomed</figcaption></figure>
-    </div></section>
-    <section class="section cta-final">
-      <div class="wrap narrow">
-        <h2>Start your first honest week.</h2>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="index.html#get">Get Reskon</a>
-          <a class="btn btn-ghost" href="features.html">Browse all features</a>
-        </div>
-      </div>
+      <figure>
+          <a href="assets/zoom-taskpanel.webp" aria-label="Open full-size screenshot: Open task panel with status, priority, due date and description">
+            <img src="assets/zoom-taskpanel.webp" alt="Open task panel with status, priority, due date and description" width="1960" height="1388" loading="lazy">
+          </a>
+          <figcaption>The task panel keeps dates, notes and related work together.</figcaption>
+        </figure>
     </section>
-    <nav class="wrap pager" aria-label="More features">
-      <a href="time.html">Next: Time log →</a>
+    <nav class="feature-next" aria-label="Feature guide">
       <a href="features.html">All features</a>
+      <a href="time.html">Next: Time log <span aria-hidden="true">→</span></a>
     </nav>
   </main>
-  <footer class="footer"><div class="wrap footer-grid">
-    <div><p class="brand"><span class="brand-mark" aria-hidden="true">R</span> Reskon</p><p class="fine">Tasks &amp; board.</p></div>
-    <nav aria-label="Footer"><a href="index.html">Main page</a><a href="features.html">All features</a></nav>
-    <p class="fine">Version 0.13.1</p>
-  </div></footer>
+  <footer><a href="index.html">Reskon</a><a href="features.html">Features</a><a href="https://github.com/CreativeCheebs/Reskon">GitHub ↗</a></footer>
 </body>
 </html>

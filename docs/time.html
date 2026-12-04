@@ -1,64 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time log — Reskon</title>
-  <meta name="description" content="Reskon time log up close: sessions table and logging form.">
+  <meta name="description" content="Record a session for work, errands or rest. The daily log adds up the hours for you.">
+  <link rel="icon" href="assets/reskon-mark.png">
   <link rel="stylesheet" href="styles.css">
-  <script src="main.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav" id="top">
-    <div class="wrap nav-inner">
-      <a class="brand" href="index.html" aria-label="Reskon home"><span class="brand-mark" aria-hidden="true">R</span><span>Reskon</span></a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <nav class="nav-links" id="nav-links" aria-label="Site">
-        <a href="index.html">Main page</a>
-        <a href="features.html">All features</a>
-        <a class="btn btn-small" href="index.html#get">Get Reskon</a>
-      </nav>
-    </div>
+  <header class="mast" id="top">
+    <a class="brand" href="index.html"><img src="assets/reskon-mark.png" alt="">Reskon</a>
+    <nav aria-label="Main" id="nav-links">
+      <a href="features.html">Features</a>
+      <a href="index.html#get">Get Reskon <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
-  <main id="main">
-    <section class="section feat-hero">
-      <div class="wrap narrow">
-        <p class="eyebrow">Feature tour</p>
-        <h1>Time log, up close.</h1>
-        <p class="lede">Every session in rows: what, how long, what kind of effort — with day totals from the server.</p>
+  <main id="main" class="wrap">
+    <section class="feature-intro spread">
+      <div>
+        <p class="eyebrow">Time log</p>
+        <h1>See where your time went</h1>
+        <p class="lead">Record a session for work, errands or rest. The daily log adds up the hours for you.</p>
       </div>
-      <div class="wrap"><figure class="shot big"><img src="assets/zoom-sessionstop.webp" alt="Close-up of logged sessions with hours and energy types" loading="eager"><figcaption class="shot-note">Real sessions, zoomed in</figcaption></figure></div>
+      <figure>
+          <a href="assets/zoom-sessionstop.webp" aria-label="Open full-size screenshot: Sessions grouped by day with a description, energy type and hours">
+            <img src="assets/zoom-sessionstop.webp" alt="Sessions grouped by day with a description, energy type and hours" width="2180" height="1160">
+          </a>
+          <figcaption>Day totals sit above the sessions that make them up.</figcaption>
+        </figure>
     </section>
-    <section class="section tint"><div class="wrap split flip">
-      <div><h2>Logging takes seconds</h2>
-        <p>Plain durations — 1h 30m, 90m, 1.5. Pick the task, the energy type, the level. Enter saves.</p>
-        <ul class="ticks">
-          <li><strong>Split sessions</strong> across energy types with shares.</li>
-          <li><strong>Points computed for you</strong> — hours × share × rate × level.</li>
-          <li><strong>Bulk edits &amp; Markdown copy</strong> for whole days.</li>
-        </ul>
+    <section class="spread">
+      <div>
+        <h2>Log one session</h2>
+        <p>Enter a duration, choose an energy type, and add a task or a note if it helps you remember.</p>
+        <details>
+          <summary>What if a session involved different kinds of effort?</summary>
+          <p>Split the session between energy types and set a share for each. Its total duration stays the same.</p>
+        </details>
       </div>
-      <figure class="shot"><img src="assets/zoom-logform.webp" alt="The log-time form" loading="lazy"><figcaption class="shot-note">The log form, zoomed</figcaption></figure>
-    </div></section>
-    <section class="section cta-final">
-      <div class="wrap narrow">
-        <h2>Start your first honest week.</h2>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="index.html#get">Get Reskon</a>
-          <a class="btn btn-ghost" href="features.html">Browse all features</a>
-        </div>
-      </div>
+      <figure>
+          <a href="assets/zoom-logform.webp" aria-label="Open full-size screenshot: Session form showing a duration field, an optional task and energy type">
+            <img src="assets/zoom-logform.webp" alt="Session form showing a duration field, an optional task and energy type" width="1840" height="1500" loading="lazy">
+          </a>
+          <figcaption>Type a duration such as 90m or 1h 30m.</figcaption>
+        </figure>
     </section>
-    <nav class="wrap pager" aria-label="More features">
-      <a href="board.html">← Tasks &amp; board</a>
-      <a href="day.html">Next: Day planner →</a>
+    <nav class="feature-next" aria-label="Feature guide">
+      <a href="features.html">All features</a>
+      <a href="day.html">Next: Day planner <span aria-hidden="true">→</span></a>
     </nav>
   </main>
-  <footer class="footer"><div class="wrap footer-grid">
-    <div><p class="brand"><span class="brand-mark" aria-hidden="true">R</span> Reskon</p><p class="fine">Time log.</p></div>
-    <nav aria-label="Footer"><a href="index.html">Main page</a><a href="features.html">All features</a></nav>
-    <p class="fine">Version 0.13.1</p>
-  </div></footer>
+  <footer><a href="index.html">Reskon</a><a href="features.html">Features</a><a href="https://github.com/CreativeCheebs/Reskon">GitHub ↗</a></footer>
 </body>
 </html>

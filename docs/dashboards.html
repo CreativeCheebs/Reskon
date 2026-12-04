@@ -1,63 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboards — Reskon</title>
-  <meta name="description" content="Reskon dashboards up close: open-tasks board and cycle-time widgets.">
+  <meta name="description" content="Arrange a dashboard around the questions you have about your time and your tasks.">
+  <link rel="icon" href="assets/reskon-mark.png">
   <link rel="stylesheet" href="styles.css">
-  <script src="main.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav" id="top">
-    <div class="wrap nav-inner">
-      <a class="brand" href="index.html" aria-label="Reskon home"><span class="brand-mark" aria-hidden="true">R</span><span>Reskon</span></a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <nav class="nav-links" id="nav-links" aria-label="Site">
-        <a href="index.html">Main page</a>
-        <a href="features.html">All features</a>
-        <a class="btn btn-small" href="index.html#get">Get Reskon</a>
-      </nav>
-    </div>
+  <header class="mast" id="top">
+    <a class="brand" href="index.html"><img src="assets/reskon-mark.png" alt="">Reskon</a>
+    <nav aria-label="Main" id="nav-links">
+      <a href="features.html">Features</a>
+      <a href="index.html#get">Get Reskon <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
-  <main id="main">
-    <section class="section feat-hero">
-      <div class="wrap narrow">
-        <p class="eyebrow">Feature tour</p>
-        <h1>Dashboards, up close.</h1>
-        <p class="lede">Your open tasks as a small board, your weeks as charts — every number worked out by the app.</p>
+  <main id="main" class="wrap">
+    <section class="feature-intro spread">
+      <div>
+        <p class="eyebrow">Dashboards</p>
+        <h1>Your week in view</h1>
+        <p class="lead">Put your open tasks beside yesterday’s totals and a week of logged hours. Choose the widgets and arrange them yourself.</p>
       </div>
-      <div class="wrap"><figure class="shot big"><img src="assets/zoom-widgetboard.webp" alt="Close-up of the open-tasks board widget" loading="eager"><figcaption class="shot-note">Open tasks, live on the dashboard</figcaption></figure></div>
+      <figure>
+        <a href="assets/dashboard-home.webp"><img src="assets/dashboard-home.webp" width="1166" height="772" alt="Home dashboard with active states, two task columns, yesterday’s totals and two weekly charts"></a>
+        <figcaption>One Home dashboard, with work in progress above the weekly charts.</figcaption>
+      </figure>
     </section>
-    <section class="section"><div class="wrap split">
-      <div><h2>Weeks, honestly</h2>
-        <p>Hours, points, tasks closed, time in status, cycle time — bars, lines, pies and journals you arrange yourself.</p>
-        <ul class="ticks">
-          <li><strong>Types only added</strong>, never subtracted or divided.</li>
-          <li><strong>Journal widget</strong> reads your session notes day by day.</li>
-        </ul>
-      </div>
-      <figure class="shot"><img src="assets/zoom-widgetcycle.webp" alt="Close-up of the cycle-time widget" loading="lazy"><figcaption class="shot-note">Cycle time, zoomed in</figcaption></figure>
-    </div></section>
-    <section class="section cta-final">
-      <div class="wrap narrow">
-        <h2>Start your first honest week.</h2>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="index.html#get">Get Reskon</a>
-          <a class="btn btn-ghost" href="features.html">Browse all features</a>
-        </div>
+    <section class="catalog-group">
+      <h2>Charts and lists</h2>
+      <div class="widget-gallery">
+        <figure>
+          <a href="assets/dashboard-hours.webp"><img src="assets/dashboard-hours.webp" width="572" height="272" alt="Logged hours for each day from 13 to 19 November"></a>
+          <figcaption><h3>Daily hours</h3><p>See which days held more activity. Each bar totals the sessions logged that day.</p></figcaption>
+        </figure>
+        <figure>
+          <a href="assets/dashboard-breakdown.webp"><img src="assets/dashboard-breakdown.webp" width="658" height="328" loading="lazy" alt="Monthly hours by energy type, with Engineering and Physical at 35% each"></a>
+          <figcaption><h3>Hours by energy type</h3><p>See how the month’s logged time was split between Engineering, Physical, Admin, Rest and Leisure.</p></figcaption>
+        </figure>
+        <figure>
+          <a href="assets/zoom-widgetboard.webp"><img src="assets/zoom-widgetboard.webp" width="1266" height="656" loading="lazy" alt="Four in-progress tasks with priorities and due dates"></a>
+          <figcaption><h3>Open tasks</h3><p>Bring a saved view onto your dashboard to see the tasks still on your board.</p></figcaption>
+        </figure>
+        <figure>
+          <a href="assets/dashboard-week-list.webp"><img src="assets/dashboard-week-list.webp" width="502" height="372" loading="lazy" alt="Android dashboard showing seven rows of daily points and a weekly total of 25.3"></a>
+          <figcaption><h3>Points on Android</h3><p>Read a week as a list. Each day has its own value, with the total underneath.</p></figcaption>
+        </figure>
       </div>
     </section>
-    <nav class="wrap pager" aria-label="More features">
-      <a href="day.html">← Day planner</a>
-      <a href="capture.html">Next: Quick capture →</a>
+    <section class="catalog-group">
+      <h2>More dashboard widgets</h2>
+      <details><summary>Session journal</summary><p>Read your session notes in date order. Copy a day’s log as Markdown.</p></details>
+      <details><summary>Today’s plan</summary><p>Choose tasks for today, adjust planned time and mark items done from the dashboard.</p></details>
+      <details><summary>Buffs and debuffs</summary><p>See which states are active now. Select one to open the Buffs and debuffs screen.</p></details>
+      <details><summary>Connected apps</summary><p>Add a checklist, table or chart supplied by an app you’ve connected.</p></details>
+    </section>
+    <nav class="feature-next" aria-label="Feature guide">
+      <a href="features.html">All features</a>
+      <a href="capture.html">Next: Quick capture <span aria-hidden="true">→</span></a>
     </nav>
   </main>
-  <footer class="footer"><div class="wrap footer-grid">
-    <div><p class="brand"><span class="brand-mark" aria-hidden="true">R</span> Reskon</p><p class="fine">Dashboards.</p></div>
-    <nav aria-label="Footer"><a href="index.html">Main page</a><a href="features.html">All features</a></nav>
-    <p class="fine">Version 0.13.1</p>
-  </div></footer>
+  <footer><a href="index.html">Reskon</a><a href="features.html">Features</a><a href="https://github.com/CreativeCheebs/Reskon">GitHub ↗</a></footer>
 </body>
 </html>
